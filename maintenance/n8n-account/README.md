@@ -1,6 +1,6 @@
 # Academy n8n account
 
-Current origin: `https://azmoon21.app.n8n.cloud` (updated 2026-11-16).
+Current origin: `https://azmoon21final.app.n8n.cloud` (updated 2026-12-05).
 
 | Webhook | Purpose |
 |---|---|
@@ -14,7 +14,7 @@ Current origin: `https://azmoon21.app.n8n.cloud` (updated 2026-11-16).
 
 The public form, archive runtime, admin bridge, import/save controls and private test route use the current origin. Public and admin Content Security Policies and question-fetch origin checks allow this account. The update does not add wildcard hosts, new credentials or authentication bypasses.
 
-Public query overrides and config.json URLs are normalized on load. The admin also normalizes incoming archived sources and decoded offline templates. The secure wrapper applies the same normalization when loading a regenerated approved bundle. Recognized previous accounts include azmonmofid, azmoon, miladmirsheriseyed, miladmirsheriii, miladmmirsheri and miladmirsheriam. Historical approved build inputs and the embedded offline snapshot retain their original bytes.
+Public query overrides and config.json URLs are normalized on load. The admin also normalizes incoming archived sources and decoded offline templates. The secure wrapper applies the same normalization when loading a regenerated approved bundle. Recognized previous accounts include azmoon21, azmonmofid, azmoon, miladmirsheriseyed, miladmirsheriii, miladmmirsheri and miladmirsheriam. Historical approved build inputs and the embedded offline snapshot retain their original bytes.
 
 Account credentials, private Data Tables, archived runs and results are separate n8n data. Changing website URLs does not copy those records. The published run_id, bank ID and revision are preserved, so the corresponding private run must exist in the target account before its responses can be accepted.
 
