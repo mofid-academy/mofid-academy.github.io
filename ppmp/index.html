@@ -499,4 +499,232 @@ body {
   #root .mf-dashboard { background:white;color:#111; }
   #root .mf-dashboard :is(.mf-metric,.panel) { background:white;box-shadow:none;border:1px solid #ccc;backdrop-filter:none; }
 }
+</style><style id="ppmp-all-pages-glass-v1">/* PPMP | Mofid glass across all screens. Presentation only.
+   Existing dashboard, sidebar, evaluation animation and semantic statuses are retained. */
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) {
+  --ppmp-glass-ink: #063e55;
+  --ppmp-glass-muted: #486975;
+  --ppmp-glass-accent: #087f80;
+  --ppmp-glass-base: rgba(255,255,255,.62);
+  --ppmp-glass-top: rgba(255,255,255,.88);
+  --ppmp-glass-bottom: rgba(244,254,253,.47);
+  --ppmp-glass-edge: rgba(255,255,255,.88);
+  --ppmp-glass-rim: rgba(53,139,145,.23);
+  --ppmp-glass-divider: rgba(6,62,85,.12);
+  --ppmp-glass-field: rgba(255,255,255,.82);
+  --ppmp-glass-table: rgba(255,255,255,.79);
+  --ppmp-glass-th: #e7f2f3;
+  --ppmp-glass-hover: rgba(8,127,128,.065);
+  --ppmp-glass-selected: #d7efea;
+  --ppmp-glass-shadow: 0 16px 40px -24px rgba(6,62,85,.40),0 3px 9px rgba(6,62,85,.055);
+  --ppmp-glass-bg: radial-gradient(ellipse at 87% 2%,rgba(0,186,174,.22),transparent 49%),
+    radial-gradient(ellipse at 12% 18%,rgba(85,170,218,.18),transparent 50%),
+    radial-gradient(ellipse at 55% 100%,rgba(91,209,187,.17),transparent 58%),
+    linear-gradient(155deg,#eff7f8 0%,#e0edf1 53%,#eef8f7 100%);
+  background: var(--ppmp-glass-bg);
+}
+:root[data-theme="dark"] #root :is(.admin > .main,.mf-access,.pub.mf-evaluate) {
+  --ppmp-glass-ink: #eefbfc;
+  --ppmp-glass-muted: #bad1d7;
+  --ppmp-glass-accent: #79e1d7;
+  --ppmp-glass-base: rgba(17,58,72,.72);
+  --ppmp-glass-top: rgba(77,139,150,.22);
+  --ppmp-glass-bottom: rgba(7,34,49,.55);
+  --ppmp-glass-edge: rgba(184,239,239,.23);
+  --ppmp-glass-rim: rgba(118,208,210,.17);
+  --ppmp-glass-divider: rgba(182,226,228,.15);
+  --ppmp-glass-field: #123b49;
+  --ppmp-glass-table: rgba(13,46,59,.9);
+  --ppmp-glass-th: #173d4b;
+  --ppmp-glass-hover: rgba(137,237,226,.07);
+  --ppmp-glass-selected: #164b51;
+  --ppmp-glass-shadow: 0 20px 46px -23px rgba(0,14,24,.75),0 4px 13px rgba(0,14,24,.22);
+  --ppmp-glass-bg: radial-gradient(ellipse at 83% 0%,rgba(0,186,174,.21),transparent 47%),
+    radial-gradient(ellipse at 6% 35%,rgba(31,130,177,.20),transparent 50%),
+    radial-gradient(ellipse at 70% 100%,rgba(17,104,121,.20),transparent 54%),
+    linear-gradient(150deg,#062a3a 0%,#082230 55%,#072c38 100%);
+}
+/* A common glass surface for all management panels outside the existing home dashboard. */
+#root .admin > .main :is(.panel,.filters,.kpi:not(.alert),.stat,.qcard):not(.mf-dashboard *) {
+  background: linear-gradient(150deg,var(--ppmp-glass-top),var(--ppmp-glass-bottom)),var(--ppmp-glass-base);
+  border: 1px solid var(--ppmp-glass-edge);
+  border-radius: 22px;
+  box-shadow: var(--ppmp-glass-shadow),inset 0 1px 0 var(--ppmp-glass-edge),inset 0 0 0 1px var(--ppmp-glass-rim);
+}
+/* Only a few top-level surfaces use blur; avoid expensive nested compositing on large tables. */
+#root .admin > .main .content:not(.mf-dashboard) > :is(.panel,.filters) {
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+#root .admin > .main :is(.mf-workspace-header,.topbar) {
+  background: linear-gradient(115deg,var(--ppmp-glass-top),var(--ppmp-glass-bottom)),var(--ppmp-glass-base);
+  border-color: var(--ppmp-glass-edge);
+  box-shadow: 0 3px 18px rgba(6,62,85,.06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+#root .admin > .main .pagehead:not(.mf-dashboard-head) h1 {
+  color: var(--ppmp-glass-ink);
+  font-weight: 780;
+  letter-spacing: -.025em;
+}
+#root .admin > .main .pagehead:not(.mf-dashboard-head) h1::after {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,#00baae,#087f80);
+}
+#root .admin > .main :is(.panel h2,.panel h3,.kpi:not(.alert) .v,.stat .v):not(.mf-dashboard *) {
+  color: var(--ppmp-glass-ink);
+}
+#root .admin > .main :is(.kpi:not(.alert) .k,.kpi:not(.alert) .s,.stat .k,.stat .s,.panel .hint,.field .hint,.sub,.flabel,.empty):not(.mf-dashboard *) {
+  color: var(--ppmp-glass-muted);
+}
+#root .admin > .main :is(.kpi:not(.alert),.stat) .v {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  font-weight: 760;
+}
+/* Readable tables: translucent surround, solid sticky headers, semantic row colors preserved. */
+#root .admin > .main .tablewrap {
+  background: var(--ppmp-glass-table);
+  border: 1px solid var(--ppmp-glass-edge);
+  border-radius: 19px;
+  box-shadow: var(--ppmp-glass-shadow),inset 0 0 0 1px var(--ppmp-glass-rim);
+  scrollbar-color: var(--line-2) transparent;
+}
+#root .admin > .main thead th {
+  background: var(--ppmp-glass-th);
+  color: var(--ppmp-glass-ink);
+  font-weight: 650;
+  border-color: var(--ppmp-glass-divider);
+}
+#root .admin > .main tbody td { border-color: var(--ppmp-glass-divider); }
+#root .admin > .main tbody tr:hover:not(.rowconf) > td:not([style]) { background-color: var(--ppmp-glass-hover); }
+#root .admin > .main td.nm a { color: var(--ppmp-glass-accent); font-weight: 650; }
+#root .admin > .main .tablewrap .btn.ghost { border-color: var(--ppmp-glass-rim); }
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) :is(.input,.select,.textarea,.search) {
+  border-color: var(--ppmp-glass-rim);
+  background-color: var(--ppmp-glass-field);
+  color: var(--ink);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(6,62,85,.045);
+}
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) :is(.input,.select,.textarea,.search):focus {
+  border-color: var(--ppmp-glass-accent);
+  box-shadow: 0 0 0 3px rgba(0,186,174,.14);
+}
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) .btn:not(.primary):not(.danger):not(.ghost):not(.mf-dashboard *) {
+  background: var(--ppmp-glass-field);
+  color: var(--ppmp-glass-ink);
+  border-color: var(--ppmp-glass-rim);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 var(--ppmp-glass-edge),0 2px 8px rgba(6,62,85,.05);
+}
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) .btn.primary:not(.mf-dashboard *) {
+  background: linear-gradient(125deg,#063e55 0%,#087f80 62%,#109d96 100%);
+  border: 1px solid rgba(123,231,222,.38);
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28),0 7px 17px rgba(8,127,128,.20);
+}
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) .btn.primary:not(:disabled):hover { filter: brightness(1.08); }
+#root :is(.admin > .main,.mf-access,.pub.mf-evaluate) .btn:focus-visible {
+  outline: 2px solid var(--ppmp-glass-accent);
+  outline-offset: 3px;
+}
+#root .admin > .main :is(.tabs,.seg) {
+  background: var(--ppmp-glass-field);
+  border: 1px solid var(--ppmp-glass-rim);
+  border-radius: 14px;
+  padding: 5px;
+  gap: 5px;
+  box-shadow: inset 0 1px 0 var(--ppmp-glass-edge);
+}
+#root .admin > .main .tab {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ppmp-glass-muted);
+  font-weight: 550;
+}
+#root .admin > .main :is(.tab[aria-selected="true"],.tab[aria-current="page"],.seg button[aria-pressed="true"],.seg a[aria-current="true"]) {
+  background: var(--ppmp-glass-selected);
+  border-color: var(--ppmp-glass-rim);
+  color: var(--ppmp-glass-ink);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--ppmp-glass-edge);
+}
+#root .admin > .main :is(.chip[aria-pressed="true"],.chip.on) { background: #087f80; color: white; border-color: #087f80; }
+#root .admin > .main :is(.copybox,.ppl-pp-list) {
+  background: var(--ppmp-glass-field);
+  border-color: var(--ppmp-glass-rim);
+  border-radius: 12px;
+}
+#root .admin > .main .ppl-pp-list { background: var(--surface);box-shadow: 0 12px 30px rgba(6,62,85,.18); }
+#root .admin > .main .ppl-pp-opt:hover, #root .admin > .main .ppl-pp-opt.on { background: var(--ppmp-glass-selected); }
+#root .admin > .main dialog.modal {
+  background: var(--surface);
+  border: 1px solid var(--ppmp-glass-rim);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(3,46,66,.30),inset 0 1px 0 var(--ppmp-glass-edge);
+}
+#root .admin > .main dialog.modal::backdrop { background: rgba(3,46,66,.48);backdrop-filter: blur(5px); }
+#root .admin > .main .an-qrow:not(.missing) {
+  background: var(--ppmp-glass-field);
+  border-color: var(--ppmp-glass-divider);
+  border-radius: 14px;
+}
+#root .admin > .main .bar-track, #root .admin > .main .tagbar .track { background: var(--ppmp-glass-divider); }
+#root .admin > .main .bar-fill { background: linear-gradient(90deg,#00baae,#087f80); border-radius: 999px; }
+/* Login and public evaluation: retain the existing token URLs, shiny person borders and loader. */
+#root .mf-access .mf-access-card,
+#root .pub.mf-evaluate .pub-card:not([role="status"]) {
+  background: linear-gradient(150deg,var(--ppmp-glass-top),var(--ppmp-glass-bottom)),var(--ppmp-glass-base);
+  border: 1px solid var(--ppmp-glass-edge);
+  border-radius: 24px;
+  box-shadow: var(--ppmp-glass-shadow),inset 0 1px 0 var(--ppmp-glass-edge),inset 0 0 0 1px var(--ppmp-glass-rim);
+}
+#root .mf-access .mf-access-card { -webkit-backdrop-filter: blur(16px) saturate(1.18);backdrop-filter: blur(16px) saturate(1.18); }
+#root .pub.mf-evaluate .pub-top {
+  background: linear-gradient(115deg,var(--ppmp-glass-top),var(--ppmp-glass-bottom)),var(--ppmp-glass-base);
+  border-color: var(--ppmp-glass-edge);
+  box-shadow: 0 3px 18px rgba(6,62,85,.06);
+}
+#root .pub.mf-evaluate .qcard {
+  background: var(--ppmp-glass-field);
+  border: 1px solid var(--ppmp-glass-rim);
+  border-radius: 17px;
+  box-shadow: inset 0 1px 0 var(--ppmp-glass-edge),0 3px 10px rgba(6,62,85,.045);
+}
+#root .pub.mf-evaluate .opt {
+  background: var(--ppmp-glass-field);
+  border-color: var(--ppmp-glass-rim);
+  border-radius: 12px;
+}
+#root .pub.mf-evaluate .opt:hover, #root .pub.mf-evaluate .opt.sel {
+  background: var(--ppmp-glass-selected);
+  border-color: var(--ppmp-glass-accent);
+}
+#root .pub.mf-evaluate .step.on i { background:#087f80; color:white; }
+#root .pub.mf-evaluate .step-line { background: var(--ppmp-glass-divider); }
+@media (max-width:760px) {
+  #root .admin > .main :is(.panel,.filters,.kpi:not(.alert),.stat,.qcard):not(.mf-dashboard *) { border-radius: 17px; }
+  #root .admin > .main .tablewrap { border-radius: 15px; }
+  #root .mf-access .mf-access-card, #root .pub.mf-evaluate .pub-card:not([role="status"]) { border-radius: 21px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #root :is(.admin > .main,.mf-access,.pub.mf-evaluate) .btn { transition:none !important; }
+}
+@media print {
+  #root :is(.admin > .main,.mf-access,.pub.mf-evaluate),
+  #root .admin > .main :is(.panel,.filters,.kpi:not(.alert),.stat,.tablewrap,.qcard):not(.mf-dashboard *) {
+    background: white;
+    box-shadow:none;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
 </style></head><body><div id="root" class="mf-evaluate"><div class="pub-card" role="status">در حال بارگذاری سامانه…</div></div><noscript>جاوااسکریپت مرورگر را فعال کنید.</noscript><script defer src="./admin-sidebar.v2.js"></script><script type="module" src="./app.js"></script></body></html>
