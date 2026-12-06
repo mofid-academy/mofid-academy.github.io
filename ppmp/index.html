@@ -1010,14 +1010,14 @@ body {
 #root .admin .main .mf-dashboard .mf-metric{box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-rim),inset 0 -3px 8px rgba(0,186,174,.06)}
 @media(max-width:680px){#root .admin .main .bandrow{grid-template-columns:minmax(0,1fr) 64px;gap:7px}#root .admin .main .bandrow .track{grid-column:1}#root .admin .main .bandrow .c{grid-column:2}#root .admin .main .hist-plot{height:190px}}
 @media(prefers-reduced-motion:reduce){#root .admin .main .content .panel::after,#root .admin .main .mf-metric::after,#root .admin .main .stat::after,#root .pub.mf-evaluate .pickrow::after,#root .pub.mf-evaluate .qcard::after{transition:none}}
-</style><style id="ppmp-score-glass-v2">/* Mofid glass score badges: preserve the actual configured score. */
+</style><style id="ppmp-score-glass-v3">/* Mofid glass score badges: preserve the actual configured score. */
 #root .pub.mf-evaluate .opt :is(.ppmp-score-badge,.ppmp-score-excluded){
   align-self:center;flex:none;margin-inline-start:auto;position:relative;
-  border-radius:999px;min-width:52px;padding:5px 12px;text-align:center;
+  border-radius:999px;min-width:40px;padding:2px 7px;line-height:1.55;text-align:center;
   border:1px solid rgba(47,166,160,.28);
   background:linear-gradient(155deg,rgba(255,255,255,.92) 0%,rgba(198,241,235,.68) 43%,rgba(0,186,174,.17) 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -2px 6px rgba(8,127,128,.07),0 4px 11px -5px rgba(6,62,85,.28);
-  color:#064c60;font-weight:730;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  color:#064c60;font-weight:730;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 #root .pub.mf-evaluate .opt .ppmp-score-excluded{font-size:11px;font-weight:500;min-width:auto;color:var(--eval-muted);background:var(--eval-stage)}
 #root .pub.mf-evaluate .opt.sel .ppmp-score-badge{
@@ -1031,5 +1031,5 @@ body {
   box-shadow:inset 0 1px 0 rgba(211,255,249,.25),0 4px 11px -4px rgba(0,0,0,.4)
 }
 :root[data-theme="dark"] #root .pub.mf-evaluate .opt.sel .ppmp-score-badge{background:linear-gradient(155deg,#39aa9f,#087f80 48%,#07556b);color:white;border-color:rgba(139,243,229,.65)}
-@media(max-width:480px){#root .pub.mf-evaluate .opt .ppmp-score-badge{min-width:46px;font-size:12px;padding:4px 8px}}
+@media(max-width:480px){#root .pub.mf-evaluate .opt .ppmp-score-badge{min-width:36px;font-size:10px;padding:2px 6px}}
 </style></head><body><div id="root" class="mf-evaluate"><div class="pub-card" role="status">در حال بارگذاری سامانه…</div></div><noscript>جاوااسکریپت مرورگر را فعال کنید.</noscript><script defer src="./admin-sidebar.v2.js"></script><script defer src="./spotlight.js"></script><script type="module" src="./app.js?v=score-glass-4"></script></body></html>
