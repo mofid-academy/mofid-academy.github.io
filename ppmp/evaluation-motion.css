@@ -1,0 +1,109 @@
+/* PPMP public evaluation motion. CSS only; no third-party scripts or requests. */
+@property --ppmp-shine-angle {
+  syntax: '<angle>';
+  initial-value: 125deg;
+  inherits: false;
+}
+
+/* The same accessible status element is used before and after React mounts. */
+#root .pub-card[role="status"],
+#root.pub-card[role="status"] {
+  min-height: clamp(224px, 36vh, 320px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 17px;
+  text-align: center;
+  font-weight: 600;
+  font-size: clamp(14px, 2.4vw, 16px);
+  letter-spacing: 0;
+  line-height: 1.9;
+  color: var(--ink, #014a69);
+  background:
+    radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--brand-2, #00baae) 9%, transparent), transparent 62%),
+    var(--surface, #fff);
+  overflow: hidden;
+}
+#root .pub-card[role="status"]::before,
+#root.pub-card[role="status"]::before {
+  content: "";
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, var(--surface, #fff) 0 40%, transparent 42% 53%, color-mix(in srgb, var(--surface, #fff) 80%, transparent) 54% 57%, transparent 58%),
+    conic-gradient(from 35deg, #014a69, #1b83a5 18%, #00baae 38%, #c1fff5 51%, #00baae 64%, #014a69 87%, #014a69);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--brand-2, #00baae) 30%, transparent);
+  animation: ppmp-orbit 1.8s linear infinite;
+}
+#root .pub-card[role="status"]::after,
+#root.pub-card[role="status"]::after {
+  content: "";
+  flex: none;
+  display: block;
+  width: 104px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--brand-2, #00baae) 18%, transparent) 28%, var(--brand-2, #00baae) 50%, color-mix(in srgb, var(--brand-2, #00baae) 18%, transparent) 72%, transparent 100%);
+  background-size: 240% 100%;
+  animation: ppmp-sweep 1.7s ease-in-out infinite;
+}
+@keyframes ppmp-orbit { to { transform: rotate(360deg); } }
+@keyframes ppmp-sweep {
+  from { background-position: 100% 50%; }
+  to { background-position: -70% 50%; }
+}
+
+/* Glossy perimeter on every evaluator and target card, including completed cards.
+   Use a static gradient at rest, and animate only the interacted card. */
+#root .mf-evaluate .pickrow {
+  --ppmp-shine-angle: 125deg;
+  border: 1.5px solid var(--line-2, #c9dce0);
+  border-radius: 15px;
+  padding: 16px 17px;
+  margin-bottom: 10px;
+  min-height: 64px;
+  background: var(--surface, white);
+  box-shadow: 0 2px 7px rgba(1,74,105,.04);
+  transition: box-shadow .2s ease, background-color .2s ease, transform .2s ease;
+}
+@supports (background: conic-gradient(from 0deg, #00baae, #014a69)) {
+  #root .mf-evaluate .pickrow {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
+      conic-gradient(from var(--ppmp-shine-angle), var(--line-2, #c9dce0) 0deg, var(--line-2, #c9dce0) 42deg, color-mix(in srgb, var(--brand-2, #00baae) 55%, var(--line-2, #c9dce0)) 105deg, #00baae 135deg, #c7fff4 150deg, #00baae 168deg, var(--line-2, #c9dce0) 218deg, var(--line-2, #c9dce0) 360deg) border-box;
+  }
+  #root .mf-evaluate .pickrow:not(:disabled):is(:hover, :focus-visible, :active) {
+    background:
+      linear-gradient(var(--surface-2, #f8fcfc), var(--surface, white)) padding-box,
+      conic-gradient(from var(--ppmp-shine-angle), var(--line-2, #c9dce0) 0deg, var(--brand, #014a69) 65deg, #00baae 120deg, #c7fff4 150deg, #00baae 175deg, var(--line-2, #c9dce0) 220deg, var(--line-2, #c9dce0) 360deg) border-box;
+    animation: ppmp-shiny-edge 2.6s linear infinite;
+  }
+}
+@keyframes ppmp-shiny-edge { to { --ppmp-shine-angle: 485deg; } }
+#root .mf-evaluate .pickrow:not(:disabled):is(:hover, :focus-visible, :active) {
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--brand-2, #00baae) 17%, transparent);
+}
+#root .mf-evaluate .pickrow:focus-visible {
+  outline: 2px solid var(--brand-2, #00baae);
+  outline-offset: 3px;
+}
+#root .mf-evaluate .pickrow:disabled { cursor: default; }
+#root .mf-evaluate .pickrow.done { opacity: .7; }
+@media (max-width: 520px) {
+  #root .mf-evaluate .pickrow { padding: 14px 12px; }
+  #root .pub-card[role="status"]::before { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .pub-card[role="status"]::before,
+  #root .pub-card[role="status"]::after,
+  #root.pub-card[role="status"]::before,
+  #root.pub-card[role="status"]::after,
+  #root .mf-evaluate .pickrow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
