@@ -1,13 +1,13 @@
 {
   "version": 1,
   "enabled": true,
-  "openAt": "2026-11-24T08:00",
-  "lastStartAt": "2027-01-06T17:00",
+  "openAt": "2026-12-08T08:00",
+  "lastStartAt": "2027-01-30T17:00",
   "durationMinutes": 60,
   "timeZone": "Asia/Tehran",
   "timeEndpoint": "",
-  "serverEpoch": 1795511712000,
-  "updatedAt": "2026-11-24T09:22:29.647Z",
+  "serverEpoch": 1796704960000,
+  "updatedAt": "2026-12-08T04:46:58.135Z",
   "hiddenResults": {
     "version": 1,
     "keys": [
