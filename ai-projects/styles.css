@@ -1,10 +1,10 @@
 @font-face{font-family:"Pinar VF";src:url("/Academy-Exam/assets/Pinar-VF.woff2") format("woff2");font-weight:300 900;font-display:swap}
-:root{font:16px/1.85 "Pinar VF",Tahoma,sans-serif;color:#30251f;background:#b97c59;color-scheme:light;--ink:#30251f;--muted:#5a443a;--line:#81543e32;--rim:#fff6eac9;--shine:#fff9edaa;--glass:#f5dac4a3;--card:#fff0e4a3;--raised:#fff6edc9;--primary:#3a2b25;--primary-ink:#fff7ed;--accent:#175a4e;--accent-ink:#f3fff8;--shadow:#3b1e1942}
+:root{font:16px/1.85 "Pinar VF",Tahoma,sans-serif;color:#30251f;background:#554b3a;color-scheme:light;--ink:#30251f;--muted:#5a443a;--line:#81543e32;--rim:#fff6eac9;--shine:#fff9edaa;--glass:#f4e4cbaa;--card:#fff4e2ae;--raised:#fff7eaca;--primary:#3a2b25;--primary-ink:#fff7ed;--accent:#175a4e;--accent-ink:#f3fff8;--shadow:#3b1e1942}
 :root[data-theme=dark]{color-scheme:dark;--ink:#ffebdd;--muted:#ecd0bc;--line:#ffe0cb36;--rim:#ffdbc658;--shine:#ffe9d960;--glass:#251a17b5;--card:#392820cd;--raised:#4a352be8;--primary:#ffe5cf;--primary-ink:#2f201a;--accent:#134f45;--accent-ink:#f3fff8;--shadow:#1f100d72;color:var(--ink)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;padding:22px 0 30px}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(150deg,#47211224,#381b1230),url("./studio.webp") center 55%/cover no-repeat;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(150deg,#1f2e2521,#29231826),url("./studio.webp?v=ai-lab") center 55%/cover no-repeat;pointer-events:none}
 :root[data-theme=dark] body::before{filter:brightness(.68)}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
