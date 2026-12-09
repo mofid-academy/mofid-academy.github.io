@@ -53,9 +53,10 @@ function externalLink(node, value) {
   node.rel = 'noopener noreferrer';
 }
 
-function projectUrl(id) {
+function projectUrl(id, showManage = false) {
   const url = new URL('./', location.href);
   if (id) url.searchParams.set('project', id);
+  if (showManage) url.searchParams.set('view', 'manage');
   return url.href;
 }
 
@@ -139,7 +140,8 @@ function canManage(project) {
 }
 
 function renderManage(projects) {
-  setMessage('manage-note', !user ? (githubEnabled ? 'برای دسترسی به پنل وارد شوید.' : 'ورود با گیت‌هاب هنوز فعال نشده است.') :
+  $('manage-sign-in').hidden = !githubEnabled || Boolean(user);
+  setMessage('manage-note', !user ? (githubEnabled ? '' : 'ورود با گیت‌هاب هنوز فعال نشده است.') :
     !member ? 'دسترسی ثبت پروژه برای حساب شما فعال نشده است.' : '');
   const owned = projects.filter(canManage);
   if (!owned.length) {
@@ -274,15 +276,24 @@ async function render() {
   if (demo) reloadDemo();
   const params = new URL(location.href).searchParams;
   const manage = params.get('view') === 'manage';
-  const id = manage ? null : params.get('project');
-  $('manage').hidden = !manage;
-  $('search-box').hidden = Boolean(manage || id);
-  $('nav-manage').setAttribute('aria-current', manage ? 'page' : 'false');
+  const id = params.get('project');
+  const drawer = $('manage');
+  const wasOpen = !drawer.hidden;
+  const toggle = $('nav-manage');
+  drawer.hidden = !manage;
+  toggle.href = projectUrl(id, !manage);
+  toggle.setAttribute('aria-expanded', String(manage));
+  $('close-manage').href = projectUrl(id);
+  if (wasOpen !== manage) {
+    (manage ? $('manage-title') : toggle).focus({ preventScroll: true });
+  }
+  $('search-box').hidden = Boolean(id);
   $('back').href = projectUrl();
   $('new-project').hidden = !member;
-  $('sign-in').hidden = !githubEnabled || Boolean(user);
+  $('sign-in').hidden = manage || !githubEnabled || Boolean(user);
   $('account-name').textContent = user ? name() : '';
   $('sign-out').hidden = !client || !user;
+  if (manage && !member) renderManage([]);
   if (id !== active?.id) {
     resetReply();
     $('comment-body').value = '';
@@ -290,13 +301,9 @@ async function render() {
   const projects = await read('ai_projects', readFields);
   if (version !== routeVersion) return;
   active = projects.find((project) => project.id === id);
-  $('board').hidden = Boolean(active || manage);
+  $('board').hidden = Boolean(active);
   $('detail').hidden = !active;
-  if (manage) {
-    document.title = 'پنل مدیریت | آکادمی مفید';
-    renderManage(projects);
-    return;
-  }
+  if (manage && member) renderManage(projects);
   if (!active) {
     if (id) setMessage('alert', 'این پروژه پیدا نشد.');
     $('search').oninput = () => renderBoard(projects);
@@ -306,7 +313,7 @@ async function render() {
     ['total-projects', 'total-updates', 'total-comments'].forEach((key, index) => {
       $(key).textContent = number.format(counts[index]);
     });
-    document.title = 'پروژه‌های هوش مصنوعی | آکادمی مفید';
+    document.title = manage ? 'پنل مدیریت | آکادمی مفید' : 'پروژه‌های هوش مصنوعی | آکادمی مفید';
     return;
   }
   const project = active;
@@ -315,13 +322,34 @@ async function render() {
     read('ai_comments', 'id,project_id,parent_id,body,author_name,created_at', id),
   ]);
   if (version !== routeVersion) return;
-  document.title = project.title + ' | آکادمی مفید';
+  document.title = (manage ? 'پنل مدیریت' : project.title) + ' | آکادمی مفید';
   renderDetail(project, updates, comments);
 }
 
 function showFailure() {
   setMessage('alert', 'ارتباط برقرار نشد. لطفاً دوباره تلاش کنید.');
 }
+
+function navigateDrawer(event) {
+  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  history.pushState(null, '', event.currentTarget.href);
+  render().catch(showFailure);
+}
+
+$('nav-manage').addEventListener('click', navigateDrawer);
+$('close-manage').addEventListener('click', navigateDrawer);
+addEventListener('popstate', () => {
+  const shouldOpen = new URLSearchParams(location.search).get('view') === 'manage';
+  const isOpen = !$('manage').hidden;
+  if (shouldOpen !== isOpen) render().catch(showFailure);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !$('manage').hidden && !$('editor').open) {
+    event.preventDefault();
+    $('close-manage').click();
+  }
+});
 
 function openEditor(kind, project) {
   if (kind === 'update' && (!project || !canManage(project))) return;
@@ -396,20 +424,24 @@ $('comment-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('sign-in').addEventListener('click', async () => {
+async function signIn() {
   if (!client) return;
+  const destination = location.search;
   try {
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'github', options: { redirectTo: projectUrl(), skipBrowserRedirect: true },
     });
     if (error || !data.url) throw error || new Error('Missing sign-in URL');
-    if (active) sessionStorage.setItem('mofid-ai-project-after-login', active.id);
-    else if (new URL(location.href).searchParams.get('view') === 'manage') sessionStorage.setItem('mofid-ai-project-after-login', 'manage');
+    if (destination) sessionStorage.setItem('mofid-ai-project-after-login', destination);
+    else sessionStorage.removeItem('mofid-ai-project-after-login');
     location.assign(data.url);
   } catch {
-    setMessage('alert', 'ورود با گیت‌هاب انجام نشد.');
+    setMessage($('manage').hidden ? 'alert' : 'manage-note', 'ورود با گیت‌هاب انجام نشد.');
   }
-});
+}
+
+$('sign-in').addEventListener('click', signIn);
+$('manage-sign-in').addEventListener('click', signIn);
 
 $('sign-out').addEventListener('click', async () => {
   try {
@@ -445,7 +477,8 @@ async function start() {
       const destination = sessionStorage.getItem('mofid-ai-project-after-login');
       if (destination) {
         sessionStorage.removeItem('mofid-ai-project-after-login');
-        history.replaceState(null, '', destination === 'manage' ? '?view=manage' : projectUrl(destination));
+        const url = destination.startsWith('?') ? destination : destination === 'manage' ? '?view=manage' : projectUrl(destination);
+        history.replaceState(null, '', url);
       }
     }
   } else {
