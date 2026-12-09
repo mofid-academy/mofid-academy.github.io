@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <meta name="theme-color" content="#f2faf5">
+  <title>پروژه‌های هوش مصنوعی | آکادمی مفید</title>
+  <link rel="icon" href="/Academy-Exam/assets/mofid-academy-logo.webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">رفتن به محتوا</a>
+  <header class="top">
+    <div class="wrap header">
+      <a class="identity" href="/" aria-label="آکادمی مفید">
+        <img src="/Academy-Exam/assets/mofid-academy-logo.webp" alt="" width="44" height="44">
+        <strong>آکادمی مفید</strong>
+      </a>
+      <div class="account">
+        <button class="button secondary" id="sign-in" hidden>ورود با گیت‌هاب</button>
+        <span id="account-name" dir="auto"></span>
+        <button class="button secondary" id="sign-out" hidden>خروج</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <p id="mode" class="notice" hidden></p>
+    <p id="alert" class="notice error" role="alert" hidden></p>
+    <section id="board">
+      <div class="hero">
+        <div>
+          <h1>پروژه‌های هوش مصنوعی</h1>
+          <p>پروژه‌ها را ببینید، پیشرفتشان را دنبال کنید و نظر بدهید.</p>
+          <button id="new-project" class="button primary" hidden><span aria-hidden="true">＋</span> ثبت پروژه</button>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+          <span class="orbit-node north"></span><span class="orbit-node west"></span><span class="orbit-node south"></span>
+          <span class="hero-symbol">✳</span>
+        </div>
+      </div>
+      <div class="section-top">
+        <h2>پروژه‌ها <span id="count" class="count"></span></h2>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="جست‌وجوی پروژه" aria-label="جست‌وجوی پروژه"></label>
+      </div>
+      <div id="projects" class="projects"></div>
+    </section>
+    <section id="detail" hidden>
+      <a id="back" class="back" href="./">بازگشت به پروژه‌ها</a>
+      <div id="project-header" class="panel project-header"></div>
+      <div class="columns">
+        <section class="panel">
+          <div class="section-top compact"><h2>گزارش‌های پیشرفت</h2><button id="new-update" class="button secondary" hidden>ثبت گزارش</button></div>
+          <div id="updates"></div>
+        </section>
+        <section class="panel">
+          <div class="section-top compact"><h2>نظرها</h2></div>
+          <form id="comment-form" hidden>
+            <label id="comment-label" for="comment-body">نظر شما</label>
+            <textarea id="comment-body" rows="3" maxlength="2000" required></textarea>
+            <div class="actions">
+              <button class="button primary">ارسال نظر</button>
+              <button type="button" class="button secondary" id="cancel-reply" hidden>لغو پاسخ</button>
+            </div>
+          </form>
+          <p id="comment-guest" class="muted" hidden>برای ثبت نظر یا پاسخ، وارد شوید.</p>
+          <div id="comments"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <h2 id="editor-title"></h2>
+      <label id="title-label" for="entry-title">عنوان</label>
+      <input id="entry-title" name="title" maxlength="120" required>
+      <label for="entry-body" id="body-label">توضیح</label>
+      <textarea id="entry-body" name="body" rows="4" maxlength="3000" required></textarea>
+      <label for="entry-url" id="url-label">لینک پروژه</label>
+      <input id="entry-url" name="url" type="url" maxlength="1000" dir="ltr" placeholder="https://">
+      <p id="editor-error" role="alert" class="error" hidden></p>
+      <div class="actions"><button class="button primary">انتشار</button><button class="button secondary" id="close-editor" type="button">انصراف</button></div>
+    </form>
+  </dialog>
+  <template id="project-card">
+    <article class="card">
+      <div class="card-top"><span class="project-icon" aria-hidden="true"></span><span class="date muted"></span></div>
+      <h3><a class="card-link"></a></h3>
+      <p class="description"></p>
+      <div class="card-bottom"><span class="author"></span><a class="external">لینک پروژه ↗</a></div>
+    </article>
+  </template>
+</body>
+</html>
