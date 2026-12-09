@@ -10,6 +10,7 @@ const versionWindow = 14 * 24 * 60 * 60 * 1000;
 const lists = { ai_projects: [], ai_updates: [], ai_comments: [] };
 const demoUser = { id: 'demo', user_metadata: { user_name: 'عضو نمونه' } };
 let client;
+let githubEnabled = false;
 let user;
 let member = false;
 let admin = false;
@@ -154,7 +155,7 @@ function availability(project) {
 }
 
 function renderManage(projects) {
-  setMessage('manage-note', !user ? 'برای دسترسی به پنل وارد شوید.' :
+  setMessage('manage-note', !user ? (githubEnabled ? 'برای دسترسی به پنل وارد شوید.' : 'ورود با گیت‌هاب هنوز فعال نشده است.') :
     !member ? 'دسترسی ثبت پروژه برای حساب شما فعال نشده است.' : '');
   const owned = projects.filter(canManage);
   if (!owned.length) {
@@ -247,6 +248,7 @@ function renderDetail(project, updates, comments) {
   if (manageable) scheduleAvailability([project]);
   $('comment-form').hidden = !user;
   $('comment-guest').hidden = Boolean(user) || !client;
+  $('comment-guest').textContent = githubEnabled ? 'برای ثبت نظر یا پاسخ، وارد شوید.' : 'ثبت نظر پس از فعال شدن ورود با گیت‌هاب در دسترس است.';
 
   if (!updates.length) showEmpty($('updates'), 'هنوز گزارشی ثبت نشده است.');
   else $('updates').replaceChildren(...updates.map((update) => {
@@ -309,7 +311,7 @@ async function render() {
   $('nav-manage').setAttribute('aria-current', manage ? 'page' : 'false');
   $('back').href = projectUrl();
   $('new-project').hidden = !member;
-  $('sign-in').hidden = !client || Boolean(user);
+  $('sign-in').hidden = !githubEnabled || Boolean(user);
   $('account-name').textContent = user ? name() : '';
   $('sign-out').hidden = !client || !user;
   if (id !== active?.id) {
@@ -457,7 +459,14 @@ async function start() {
     client = createClient(configuration.url, configuration.publishableKey, {
       auth: { flowType: 'pkce', storageKey: 'mofid-ai-projects-auth' },
     });
-    const { data, error } = await client.auth.getSession();
+    const [session, settings] = await Promise.all([
+      client.auth.getSession(),
+      fetch(configuration.url + '/auth/v1/settings', { headers: { apikey: configuration.publishableKey } })
+        .then((response) => response.ok ? response.json() : null)
+        .catch(() => null),
+    ]);
+    githubEnabled = settings?.external?.github === true;
+    const { data, error } = session;
     if (error) throw error;
     user = data.session?.user;
     if (user) {
