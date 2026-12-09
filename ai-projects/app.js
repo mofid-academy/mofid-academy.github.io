@@ -5,8 +5,7 @@ const connected = Boolean(configuration.url && configuration.publishableKey);
 const demo = !connected;
 const formatDate = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' });
 const number = new Intl.NumberFormat('fa-IR');
-const readFields = 'id,title,description,url,author_id,author_name,created_at,next_version_at';
-const versionWindow = 14 * 24 * 60 * 60 * 1000;
+const readFields = 'id,title,description,url,author_id,author_name,created_at';
 const lists = { ai_projects: [], ai_updates: [], ai_comments: [] };
 const demoUser = { id: 'demo', user_metadata: { user_name: 'عضو نمونه' } };
 let client;
@@ -16,7 +15,6 @@ let member = false;
 let admin = false;
 let active;
 let editorProject;
-let availabilityTimer;
 let mode;
 let parent;
 let routeVersion = 0;
@@ -110,10 +108,8 @@ function publishDemo(table, entry) {
   if (table === 'ai_updates') {
     const project = lists.ai_projects.find((item) => item.id === entry.project_id);
     if (!project || !canManage(project)) throw new Error('Permission denied');
-    if (nextVersion(project) > Date.now()) throw new Error('ai_version_not_due');
     const duplicate = lists.ai_updates.some((item) => item.project_id === project.id && item.version?.toLowerCase() === entry.version.toLowerCase());
     if (duplicate) throw new Error('ai_version_duplicate');
-    project.next_version_at = new Date(Date.now() + versionWindow).toISOString();
   }
 
   const id = crypto.randomUUID();
@@ -142,18 +138,6 @@ function canManage(project) {
   return member && (admin || project.author_id === user?.id);
 }
 
-function nextVersion(project) {
-  if (project.next_version_at) return Date.parse(project.next_version_at);
-  if (!demo) return 0;
-  const previous = lists.ai_updates.find((item) => item.project_id === project.id && item.version);
-  return previous ? Date.parse(previous.created_at) + versionWindow : 0;
-}
-
-function availability(project) {
-  const next = nextVersion(project);
-  return next > Date.now() ? 'نسخهٔ بعدی از ' + formatDate.format(next) : 'آمادهٔ ثبت نسخه';
-}
-
 function renderManage(projects) {
   setMessage('manage-note', !user ? (githubEnabled ? 'برای دسترسی به پنل وارد شوید.' : 'ورود با گیت‌هاب هنوز فعال نشده است.') :
     !member ? 'دسترسی ثبت پروژه برای حساب شما فعال نشده است.' : '');
@@ -165,22 +149,13 @@ function renderManage(projects) {
   }
   $('managed-projects').replaceChildren(...owned.map((project) => {
     const row = make('article', '', 'managed-row');
-    const info = make('div');
     const link = make('a', project.title);
     link.href = projectUrl(project.id);
-    info.append(link, make('p', availability(project), 'availability'));
     const button = make('button', 'ثبت نسخه', 'button secondary');
-    button.disabled = nextVersion(project) > Date.now();
     button.addEventListener('click', () => openEditor('update', project));
-    row.append(info, button);
+    row.append(link, button);
     return row;
   }));
-  scheduleAvailability(owned);
-}
-
-function scheduleAvailability(projects) {
-  const timers = projects.map(nextVersion).filter((next) => next > Date.now());
-  if (timers.length) availabilityTimer = setTimeout(() => render().catch(showFailure), Math.min(...timers) - Date.now() + 50);
 }
 
 async function total(table) {
@@ -241,11 +216,7 @@ function renderDetail(project, updates, comments) {
   });
   actions.append(source, share);
   $('project-header').replaceChildren(heading, description, author, actions);
-  const manageable = canManage(project);
-  $('new-update').hidden = !manageable;
-  $('new-update').disabled = nextVersion(project) > Date.now();
-  setMessage('next-version', manageable ? availability(project) : '');
-  if (manageable) scheduleAvailability([project]);
+  $('new-update').hidden = !canManage(project);
   $('comment-form').hidden = !user;
   $('comment-guest').hidden = Boolean(user) || !client;
   $('comment-guest').textContent = githubEnabled ? 'برای ثبت نظر یا پاسخ، وارد شوید.' : 'ثبت نظر پس از فعال شدن ورود با گیت‌هاب در دسترس است.';
@@ -299,7 +270,6 @@ function renderDetail(project, updates, comments) {
 
 async function render() {
   const version = ++routeVersion;
-  clearTimeout(availabilityTimer);
   setMessage('alert', '');
   if (demo) reloadDemo();
   const params = new URL(location.href).searchParams;
@@ -307,7 +277,6 @@ async function render() {
   const id = manage ? null : params.get('project');
   $('manage').hidden = !manage;
   $('search-box').hidden = Boolean(manage || id);
-  $('nav-board').setAttribute('aria-current', manage ? 'false' : 'page');
   $('nav-manage').setAttribute('aria-current', manage ? 'page' : 'false');
   $('back').href = projectUrl();
   $('new-project').hidden = !member;
@@ -355,7 +324,7 @@ function showFailure() {
 }
 
 function openEditor(kind, project) {
-  if (kind === 'update' && (!project || !canManage(project) || nextVersion(project) > Date.now())) return;
+  if (kind === 'update' && (!project || !canManage(project))) return;
   mode = kind;
   editorProject = project;
   $('editor-form').reset();
@@ -400,7 +369,6 @@ $('editor-form').addEventListener('submit', async (event) => {
     }
   } catch (error) {
     if (!$('editor').open) showFailure();
-    else if (error.message === 'ai_version_not_due') setMessage('editor-error', 'از انتشار نسخهٔ قبلی هنوز ۱۴ روز نگذشته است.');
     else if (error.message === 'ai_version_duplicate' || error.code === '23505') setMessage('editor-error', 'این شمارهٔ نسخه قبلاً ثبت شده است.');
     else setMessage('editor-error', 'انتشار انجام نشد. دوباره تلاش کنید.');
   } finally {
