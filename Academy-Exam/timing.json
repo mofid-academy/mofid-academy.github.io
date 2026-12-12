@@ -51,8 +51,8 @@
   },
   "accessLock": {
     "version": 1,
-    "locked": true,
-    "revision": "lock_2f8e8ae3-329c-42de-82f3-3fb10b070033",
-    "updatedAt": "2026-12-09T13:47:35.185Z"
+    "locked": false,
+    "revision": "lock_71ae14d2-2134-4462-a43b-b71d355b8169",
+    "updatedAt": "2026-12-12T04:44:31.858Z"
   }
 }
