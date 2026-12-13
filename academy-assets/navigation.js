@@ -34,7 +34,7 @@
   nav.setAttribute('aria-label', 'بخش‌های آکادمی مفید');
   const modules = [
     ['home', '/', 'خانه'],
-    ['studio', '/learning-studio/', 'مفید استودیو'],
+    ['studio', 'https://mofid-academy.github.io/learning-studio/academy/', 'مفید استودیو'],
     ['exam', 'https://mofid-academy.github.io/Academy-Exam/', 'آزمون‌ها'],
     ['videos', '/videoo/', 'ویدیوهای آموزشی']
   ];

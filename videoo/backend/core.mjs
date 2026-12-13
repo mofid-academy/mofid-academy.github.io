@@ -10,7 +10,8 @@ const sha=v=>createHash('sha256').update(v).digest('hex');
 const equal=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y);};
 const text=(v,max=200,required=false)=>{if(typeof v!=='string'||v.length>max||v.includes('\0'))fail('INVALID_INPUT','اطلاعات واردشده معتبر نیست.');v=v.trim();if(required&&!v)fail('REQUIRED_INPUT','عنوان را تکمیل کنید.');return v;};
 const number=(v,min=0,max=86400)=>{if(!Number.isFinite(v)||v<min||v>max)fail('INVALID_INPUT','مقدار واردشده معتبر نیست.');return v;};
-const id=v=>{if(typeof v!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v))fail('INVALID_ID','شناسه معتبر نیست.');return v;};
+const validId=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+const id=v=>{if(!validId(v))fail('INVALID_ID','شناسه معتبر نیست.');return v;};
 const safeKey=v=>{try{return objectKey(v);}catch{fail('INVALID_OBJECT','مسیر فایل معتبر نیست.');}};
 
 export function normalizeCourses(input){
@@ -53,9 +54,16 @@ export function createApi({db,config,storage=createStorage(),now=Date.now}){
     const p=token.split('.');if(p.length!==3||p[0]!=='av1'||!equal(createHmac('sha256',key).update(p[0]+'.'+p[1]).digest('base64url'),p[2]))fail('ACCESS_DENIED','نشست معتبر نیست؛ دوباره وارد شوید.',401);
     let c;try{c=JSON.parse(Buffer.from(p[1],'base64url').toString());}catch{fail('ACCESS_DENIED','نشست معتبر نیست.',401);}
     if(c.aud!=='academy-video'||!(Array.isArray(kind)?kind:[kind]).includes(c.kind)||!Number.isSafeInteger(c.exp)||c.exp<=epoch())fail('ACCESS_DENIED','اعتبار نشست پایان یافته؛ دوباره وارد شوید.',401);
-    if(c.kind==='student'){id(c.sub);id(c.jti);if(!validStudentUsername(c.username))fail('ACCESS_DENIED','نشست معتبر نیست.',401);}
-    else if(c.username!==adminName)fail('ACCESS_DENIED','نشست معتبر نیست.',401);
+    if(c.kind==='student'||(c.kind==='admin'&&c.username!==adminName)){
+      if(!validId(c.sub)||!validId(c.jti)||!validStudentUsername(c.username))
+        fail('ACCESS_DENIED','نشست معتبر نیست.',401);
+    }
     return c;
+  }
+  function ownTicket(token,kind,actor){
+    const ticket=verify(token,kind);
+    if(ticket.username!==actor)fail('FORBIDDEN','این بارگذاری به نشست شما تعلق ندارد.',403);
+    return ticket;
   }
   const storageReady=async()=>{const s=await db('storage_read');if(!s)fail('STORAGE_NOT_CONNECTED','ابتدا اتصال آروان را از تنظیمات کامل کنید.',409);return storageConfig(s);};
   const storageOrigins=config.siteOrigins||config.siteOrigin;
@@ -78,8 +86,15 @@ export function createApi({db,config,storage=createStorage(),now=Date.now}){
     if(a==='admin_login'){
       const allowed=await db('rate_limit',{key:createHmac('sha256',key).update('login:'+ip).digest('hex')});
       if(!allowed)fail('RATE_LIMIT','تعداد تلاش‌ها زیاد است؛ کمی بعد دوباره امتحان کنید.',429);
-      if(typeof d.password!=='string'||d.password.length>256||String(d.username||'').trim().toLowerCase()!==adminName||!equal(sha(d.password),config.adminKeyHash)){await failedLogin(d.username,'admin');fail('LOGIN_FAILED','نام کاربری یا رمز مدیریت معتبر نیست.',401);}
-      return {ok:true,token:await issueSession({kind:'admin',username:adminName,exp:epoch()+7200}),username:adminName};
+      const username=studentUsername(d.username),owner=username===adminName;
+      const validInput=typeof d.password==='string'&&d.password.length<=256&&(owner||validStudentUsername(username));
+      const account=validInput&&!owner?await db('admin_by_username',{username}):null;
+      const valid=validInput&&(owner
+        ?equal(sha(d.password),config.adminKeyHash)
+        :await passwordMatches(d.password,account?.password_hash)&&account?.is_active);
+      if(!valid){await failedLogin(d.username,'admin');fail('LOGIN_FAILED','نام کاربری یا رمز مدیریت معتبر نیست.',401);}
+      const identity=account?{sub:account.id,jti:account.session_version}:{};
+      return {ok:true,token:await issueSession({kind:'admin',username,exp:epoch()+7200,...identity}),username};
     }
     if(a==='student_login'){
       if(!await releaseEnabled())fail('NOT_RELEASED','بخش ویدیوها هنوز برای کاربران فعال نشده است.',403);
@@ -93,6 +108,11 @@ export function createApi({db,config,storage=createStorage(),now=Date.now}){
     }
     const claims=verify(body.token,['admin','student']),isAdmin=claims.kind==='admin';
     let account,enabled;
+    if(isAdmin&&claims.username!==adminName){
+      const manager=await db('admin_get',{id:claims.sub});
+      if(!manager?.is_active||manager.username!==claims.username||manager.session_version!==claims.jti)
+        fail('ACCESS_DENIED','دسترسی این حساب مدیریت فعال نیست؛ دوباره وارد شوید.',401);
+    }
     if(!isAdmin){
       account=await db('student_get',{id:claims.sub});
       if(!account?.is_active||account.session_version!==claims.jti||account.username!==claims.username)fail('ACCESS_DENIED','دسترسی این حساب فعال نیست؛ دوباره وارد شوید.',401);
@@ -198,7 +218,7 @@ export function createApi({db,config,storage=createStorage(),now=Date.now}){
       return {ok:true,url:storage.put(s,object,type),ticket:sign({kind:'cover',username:actor,exp:epoch()+900,key:object,size,type})};
     }
     if(a==='cover_upload_complete'){
-      const ticket=verify(d.ticket,'cover'),s=await storageReady();
+      const ticket=ownTicket(d.ticket,'cover',actor),s=await storageReady();
       try{const meta=await storage.head(s,ticket.key);if(meta.size!==ticket.size||meta.type.split(';')[0]!==ticket.type)fail('INVALID_COVER','ذخیرهٔ عکس تأیید نشد؛ دوباره تلاش کنید.',409);return {ok:true,objectKey:ticket.key,url:storage.play(s,ticket.key)};}catch(e){storageError(e);}
     }
     if(a==='upload_begin'){
@@ -209,7 +229,7 @@ export function createApi({db,config,storage=createStorage(),now=Date.now}){
       try{const uploadId=await storage.begin(s,object,type);return {ok:true,objectKey:object,uploadId,partSize:10*1024*1024,ticket:sign({kind:'upload',username:actor,exp:epoch()+86400,key:object,uploadId,size,type})};}catch(e){storageError(e);}
     }
     if(['upload_part','upload_complete','upload_abort'].includes(a)){
-      const ticket=verify(d.ticket,'upload'),s=await storageReady();
+      const ticket=ownTicket(d.ticket,'upload',actor),s=await storageReady();
       if(a==='upload_part'){const part=number(d.number,1,Math.ceil(ticket.size/(10*1024*1024)));if(!Number.isInteger(part))fail('INVALID_PART','بخش بارگذاری معتبر نیست.');return {ok:true,url:storage.part(s,ticket.key,ticket.uploadId,part)};}
       try{
         if(a==='upload_abort'){await storage.abort(s,ticket.key,ticket.uploadId);return {ok:true};}
@@ -240,6 +260,8 @@ export function createStore({url,key,fetchImpl=fetch}){
     if(action==='catalog_save')return request('rpc/av_catalog_save',{p_revision:d.revision,p_courses:d.courses});
     if(action==='settings_read')return (await request('av_settings?id=eq.true&select=release_enabled'))[0];
     if(action==='release_set')return request('rpc/av_release_set',{p_enabled:d.enabled});
+    if(action==='admin_by_username')return (await request('av_admins?username=eq.'+encodeURIComponent(d.username)+'&select=id,username,password_hash,is_active,session_version&limit=1'))[0]||null;
+    if(action==='admin_get')return (await request('av_admins?id=eq.'+d.id+'&select=id,username,is_active,session_version&limit=1'))[0]||null;
     if(action==='student_by_username')return (await request('av_students?username=eq.'+encodeURIComponent(d.username)+'&select=id,username,full_name,password_hash,is_active,session_version,must_change_password&limit=1'))[0]||null;
     if(action==='student_get')return (await request('av_students?id=eq.'+d.id+'&select=id,username,full_name,is_active,session_version,must_change_password&limit=1'))[0]||null;
     if(action==='student_list')return request('av_students?select=id,username,full_name,is_active,created_at,must_change_password&order=username.asc&limit=101&offset='+d.offset);

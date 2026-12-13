@@ -4,6 +4,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {createApi,createHandler,normalizeCourses,mergeRanges} from '../backend/core.mjs';
 import {signedURL,storageConfig,objectKey,parseListing,createStorage} from '../backend/storage.mjs';
+import {passwordHash} from '../backend/learners.mjs';
 import {courseProgress,mergeWatch,moveLesson,newCourse,newLesson} from '../model.mjs';
 
 const password='test-only-password-with-sufficient-entropy',config={adminUsername:'owner.test',adminKeyHash:createHash('sha256').update(password).digest('hex'),signingKey:'test-only-signing-material-that-never-reaches-production',siteOrigin:'https://mofid-academy.github.io'};
@@ -41,6 +42,26 @@ test('forged signatures, wrong audiences, upload tokens and expired tokens canno
 test('valid existing management credentials issue a scoped administrator session; wrong password fails',async()=>{
   const f=fixture();await assert.rejects(f.api.handle({action:'admin_login',data:{username:config.adminUsername,password:'wrong'}}),e=>e.status===401);
   const result=await f.api.handle({action:'admin_login',data:{username:config.adminUsername,password}});assert.equal(f.api.verify(result.token).kind,'admin');
+});
+test('a named video administrator has an independent password and revocable access',async()=>{
+  const f=fixture(),newPassword='fixture-only-admin-secret';
+  const manager={id:randomUUID(),username:'manager.test',password_hash:await passwordHash(newPassword),
+    is_active:true,session_version:randomUUID()};
+  const db=(action,data)=>{
+    if(action==='admin_by_username')return data.username===manager.username?manager:null;
+    if(action==='admin_get')return data.id===manager.id?manager:null;
+    if(action==='activity_write')return null;
+    return f.db(action,data);
+  };
+  const api=createApi({db,config,storage:f.storage,now:()=>1800000000000});
+  const login=pass=>api.handle({action:'admin_login',data:{username:'Manager.Test',password:pass}});
+  await assert.rejects(login(password),e=>e.status===401);
+  const {token,username}=await login(newPassword);
+  assert.equal(username,manager.username);
+  assert.equal((await api.handle({action:'bootstrap',token})).role,'admin');
+  manager.is_active=false;
+  await assert.rejects(api.handle({action:'bootstrap',token}),e=>e.status===401);
+  assert.equal((await api.handle({action:'bootstrap',token:f.token})).role,'admin');
 });
 test('public health returns no catalogue, object path or credentials',async()=>{const f=fixture(),r=await f.api.handle({action:'health'});assert.deepEqual(Object.keys(r).sort(),['ok','publicState','version']);});
 test('courses persist with revision conflict protection',async()=>{
