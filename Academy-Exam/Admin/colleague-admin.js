@@ -23,7 +23,20 @@
   function button(title, action) { const n=el("button",title); n.type="button"; n.onclick=action; return n; }
   function label(text, input) { const n=el("label",text); n.append(input); return n; }
   function field(name,title,max=120) {
-    const input=el("input");input.name=name;input.maxLength=max;return label(title,input);
+    const input=el("input");input.name=name;input.maxLength=max;
+    const row=label(title,input);
+    if(name==="slug"){
+      input.placeholder="ahd";
+      input.dir="ltr";
+      input.autocapitalize="none";
+      input.spellcheck=false;
+      const note=el("small","این شناسه بخشی از لینک ثابت واحد است. از حروف انگلیسی کوچک، عدد و خط تیره استفاده کنید. نمونه ahd");
+      note.className="glass-field-note";
+      note.id="colleague-unit-slug-note";
+      input.setAttribute("aria-describedby",note.id);
+      row.append(note);
+    }
+    return row;
   }
   function select(entries, value) {
     const input=el("select");
