@@ -20,8 +20,19 @@ async function visualAssets(){
   const [css,script]=await Promise.all(responses.map(r=>r.text()));return {css,script};
  }catch{return {css:'',script:''};}
 }
+const colleagueExam=new URL(location.href).searchParams.has('colleague');
+let colleague=null;
+if(colleagueExam){
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=assetURL('colleague-client.js');script.onload=resolve;script.onerror=reject;document.head.append(script);});
+  try{colleague=await window.AcademyColleagues.open();}
+  catch(e){
+    const p=document.createElement('p');p.textContent=e.message;
+    const a=document.createElement('a');a.href=window.AcademyColleagues.portal;a.textContent='بازگشت به آزمون‌های واحد';
+    document.body.replaceChildren(p,a);return;
+  }
+}
 let testSession=null;
-if(new URL(location.href).searchParams.get('academy-test')==='1'){
+if(!colleagueExam&&new URL(location.href).searchParams.get('academy-test')==='1'){
  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=assetURL('private-test.js');script.onload=resolve;script.onerror=()=>reject(Error('بخش آزمایش خصوصی بارگذاری نشد؛ آن را دوباره از پنل باز کنید.'));document.head.append(script);});
  testSession=await window.__ACADEMY_ADMIN_TEST__.authorize();
 }
@@ -91,8 +102,8 @@ async function readLiveTiming(options={}){
 }
 
   const [baseR,tR,visual]=await Promise.all([
-    fetch('base.html?v='+Date.now(),{cache:'no-store'}),
-    readLiveTiming({localOnly:true}),
+    colleague ? new Response(colleague.source) : fetch('base.html?v='+Date.now(),{cache:'no-store'}),
+    colleague ? colleague.timing : readLiveTiming({localOnly:true}),
     visualAssets()
   ]);
   if(!baseR.ok) throw new Error('base '+baseR.status);
@@ -102,19 +113,28 @@ async function readLiveTiming(options={}){
   base=base.replace(/https:\/\/(?:azmoon21|azmonmofid|azmoon|miladmirsheriseyed|miladmirsheriii|miladmmirsheri|miladmirsheriam)\.app\.n8n\.cloud\b/g,"https://azmoon21final.app.n8n.cloud");
   base=base.replace(/(<script id="academy-question-bank"[^>]*>[\s\S]*?"submitApproved"\s*:\s*)false/, '$1true');
   base=patchArchiveRuntime(patchSubmissionRuntime(base));
+  if(colleague){
+    base=base.replace(/(<script id="academy-question-runtime"[^>]*>)([\s\S]*?)(<\/script>)/,(_,start,code,end)=>{
+      if(!code.includes('fetch(CONFIG.submitUrl,'))throw Error('مسیر ارسال پاسخ آزمون همکاران آماده نیست.');
+      return start+code.replace('fetch(CONFIG.submitUrl,','window.AcademyColleagues.submit(null,')+end;
+    });
+    base=base.replace('const nm=$("nm"); nm.focus();','const nm=$("nm"); nm.value=window.__ACADEMY_COLLEAGUE__.participant; nm.readOnly=true; nm.focus();');
+    base=base.replace('نام خود را وارد کنید تا آزمون شروع شود.','برای شروع آزمون دکمهٔ شروع را بزنید.');
+  }
   // Direct question links keep final required-answer validation and existing timing gates.
   base=base.replace(' go=function(i){\n  if(i>step',' go=function(i,options){\n  if(options?.navigation!=="question-map"&&i>step');
   base=base.replace('  oldGo(i);decorate();','  return Promise.resolve(oldGo(i,options)).then(decorate);');
   // A pending option animation must not move away from a question selected on the map.
   base=base.replace('setTimeout(()=> last?review():go(i+1), 170);','setTimeout(()=>{if(b.isConnected&&step===i)(last?review():go(i+1));},170);');
   // Test drafts never read or replace a real participant's pending submission.
-  base=base.replace(/const pendingKey=([^;\n]+);/,'const pendingKey=(window.__ACADEMY_TEST_SESSION__?"academy-test-pending-v1:":"")+$1;');
+  base=base.replace(/const pendingKey=([^;\n]+);/,'const pendingKey=(window.__ACADEMY_COLLEAGUE__?"academy-colleague:"+window.__ACADEMY_COLLEAGUE__.storageId+":":window.__ACADEMY_TEST_SESSION__?"academy-test-pending-v1:":"")+$1;');
   base=base.replace('  const id=()=>globalThis.crypto?.randomUUID?.()', '  if(window.__ACADEMY_TEST_SESSION__&&!await window.__ACADEMY_TEST_SESSION__.ensure())return;\n  const id=()=>globalThis.crypto?.randomUUID?.()');
   base=base.replace('async function send(){','async function send(){\n  if(window.__ACADEMY_TEST_SESSION__&&!await window.__ACADEMY_TEST_SESSION__.ensure())return;');
   base=base.replace(/<link\b[^>]*\bhref=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"']*["'][^>]*>/gi,'');
   const networkScript='<scr'+'ipt src="'+assetURL('public-network.js')+'"></scr'+'ipt>';
   const cfg=tR;
-  const liveReader=readLiveTiming;
+  const colleagueLoaded=performance.now();
+  const liveReader=colleague?async()=>({...colleague.timing,serverEpoch:colleague.timing.serverEpoch+performance.now()-colleagueLoaded}):readLiveTiming;
   window.__ACADEMY_READ_TIMING__=liveReader;
   const css=`<style id="academy-exam-timer-style">
   .exam-timer{display:none;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 13px;box-shadow:0 6px 18px rgba(11,110,106,.08);font-size:.78rem;color:var(--ink-2);white-space:nowrap}
@@ -208,7 +228,7 @@ function rawNow(){return Date.now()+serverOffset;}
 function now(){return attempt&&attempt.lastSeen?Math.max(rawNow(),attempt.lastSeen):rawNow();}
 function fmt(ms){try{return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(ms));}catch(e){return new Date(ms).toLocaleString('fa-IR');}}
 function cd(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return(h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
-function storageKey(){let run='';try{run=JSON.parse(document.getElementById('academy-publication')?.textContent||'{}').run_id||'';}catch{}const id=run||(exam&&(exam.examId||exam.formId||exam.examTitle)||location.pathname);return (testSession?'academy-test-attempt-v1::'+testSession.id+'::':'academy-attempt-v4::')+String(id).replace(/[^a-zA-Z0-9_\\-آ-ی]/g,'_').slice(0,160);}
+function storageKey(){let run='';try{run=JSON.parse(document.getElementById('academy-publication')?.textContent||'{}').run_id||'';}catch{}const id=run||(exam&&(exam.examId||exam.formId||exam.examTitle)||location.pathname);return (window.__ACADEMY_COLLEAGUE__?'academy-colleague-attempt-v1::'+window.__ACADEMY_COLLEAGUE__.storageId+'::':testSession?'academy-test-attempt-v1::'+testSession.id+'::':'academy-attempt-v4::')+String(id).replace(/[^a-zA-Z0-9_\\-آ-ی]/g,'_').slice(0,160);}
 function attemptStorage(){return testSession?sessionStorage:localStorage;}
 function readAttempt(){try{const x=JSON.parse(attemptStorage().getItem(storageKey())||'null');return x&&x.v===4&&x.deadline?x:null;}catch(e){return null;}}
 function persist(){if(!attempt)return;attempt.name=name;attempt.answers=answers;attempt.step=step;attempt.lastSeen=Math.max(attempt.lastSeen||0,rawNow());try{attemptStorage().setItem(storageKey(),JSON.stringify(attempt));}catch(e){}}
@@ -311,7 +331,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(attemp
 })();
 `;
 
-  const networkPolicy='<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; img-src \'self\' data:; connect-src \'self\' https://raw.githubusercontent.com https://azmoon21final.app.n8n.cloud; form-action \'self\'">';
+  const networkPolicy='<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; img-src \'self\' data:; connect-src \'self\' https://raw.githubusercontent.com https://azmoon21final.app.n8n.cloud https://siwmzffadbbhcyyppwzn.supabase.co; form-action \'self\'">';
   const skin='<style id="academy-exam-skin">'+visual.css.replace(/<\/style/gi,'<\\/style')+'</style>';
   const customStyle=base.match(/<style\b[^>]*\bid=["']academy-studio-overrides["'][^>]*>[\s\S]*?<\/style>/i)?.[0]||'';
   if(customStyle)base=base.replace(customStyle,'');
@@ -323,7 +343,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(attemp
   if(i<0) throw new Error('boot marker not found');
   html=html.slice(0,i)+runtime+html.slice(i);
   html=html.replace('</body>','<scr'+'ipt>'+visual.script.replace(/<\/script/gi,'<\\/script')+'</scr'+'ipt></body>');
-  document.open();window.__ACADEMY_READ_TIMING__=liveReader;window.__ACADEMY_TEST_SESSION__=testSession;document.write(html);document.close();
+  document.open();window.__ACADEMY_COLLEAGUE__=colleague;window.__ACADEMY_READ_TIMING__=liveReader;window.__ACADEMY_TEST_SESSION__=testSession;document.write(html);document.close();
 })().catch(e=>{document.body.innerHTML='<div style="font-family:Tahoma;text-align:center;margin:12vh auto;max-width:650px"><h2>آزمون در دسترس نیست</h2><p>'+String(e.message||e)+'</p></div>';console.error(e);});
 </script></body></html>
 
