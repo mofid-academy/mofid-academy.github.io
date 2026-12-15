@@ -147,3 +147,7 @@ html[data-academy-glass] body {
 [data-academy-glass] .rail>button>span[hidden] {display:none}
 [data-academy-glass] .academy-colleagues form {position:relative}
 @media(max-width:640px){[data-academy-glass] .actions .glass-nav-toggle {display:none}}
+
+[data-academy-glass] .glass-colleague-draft:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 12px 8px;padding:8px 12px;border:1px solid var(--glass-outline);border-radius:14px;background:var(--glass-surface);color:var(--glass-ink)}
+[data-academy-glass] .glass-colleague-draft:not([hidden]) + .studio {height:calc(100dvh - 184px)}
+@media(max-width:870px){[data-academy-glass] .glass-colleague-draft:not([hidden]) + .studio{height:auto}}

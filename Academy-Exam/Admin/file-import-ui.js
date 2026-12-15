@@ -215,6 +215,17 @@ function install(){
   };
 }
 
+window.AcademyFileImport=Object.freeze({
+  open(){
+    if(importInProgress)return false;
+    install();
+    const chooser=document.getElementById("academyImportFile");
+    if(!chooser||chooser.disabled)return false;
+    chooser.click();
+    return true;
+  },
+  busy:()=>importInProgress
+});
 const observer=new MutationObserver(()=>install());
 observer.observe(document.documentElement,{subtree:true,childList:true});
 document.addEventListener("click",()=>setTimeout(install,0),true);

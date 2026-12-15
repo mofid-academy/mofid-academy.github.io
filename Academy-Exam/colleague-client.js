@@ -4,6 +4,13 @@
   const url=new URL(location.href);
   const unit=url.searchParams.get("unit")||"";
   const id=url.searchParams.get("colleague")||"";
+  const selectedExam=url.searchParams.get("exam")||"";
+  const examLink=examId=>{
+    const target=new URL("index.html",url);
+    target.searchParams.set("unit",unit);
+    target.searchParams.set("colleague",examId);
+    return target.href;
+  };
   const storage="academy-colleagues:"+unit;
   const portal=new URL("colleagues.html",url);
   portal.searchParams.set("unit",unit);
@@ -33,13 +40,14 @@
       const result=await read("list",access);
       sessionStorage.setItem(storage,access);
       document.querySelector("h1").textContent=result.title;
-      notice.textContent=result.exams.length?result.name:"هنوز آزمونی برای شما تخصیص داده نشده است.";
+      if(selectedExam&&result.exams.some(exam=>exam.id===selectedExam)){
+        location.replace(examLink(selectedExam));
+        return;
+      }
+      notice.textContent=selectedExam?"این آزمون به شما تخصیص داده نشده است.":result.exams.length?result.name:"هنوز آزمونی برای شما تخصیص داده نشده است.";
       list.replaceChildren(...result.exams.map(exam=>{
-        const u=new URL("index.html",url);
-        u.searchParams.set("unit",unit);
-        u.searchParams.set("colleague",exam.id);
         const item=document.createElement("li"), a=document.createElement("a");
-        a.href=u.href;a.textContent=exam.title;item.append(a);return item;
+        a.href=examLink(exam.id);a.textContent=exam.title;item.append(a);return item;
       }));
       form.hidden=true;logout.hidden=false;code.value="";
     }catch(e){
