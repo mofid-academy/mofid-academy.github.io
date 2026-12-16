@@ -96,7 +96,7 @@ export async function allow(client,section,action='view'){
 const requireLogin=()=>location.replace('/')
 async function check(){
  const {data}=await client.rpc('academy_identity')
- if(!data)return requireLogin()
+ if(!data||data==='!reset')return requireLogin()
  document.documentElement.removeAttribute('data-checking')
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)check()})
