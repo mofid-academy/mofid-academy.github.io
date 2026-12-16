@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl" data-academy-app="home" data-mofid-entry="home">
 <head>
+  <script>if(/(?:#|&)type=(invite|recovery)(?:&|$)/.test(location.hash))location.replace('/login/'+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="آکادمی مفید؛ ورود به مفید استودیو و سامانهٔ آزمون در یک فضای مشترک.">
@@ -20,6 +21,7 @@
 </head>
 <body>
   <main id="academyHome" class="academy-home">
+    <a href="/login/" style="display:block;position:relative;z-index:3;width:fit-content;margin:12px auto;padding:10px 26px;color:white;background:#126446;border-radius:16px;text-decoration:none;font-weight:650">ورود سازمانی</a>
     <section class="academy-home-intro" aria-labelledby="welcomeTitle">
       <div class="academy-home-copy">
         <span class="academy-home-kicker"><i aria-hidden="true"></i> فضای آموزشی آکادمی مفید</span>
