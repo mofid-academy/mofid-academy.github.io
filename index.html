@@ -1,13 +1,76 @@
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود | آکادمی مفید</title>
+<!doctype html>
+<html lang="fa" dir="rtl" data-academy-app="home" data-mofid-entry="home">
+<head>
+  <style>html[data-checking] body{visibility:hidden}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="آکادمی مفید؛ ورود به مفید استودیو و سامانهٔ آزمون در یک فضای مشترک.">
+  <meta name="theme-color" content="#f2faf5">
+  <script src="/academy-assets/theme.js?v=20261104-theme-1"></script>
+  <title>آکادمی مفید | ورود و حساب کاربری</title>
+  <link rel="icon" href="/Academy-Exam/assets/mofid-academy-logo.webp">
+  <link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7">
+  <link rel="stylesheet" href="/academy-assets/home.css?v=20261103-hub-brand-1">
+  
+  <link rel="stylesheet" href="/academy-assets/entry-ui.css?v=20261028-7">
+  
+  <link rel="stylesheet" href="/academy-assets/theme.css?v=20261104-player-2">
+<link rel="stylesheet" href="/academy-assets/lighting.css?v=20261107-lighting-3">
+<script defer src="/academy-assets/lighting.js?v=20261107-lighting-1"></script>
+  
 <style>
-@font-face{font-family:Pinar;src:url(/Academy-Exam/assets/Pinar-VF.woff2)}
-*{box-sizing:border-box}body{margin:0;color:#164d3b;background:radial-gradient(ellipse at 90% 10%,#c0f3d9,transparent 50%),radial-gradient(ellipse at 0 95%,#c7ebe9,transparent 52%),#f2faf5;font:16px/1.9 Pinar,Tahoma;display:grid;min-height:100svh;place-items:center;padding:18px}
-main{width:min(100%,440px);padding:clamp(22px,5vw,40px);border-radius:24px;border:1px solid #fffe;background:#ffffffad;box-shadow:0 24px 80px #15483118,inset 0 1px white;backdrop-filter:blur(20px)}main:has(#hub:not([hidden])){width:min(100%,800px)}
-img{width:48px;vertical-align:middle;margin-left:12px}h1{font-size:25px;margin:24px 0 0}p{margin:4px 0 16px;font-size:14px}input:not([type=checkbox]),button,select,a{font:inherit;border:1px solid #77a59766;border-radius:15px;padding:11px 14px;color:inherit;background:#ffffff90;text-decoration:none}input:not([type=checkbox]),select{width:100%;direction:ltr;margin:5px 0 16px}button,a{cursor:pointer;transition:.25s;display:inline-block;margin:4px}button:hover,a:hover{box-shadow:0 5px 18px #164d3b18;transform:translateY(-2px)}button[type=submit]{background:#126446;color:white;width:100%;margin:6px 0}button:disabled{opacity:.65}#slot{position:relative}#show{position:absolute;left:4px;top:6px;font-size:12px;border:none}#pass{padding-left:76px}#msg{color:#953426;margin:10px 0 0}i{position:absolute;top:29px;width:7px;height:7px;background:currentColor;border-radius:50%;pointer-events:none}summary{cursor:pointer;margin:16px 0}input:focus-visible,button:focus-visible{outline:2px solid #087f80} @media(prefers-color-scheme:dark){body{background:radial-gradient(ellipse at top,#184d43,#082230);color:#e5fff5}main{background:#112f31cf;border-color:#ffffff38}input:not([type=checkbox]),button,select,a{background:#153c39}#msg{color:#ffbcb0}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><main><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" alt=""><strong>آکادمی مفید</strong>
-<form id="login"><h1>خوش آمدید</h1><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="m.mirsheri" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form>
-<div hidden id="hub"><h1 id="name"></h1><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
-<div id="owner" hidden><details><summary>ساخت کاربر و ورود گروهی از اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه" autocomplete="new-password"><p>یا فایل xlsx با ستون‌های username و password و ستون اختیاری rights را انتخاب کنید. مجوزها را با ویرگول جدا کنید، مثلاً studio.view,exam.view</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></div><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></main><script type="module">
+body{--line:#baded7;--glass:#ffffffa8;--accent:#087d70;--ink:#164d3b;--quiet:#466c61}
+[data-academy-theme=dark] body{--line:#396459;--glass:#14392ee0;--accent:#80e2cd;--ink:#effff8;--quiet:#b2cfc6}
+#access{color:var(--ink);position:relative;max-width:1160px;margin:auto;padding:clamp(36px,7vh,86px) 30px;display:grid;grid-template-columns:1fr minmax(360px,470px);align-items:center;gap:8%;min-height:calc(100svh - 90px)}
+#access .academy-home-copy h1{font-size:clamp(34px,4vw,54px);line-height:1.7;margin:18px 0}
+#access .academy-home-copy em{font-style:normal;color:var(--accent)}
+#access .academy-hub-card{margin-top:30px;pointer-events:none;zoom:.72}
+#access .sheet{padding:clamp(23px,3vw,38px);background:linear-gradient(150deg,var(--glass),transparent),var(--glass);border:1px solid var(--glass);border-radius:24px;box-shadow:0 20px 48px #1046380d;position:relative;min-width:0;backdrop-filter:blur(18px)}
+.sheet:before{content:'';position:absolute;top:0;left:8%;right:8%;height:3px;background:linear-gradient(90deg,#a9dfd3,#0c9a8d,#a6dfe4);border-radius:3px}
+#access h2{font-size:25px;line-height:1.6;margin:0 0 6px;font-weight:850}
+#access p{font-size:14px;color:var(--quiet);margin:0 0 20px;overflow-wrap:anywhere}
+#access :is(input:not([type=checkbox]),select,button,a,summary){font:inherit;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:15px;padding:10px 15px;transition:.22s}
+#access :is(input:not([type=checkbox]),select){display:block;width:100%;direction:ltr;margin:6px 0 17px;min-width:0}
+#access input::placeholder{color:var(--quiet);opacity:.78}
+#access :is(button,a,summary){cursor:pointer;text-decoration:none;font-weight:650;font-size:14px}
+#access :is(button,a,summary):hover{border-color:var(--accent);box-shadow:0 6px 16px #168f7820}
+#access :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#access button[type=submit],#access #permissions form>button{width:100%;border-radius:999px;background:linear-gradient(115deg,#09695d,#098778);color:white;border:1px solid #ffffff80;padding:12px;box-shadow:0 7px 18px #107e6726}
+#access button:disabled{opacity:.6;cursor:wait}
+#slot{position:relative;direction:ltr}
+#access #pass{padding-left:76px}
+#access #show{position:absolute;left:5px;top:5px;background:transparent;border:none;color:var(--accent);padding:6px 9px}
+#slot i{position:absolute;top:23px;width:7px;height:7px;background:var(--accent);border-radius:50%;pointer-events:none}
+#access #msg:not(:empty){margin:16px 0 0;font-weight:600}
+#access #msg:empty{display:none}
+#access:has(#hub:not([hidden])){display:block;max-width:960px}
+#access:has(#hub:not([hidden])) aside{display:none}
+#hub{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px}
+#hub[hidden],#access [hidden]{display:none!important}
+#hub #name{overflow-wrap:anywhere}
+#hub nav a{display:inline-block}
+#change,#owner,#permissions{grid-column:1/-1;min-width:0}
+#access details{border-radius:16px;background:var(--glass)}
+#access summary{padding:16px 20px;color:var(--accent)}
+#access details form{padding:20px}
+#permissions{margin-top:20px}
+#permissions section{background:var(--glass)!important}
+#permissions input{accent-color:var(--accent)}
+#access #exit{justify-self:start;color:#bb4545}
+@media(max-width:780px){#access{display:block;min-height:auto;padding:25px 16px;max-width:510px}#access aside{text-align:center}#access .academy-hub-card{display:none}#access .academy-home-copy h1{font-size:24px;margin:10px 0 22px}#access br{display:none}#hub{grid-template-columns:1fr;gap:14px}#access details form{padding:12px}}
+@media(prefers-reduced-motion:reduce){#access *{transition:none!important}}
+</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside><div class="academy-home-copy">
+        <span class="academy-home-kicker"><i aria-hidden="true"></i> فضای آموزشی آکادمی مفید</span>
+        <h1 id="welcomeTitle">یک مسیر برای <br><em>یادگیری و سنجش</em></h1>
+      </div>
+      <div class="academy-hub-card">
+          <div class="academy-hub-background" aria-hidden="true"></div>
+          <div class="academy-hub-logo" aria-hidden="true">
+            <svg class="academy-hub-logo-svg" viewBox="0 0 36 52"><path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/></svg>
+            <span>مفید <small>آکادمی</small></span>
+          </div></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form>
+<div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
+<div id="owner" hidden><details><summary>ساخت کاربر و افزودن گروهی از اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>یا فایل xlsx با ستون‌های username و password و ستون اختیاری rights را انتخاب کنید. مجوزها را با ویرگول جدا کنید، مثلاً studio.view,exam.view</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></div><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
 const modules={studio:'مفید استودیو',exam:'آزمون آکادمی',colleagues:'آزمون همکاران',videos:'ویدیوهای آموزشی'}
 const actions={view:'مشاهده',create:'ایجاد',edit:'ویرایش',delete:'حذف',publish:'انتشار',report:'گزارش‌گیری'}
@@ -97,7 +160,7 @@ async function openHub(){
  $('login').hidden=true;$('hub').hidden=false;$('name').textContent=data
  $('change').open=invite;msg(invite?'برای ورود بعدی رمز خود را تعیین کنید.':'')
  if(invite){$('name').textContent='رمز جدید خود را تعیین کنید';msg('برای ادامه، یک رمز شخصی با حداقل ۱۰ نویسه انتخاب کنید.');return}
- const back=el('a','بازگشت به صفحه اصلی');back.href='/home/';document.querySelector('nav').replaceChildren(back)
+ const back=el('a','بازگشت به صفحه اصلی');back.href='/home/';document.querySelector('#hub nav').replaceChildren(back)
  if((await client.rpc('academy_can',{p_module:'accounts',p_action:'manage'})).data===true){
  $('owner').hidden=false;await mountPermissions($('permissions'),client)
  }
@@ -159,4 +222,4 @@ $('add').onsubmit=async e=>{
 const session=await client.auth.getSession()
 $('go').disabled=false;msg('')
 if(session.data.session)await openHub()
-</script></html>
+</script></body></html>
