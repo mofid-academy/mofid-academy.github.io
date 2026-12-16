@@ -1,0 +1,56 @@
+.play-body {
+    background: radial-gradient(ellipse at 63% 43%,#31434866,transparent 58%),#162225 url("../assets/asphalt.webp") repeat;
+    color: #e8f4f4;
+}
+.flight-scene { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none }
+.runway-markings {
+    position: absolute; width: clamp(95px,17vw,220px); height: 145%; top: -19%; left: 67%;
+    border-inline: 3px solid #d6e0e17d;
+    background: linear-gradient(90deg,transparent 49%,#e0e7e5a1 49%,#e0e7e5a1 51%,transparent 51%) 0 0/100% 100%,
+        linear-gradient(#1b2b30b3,#12202678);
+    mask-image: linear-gradient(0deg,#000 0%,#000 85%,transparent);
+    transform: translateX(-50%) rotate(9deg);
+    box-shadow: inset 0 0 36px #0009;
+}
+.flight-jet {
+    position: absolute; left: 69%; top: 43%; width: min(28vw,330px); min-width: 130px;
+    transform: translate(-50%,-50%) rotate(var(--heading,187deg));
+    filter: drop-shadow(16px 21px 14px #000a);
+    transition: left .5s ease,top .5s ease,transform .5s ease;
+}
+.flight-screen {
+    width: min(1170px,calc(100% - 32px)); margin: 20px auto 110px;
+    display: flex; flex-direction: column; min-height: calc(100svh - 126px); gap: 18px;
+}
+.flight-content { width: min(620px,58%); margin-right: auto; margin-block: 4vh 5vh }
+.flight-content .panel { color: #e8f6f7; background: linear-gradient(145deg,#24495773,#0f202af4); border-color: #aaebfa5e; box-shadow: inset 0 1px #e9fcff3b,0 24px 75px #0005; backdrop-filter: blur(20px) }
+.flight-content .muted,.flight-content .empty,.flight-content .tile small { color: #bed6db }
+.flight-content .panel h1 { font-size: clamp(20px,3vw,30px) }
+.flight-content .tile { background: #d3efff19; border-color: #a7dce845; box-shadow: inset 0 1px #fff2 }
+.flight-content .stats { grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 12px }
+.flight-tabs {
+    position: fixed; inset-inline: max(calc((100vw - 460px) / 2),10px); bottom: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 4px; z-index: 4;
+    border: 1px solid #a9e3f63b; border-radius: 45px; padding: 6px;
+    background: #0a1623eb; backdrop-filter: blur(22px);
+    box-shadow: inset 0 1px #e4faff35,0 12px 35px #0005;
+}
+.flight-tabs button { flex: 1; background: transparent; color: #e0f0f3; font-weight: 750; border: 0; border-radius: 34px; padding: 9px 5px }
+.flight-tabs button[aria-current="page"] { color: #eaffff; background: linear-gradient(140deg,#d9f9ff49,#326aa370); box-shadow: inset 0 1px 3px #a5eaff96,0 2px 6px #0006 }
+.day-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 12px }
+.day-tabs .quiet[aria-current="true"] { background: #cbf8f6; color: #143747 }
+.station-list { display: flex; flex-wrap: wrap; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid #a9dce14a; margin-bottom: 12px }
+.station-list .quiet[aria-current="true"] { background: #c6edff; color: #163a47 }
+.flight-content form { display: grid; gap: 8px; margin-top: 11px }
+.flight-content form label { display: flex; color:#e8f6f7; padding: 8px; background: #caeeff11; border: 1px solid #a9dce13a; border-radius: 10px }
+.flight-content form label:has(input:checked) { background: #1c6b6d }
+.flight-content .readout { color: #173543 }
+.flight-content .progress { background: #d8f6ff33 }
+.flight-content .team-standing { border-color: #cbf4f33b }
+.flight-content .feedback { color: #ffc9b4 }
+@media (max-width: 760px) {
+    .flight-screen { width: calc(100% - 14px); margin-top: 7px }
+    .flight-content { width: 100%; margin-top: 12vh }
+    .flight-jet { width: 130px; left: 65%; top: 19% }
+    .flight-tabs { bottom: 12px }
+}
