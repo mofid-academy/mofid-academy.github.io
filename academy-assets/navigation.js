@@ -8,6 +8,13 @@
       location.pathname.startsWith('/Academy-Exam/') ? 'exam' :
       location.pathname.startsWith('/learning-studio/') ? 'studio' : 'home');
   root.dataset.academyApp = section;
+  const glass = ['home', 'studio', 'videos'].includes(section);
+  if (glass) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/academy-assets/liquid-navigation.css?v=20261216-1';
+    document.head.append(style);
+  }
   const header = document.createElement('header');
   header.id = 'academyNavigation';
   header.className = 'academy-navigation';
@@ -32,8 +39,14 @@
   brand.append(logo, label);
   const nav = document.createElement('nav');
   nav.setAttribute('aria-label', 'بخش‌های آکادمی مفید');
+  const icons = {
+    home: '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-6h6v6"/>',
+    studio: '<path d="M12 6c-3-3-7-3-10-1v14c3-2 7-2 10 1 3-3 7-3 10-1V5c-3-2-7-2-10 1Zm0 0v14"/>',
+    exam: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 11 2 2 5-5m-7 9h8"/>',
+    videos: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/>'
+  };
   const modules = [
-    ['home', '/', 'خانه'],
+    ['home', glass ? '/home/' : '/', 'خانه'],
     ['studio', 'https://mofid-academy.github.io/learning-studio/academy/', 'مفید استودیو'],
     ['exam', 'https://mofid-academy.github.io/Academy-Exam/', 'آزمون‌ها'],
     ['videos', '/videoo/', 'ویدیوهای آموزشی']
@@ -53,7 +66,19 @@
   for (const [id, href, text] of modules) {
     const item = document.createElement(id === section ? 'span' : 'a');
     item.className = 'academy-navigation-item';
-    item.textContent = text;
+    if (glass) {
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-linecap', 'round');
+      icon.setAttribute('stroke-linejoin', 'round');
+      icon.setAttribute('stroke-width', '1.6');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = icons[id];
+      item.append(icon);
+    }
+    item.append(document.createTextNode(text));
     if (id === section) item.setAttribute('aria-current', 'page');
     else { item.href = href; protect(item); }
     nav.append(item);
@@ -63,5 +88,26 @@
   document.body.prepend(header);
   const measure = () => root.style.setProperty('--academy-navigation-height', Math.ceil(header.getBoundingClientRect().height) + 'px');
   measure();
+  if (glass) {
+    const active = nav.querySelector('[aria-current]');
+    const move = item => {
+      if (!item) return;
+      for (const [name, value] of Object.entries({sx:item.offsetLeft,sy:item.offsetTop,sw:item.offsetWidth,sh:item.offsetHeight})) {
+        nav.style.setProperty('--' + name, value + 'px');
+      }
+    };
+    const reset = () => move(nav.querySelector(':focus-visible') || active);
+    for (const item of nav.children) {
+      item.addEventListener('pointerenter', () => move(item));
+      item.addEventListener('focus', () => move(item));
+      item.addEventListener('pointerdown', () => move(item));
+    }
+    nav.addEventListener('pointerleave', reset);
+    nav.addEventListener('focusout', () => requestAnimationFrame(reset));
+    nav.addEventListener('pointercancel', reset);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(reset).observe(nav);
+    document.fonts?.ready.then(reset);
+    reset();
+  }
   if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(header);
 })();

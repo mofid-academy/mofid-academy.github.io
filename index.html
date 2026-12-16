@@ -89,8 +89,9 @@ body{--line:#baded7;--glass:#ffffffa8;--accent:#087d70;--ink:#164d3b;--quiet:#46
             <span>مفید <small>آکادمی</small></span>
           </div></div></div><div class="sat s0"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 9c-4-4-9-4-12-2v20c4-2 8-2 12 1 4-3 8-3 12-1V7c-3-2-8-2-12 2Zm0 0v19M8 12h4m-4 5h4m8-5h4m-4 5h4"/></svg></div><strong>مفید استودیو</strong></div><div class="sat s1"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="4" width="20" height="25" rx="3"/><path d="m10 13 2 2 4-5m-6 13 2 2 4-5m3-6h4m-4 9h4M12 4V2h8v2"/></svg></div><strong>آزمون‌ها</strong></div><div class="sat s2"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="m13 12 8 4-8 4v-8Z"/></svg></div><strong>ویدیوهای آموزشی</strong></div></div><div class="motto">یک مسیر برای <em>یادگیری و سنجش</em></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form>
 <div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
-<div id="owner" hidden><details><summary>ساخت کاربر و افزودن گروهی از اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>یا فایل xlsx با ستون‌های username و password و ستون اختیاری rights را انتخاب کنید. مجوزها را با ویرگول جدا کنید، مثلاً studio.view,exam.view</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></div><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
+<div id="owner" hidden><h2>کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></div><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
+import {safeDestination} from '/academy-assets/central-session.mjs';
 const modules={studio:'مفید استودیو',exam:'آزمون آکادمی',colleagues:'آزمون همکاران',videos:'ویدیوهای آموزشی'}
 const actions={view:'مشاهده',create:'ایجاد',edit:'ویرایش',delete:'حذف',publish:'انتشار',report:'گزارش‌گیری'}
 function el(tag,text){
@@ -174,14 +175,17 @@ async function openHub(){
  const {data,error}=await client.rpc('academy_identity')
  if(!data){msg(error?'ارتباط برقرار نشد.':'حساب فعال نیست یا اعتبار ورود تمام شده است.');return}
  const invite=data==='!reset'
- if(!invite&&!new URLSearchParams(location.search).has('account')){location.replace('/home/');return}
+ const destination=new URLSearchParams(location.search);
+ if(!invite&&!destination.has('account')){location.replace(safeDestination(destination.get('next')));return}
 
  $('login').hidden=true;$('hub').hidden=false;$('name').textContent=data
  $('change').open=invite;msg(invite?'برای ورود بعدی رمز خود را تعیین کنید.':'')
  if(invite){$('name').textContent='رمز جدید خود را تعیین کنید';msg('برای ادامه، یک رمز شخصی با حداقل ۱۰ نویسه انتخاب کنید.');return}
  const back=el('a','بازگشت به صفحه اصلی');back.href='/home/';document.querySelector('#hub nav').replaceChildren(back)
  if((await client.rpc('academy_can',{p_module:'accounts',p_action:'manage'})).data===true){
- $('owner').hidden=false;await mountPermissions($('permissions'),client)
+ $('owner').hidden=false;
+ if(destination.get('account')==='users')$('add-users').open=true;
+ await mountPermissions($('permissions'),client)
  }
 }
 $('login').onsubmit=async e=>{
@@ -220,7 +224,7 @@ $('add').onsubmit=async e=>{
  try{
  let rows=[{username:u.value,password:p.value}]
  if(f.files.length){
- const {default:Excel}=await import('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/+esm')
+ const {default:Excel}=await import('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js/+esm')
  const book=new Excel.Workbook();await book.xlsx.load(await f.files[0].arrayBuffer())
  const [,head,...body]=book.worksheets[0].getSheetValues()
  if(!head.includes('username')||!head.includes('password'))throw Error()

@@ -11,7 +11,7 @@
   <link rel="icon" href="/Academy-Exam/assets/mofid-academy-logo.webp">
   <link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7">
   <link rel="stylesheet" href="/academy-assets/home.css?v=20261103-hub-brand-1">
-  <script defer src="/academy-assets/navigation.js?v=20261108-studio-1" data-academy-section="home"></script>
+  <script defer src="/academy-assets/navigation.js?v=20261216-liquid-1" data-academy-section="home"></script>
   <link rel="stylesheet" href="/academy-assets/entry-ui.css?v=20261028-7">
   <script defer src="/academy-assets/entry-ui.js?v=20261107-lighting-1" data-entry-surface="home"></script>
   <link rel="stylesheet" href="/academy-assets/theme.css?v=20261104-player-2">
@@ -36,42 +36,16 @@
 #academyHome .academy-module:is(:hover,:focus-visible){translate:0 -5px}
 .academy-module:is(:hover,:focus-visible) .sc-art svg{transform:scale(1.14) rotate(-6deg)}
 .academy-module:is(:hover,:focus-visible) b{transform:translate(-3px,-3px)}
-#academyNavigation nav{position:relative;isolation:isolate;border-radius:999px!important;background:#ffffff60!important;backdrop-filter:blur(19px) saturate(1.25);border:1px solid #ffffffca!important;box-shadow:inset 0 -1px 3px #0c71691a,0 5px 20px #073b3310!important;padding:5px}
-#academyNavigation nav .academy-navigation-item{position:relative;z-index:1;border-radius:99px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;white-space:nowrap}
-#academyNavigation nav [aria-current]{color:#086551!important}
-#academyNavigation nav:before{content:'';position:absolute;left:0;top:0;pointer-events:none;transform:translate(var(--sx),var(--sy));width:var(--sw,0);height:var(--sh,0);border-radius:99px;background:linear-gradient(155deg,#ffffffbc,#9de4d361);box-shadow:inset 1px 1px 2px white,inset -1px -2px 4px #1677682b,0 3px 10px #05594721;transition:transform .42s cubic-bezier(.22,1.32,.36,1),width .35s ease}
-#academyNavigation nav:active:before{scale:1 .94}
-#academyThemeToggle{border-radius:50%!important}
 [data-academy-theme=dark] #academyHome .academy-module,[data-academy-theme=dark] #academyNavigation nav{background:#153b35bb!important;border-color:#ffffff25!important}
 [data-academy-theme=dark] #academyNavigation nav:before{background:#3a786caa;box-shadow:inset 0 1px 2px #ffffff90}
 [data-academy-theme=dark] #academyNavigation nav [aria-current]{color:white!important}
 @media(max-width:1020px){.sc-footer{gap:7px;padding-inline:5px}.sc-footer span{width:35px;height:35px;border-radius:12px}.sc-footer b{width:28px;height:28px}}
 @media(max-width:650px){#academyNavigation nav .academy-navigation-item{padding-inline:4px;font-size:clamp(9px,2.7vw,12px)}.sc-art{aspect-ratio:2.55}.sc-art svg{width:21%}}
 @media(prefers-reduced-motion:reduce){#academyNavigation nav:before,#academyHome .academy-module,#academyHome .academy-module *{transition:none!important}#academyHome .academy-module{translate:none!important}}
-</style><script>document.addEventListener('DOMContentLoaded',()=>{
- const bar=document.querySelector('#academyNavigation nav')
- if(!bar)return
- const active=bar.querySelector('[aria-current]')
- if(!active)return
- function move(t){
- for(const [k,v] of Object.entries({sx:t.offsetLeft,sy:t.offsetTop,sw:t.offsetWidth,sh:t.offsetHeight}))bar.style.setProperty('--'+k,v+'px')
- }
- const reset=()=>move(bar.querySelector(':focus-visible')||active)
- for(const t of bar.children){
- t.addEventListener('pointerenter',()=>move(t))
- t.addEventListener('focus',()=>move(t))
- t.addEventListener('pointerdown',()=>move(t))
- }
- bar.addEventListener('pointerleave',reset)
- bar.addEventListener('focusout',()=>requestAnimationFrame(reset))
- bar.addEventListener('pointercancel',reset);bar.addEventListener('pointerup',e=>{if(e.pointerType==='touch')setTimeout(reset,350)})
- new ResizeObserver(reset).observe(bar)
- document.fonts.ready.then(reset)
- reset()
-})</script></head>
+</style></head>
 <body>
   <main id="academyHome" class="academy-home">
-    <div style="position:relative;z-index:3;text-align:center"><a href="/?account=1" style="color:inherit">حساب من</a> · <button id="logout" style="font:inherit;color:inherit;border:none;background:none;cursor:pointer">خروج</button></div>
+    <div style="position:relative;z-index:3;text-align:center"><a href="/?account=1" style="color:inherit">حساب من</a> · <a href="/?account=users" id="people" hidden style="color:inherit">مدیریت کاربران و دسترسی‌ها · </a><button id="logout" style="font:inherit;color:inherit;border:none;background:none;cursor:pointer">خروج</button></div>
     <section class="academy-home-intro" aria-labelledby="welcomeTitle">
       <div class="academy-home-copy">
         <span class="academy-home-kicker"><i aria-hidden="true"></i> فضای آموزشی آکادمی مفید</span>
@@ -133,6 +107,8 @@ async function check(){
  const {data}=await client.rpc('academy_identity')
  if(!data||data==='!reset')return requireLogin()
  document.documentElement.removeAttribute('data-checking')
+ const {data:owner}=await client.rpc('academy_can',{p_module:'accounts',p_action:'manage'})
+ document.querySelector('#people').hidden=owner!==true
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)check()})
 window.addEventListener('pagehide',()=>document.documentElement.setAttribute('data-checking',''))
