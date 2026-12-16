@@ -59,16 +59,35 @@ body{--line:#baded7;--glass:#ffffffa8;--accent:#087d70;--ink:#164d3b;--quiet:#46
 #access #exit{justify-self:start;color:#bb4545}
 @media(max-width:780px){#access{display:block;min-height:auto;padding:25px 16px;max-width:510px}#access aside{text-align:center}#access .academy-hub-card{display:none}#access .academy-home-copy h1{font-size:24px;margin:10px 0 22px}#access br{display:none}#hub{grid-template-columns:1fr;gap:14px}#access details form{padding:12px}}
 @media(prefers-reduced-motion:reduce){#access *{transition:none!important}}
-</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside><div class="academy-home-copy">
-        <span class="academy-home-kicker"><i aria-hidden="true"></i> فضای آموزشی آکادمی مفید</span>
-        <h1 id="welcomeTitle">یک مسیر برای <br><em>یادگیری و سنجش</em></h1>
-      </div>
-      <div class="academy-hub-card">
+</style><style>
+#access:has(#login:not([hidden])){grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:6%;align-content:center}
+#access .sheet{grid-area:1/1}
+#access .orbit{grid-area:1/2;min-width:0;text-align:center;perspective:1050px}
+.scene{position:relative;width:min(100%,540px);aspect-ratio:1.18;margin:auto;isolation:isolate;transform-style:preserve-3d;background:radial-gradient(ellipse,#28bfa83d,transparent 68%);direction:ltr}
+.track{position:absolute;inset:13% 7%;border-radius:50%;border:1px solid #38af9b60;box-shadow:inset 0 1px 1px #fff9,0 1px 2px #ffffff90;transform:rotate(-22deg)}
+.track.inner{inset:22% 13%;transform:rotate(31deg);border-style:dashed}
+.track:after,.track:before{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:#24b49f;box-shadow:0 0 0 6px #33ba9e18,inset 0 2px 3px #fffc;top:49%;left:-5px}
+.track:after{left:auto;right:-5px}
+.core,.sat{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center}
+.core{top:52%;left:50%;width:24%;aspect-ratio:1}
+#access .core .academy-hub-card{margin:0;zoom:1;display:block;width:100%;height:100%;transform:rotateY(-12deg) rotateX(9deg) rotate(-7deg);border-radius:25%;box-shadow:0 18px 36px #09665638,0 5px 0 #127c70,inset 0 2px 4px white}
+.core .academy-hub-logo{direction:rtl;scale:.83;transform-origin:right bottom}
+.sat{width:31%;gap:12px;direction:rtl}
+.s0{left:74%;top:23%}.s1{left:18%;top:43%}.s2{left:68%;top:84%}
+.sat>div{width:52%;aspect-ratio:1;border-radius:28%;display:grid;place-items:center;background:linear-gradient(135deg,#ffffffb8,#c2eee74d),var(--glass);border:1px solid #ffffffe0;box-shadow:0 15px 26px #0f706626,0 4px 0 #a6dcd3,inset 0 0 12px #fff9;color:#087e73;transform:rotate(-7deg)}
+.sat svg{width:52%;stroke-linejoin:round;stroke-linecap:round}
+.s1>div{transform:rotate(9deg)}.s2>div{transform:rotate(5deg)}
+.sat strong{font-size:clamp(12px,1vw,15px);white-space:nowrap;color:var(--ink)}
+.motto{margin-top:25px;font-size:clamp(19px,2vw,27px);font-weight:850}.motto em{font-style:normal;color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.sat>div{animation:drift 5s ease-in-out infinite}.s1>div{animation-delay:-1.7s}.s2>div{animation-delay:-3.4s}@keyframes drift{50%{translate:0 -7px}}}
+@media(max-width:960px){.core .academy-hub-logo{scale:.62}}
+@media(max-width:780px){#access:has(#login:not([hidden])){display:flex;flex-direction:column;gap:24px;align-items:stretch}.scene{display:flex;justify-content:space-between;aspect-ratio:auto;padding:8px 0;background:none}.core,.track,.motto{display:none}.sat{position:static;transform:none;gap:9px}.sat>div{width:54px}.sat strong{font-size:12px}}
+</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
           <div class="academy-hub-background" aria-hidden="true"></div>
           <div class="academy-hub-logo" aria-hidden="true">
             <svg class="academy-hub-logo-svg" viewBox="0 0 36 52"><path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/></svg>
             <span>مفید <small>آکادمی</small></span>
-          </div></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form>
+          </div></div></div><div class="sat s0"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 9c-4-4-9-4-12-2v20c4-2 8-2 12 1 4-3 8-3 12-1V7c-3-2-8-2-12 2Zm0 0v19M8 12h4m-4 5h4m8-5h4m-4 5h4"/></svg></div><strong>مفید استودیو</strong></div><div class="sat s1"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="4" width="20" height="25" rx="3"/><path d="m10 13 2 2 4-5m-6 13 2 2 4-5m3-6h4m-4 9h4M12 4V2h8v2"/></svg></div><strong>آزمون‌ها</strong></div><div class="sat s2"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="m13 12 8 4-8 4v-8Z"/></svg></div><strong>ویدیوهای آموزشی</strong></div></div><div class="motto">یک مسیر برای <em>یادگیری و سنجش</em></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form>
 <div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
 <div id="owner" hidden><details><summary>ساخت کاربر و افزودن گروهی از اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>یا فایل xlsx با ستون‌های username و password و ستون اختیاری rights را انتخاب کنید. مجوزها را با ویرگول جدا کنید، مثلاً studio.view,exam.view</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></div><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
