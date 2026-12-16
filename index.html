@@ -5,8 +5,8 @@
 main{width:min(100%,440px);padding:clamp(22px,5vw,40px);border-radius:24px;border:1px solid #fffe;background:#ffffffad;box-shadow:0 24px 80px #15483118,inset 0 1px white;backdrop-filter:blur(20px)}main:has(#hub:not([hidden])){width:min(100%,800px)}
 img{width:48px;vertical-align:middle;margin-left:12px}h1{font-size:25px;margin:24px 0 0}p{margin:4px 0 16px;font-size:14px}input:not([type=checkbox]),button,select,a{font:inherit;border:1px solid #77a59766;border-radius:15px;padding:11px 14px;color:inherit;background:#ffffff90;text-decoration:none}input:not([type=checkbox]),select{width:100%;direction:ltr;margin:5px 0 16px}button,a{cursor:pointer;transition:.25s;display:inline-block;margin:4px}button:hover,a:hover{box-shadow:0 5px 18px #164d3b18;transform:translateY(-2px)}button[type=submit]{background:#126446;color:white;width:100%;margin:6px 0}button:disabled{opacity:.65}#slot{position:relative}#show{position:absolute;left:4px;top:6px;font-size:12px;border:none}#pass{padding-left:76px}#msg{color:#953426;margin:10px 0 0}i{position:absolute;top:29px;width:7px;height:7px;background:currentColor;border-radius:50%;pointer-events:none}summary{cursor:pointer;margin:16px 0}input:focus-visible,button:focus-visible{outline:2px solid #087f80} @media(prefers-color-scheme:dark){body{background:radial-gradient(ellipse at top,#184d43,#082230);color:#e5fff5}main{background:#112f31cf;border-color:#ffffff38}input:not([type=checkbox]),button,select,a{background:#153c39}#msg{color:#ffbcb0}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><main><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" alt=""><strong>آکادمی مفید</strong>
-<form id="login"><h1>خوش آمدید</h1><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="m.mirsheri" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form><details id="forgot"><summary>رمز عبور را فراموش کرده‌اید؟</summary><form id="recover"><label>ایمیل تأییدشده حساب<input type="email" required autocomplete="email"></label><button type="submit">ارسال لینک بازیابی</button></form><p>اگر حسابتان ایمیل ندارد، با مدیر سامانه تماس بگیرید.</p></details>
-<div hidden id="hub"><h1 id="name"></h1><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
+<form id="login"><h1>خوش آمدید</h1><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="m.mirsheri" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form>
+<div hidden id="hub"><h1 id="name"></h1><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
 <div id="owner" hidden><details><summary>ساخت کاربر و ورود گروهی از اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه" autocomplete="new-password"><p>یا فایل xlsx با ستون‌های username و password و ستون اختیاری rights را انتخاب کنید. مجوزها را با ویرگول جدا کنید، مثلاً studio.view,exam.view</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></div><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></main><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
 const modules={studio:'مفید استودیو',exam:'آزمون آکادمی',colleagues:'آزمون همکاران',videos:'ویدیوهای آموزشی'}
@@ -87,24 +87,16 @@ export async function mountPermissions(root,client){
 }
 const client=createClient('https://siwmzffadbbhcyyppwzn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpd216ZmZhZGJiaGN5eXBwd3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMjMyODEsImV4cCI6MjEwNzc5OTI4MX0.zSJxSmP9OS52YYgVUPuwPkwWZEsZl7_aHojUBEh5HKo',{auth:{storageKey:'academy-central-v1'}})
 const $=id=>document.getElementById(id),msg=s=>$('msg').textContent=s
-const invite=/type=(invite|recovery)/.test(location.hash)
-$('recover').onsubmit=async e=>{
- e.preventDefault()
- const [email,send]=e.target.elements
- send.disabled=true
- try{
- const {error}=await client.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+'/'})
- msg(error?'ارسال انجام نشد. کمی بعد دوباره تلاش کنید.':'اگر ایمیل ثبت شده باشد، لینک بازیابی برایتان ارسال می‌شود. پوشه هرزنامه را هم بررسی کنید.')
- }finally{send.disabled=false}
-}
 $('show').onclick=()=>{const p=$('pass');p.type=p.type==='password'?'text':'password';$('show').textContent=p.type==='password'?'نمایش':'پنهان'}
 async function openHub(){
  const {data,error}=await client.rpc('academy_identity')
  if(!data){msg(error?'ارتباط برقرار نشد.':'حساب فعال نیست یا اعتبار ورود تمام شده است.');return}
+ const invite=data==='!reset'
  if(!invite&&!new URLSearchParams(location.search).has('account')){location.replace('/home/');return}
- $('forgot').hidden=true
+
  $('login').hidden=true;$('hub').hidden=false;$('name').textContent=data
  $('change').open=invite;msg(invite?'برای ورود بعدی رمز خود را تعیین کنید.':'')
+ if(invite){$('name').textContent='رمز جدید خود را تعیین کنید';msg('برای ادامه، یک رمز شخصی با حداقل ۱۰ نویسه انتخاب کنید.');return}
  const back=el('a','بازگشت به صفحه اصلی');back.href='/home/';document.querySelector('nav').replaceChildren(back)
  if((await client.rpc('academy_can',{p_module:'accounts',p_action:'manage'})).data===true){
  $('owner').hidden=false;await mountPermissions($('permissions'),client)
@@ -124,11 +116,22 @@ $('login').onsubmit=async e=>{
  p.value='';p.focus();msg('نام کاربری یا رمز عبور درست نیست. دوباره تلاش کنید.');return
  }
  if((await client.auth.setSession(data)).error)throw Error()
- p.value='';location.replace('/home/')
+ p.value='';await openHub()
  }catch{msg('ورود انجام نشد. کمی بعد دوباره تلاش کنید.')}finally{go.disabled=false;go.textContent='ورود به سامانه'}
 }
 $('exit').onclick=async()=>{await client.auth.signOut({scope:'local'});location.replace('/')}
-$('reset').onsubmit=async e=>{e.preventDefault();const {error}=await client.auth.updateUser({password:e.target.elements[0].value});e.target.reset();msg(error?'رمز تغییر نکرد.':'رمز ذخیره شد.')}
+$('reset').onsubmit=async e=>{
+ e.preventDefault()
+ const [password,confirm,submit]=e.target.elements
+ if(password.value!==confirm.value){msg('دو رمز واردشده یکسان نیستند.');return}
+ submit.disabled=true
+ try{
+ const {error}=await client.auth.updateUser({password:password.value})
+ if(error){msg('رمز ذخیره نشد. رمز متفاوتی با دست‌کم ۱۰ نویسه انتخاب کنید.');return}
+ e.target.reset()
+ location.replace('/home/')
+ }finally{submit.disabled=false}
+}
 $('add').onsubmit=async e=>{
  e.preventDefault();const form=e.target,[u,p,f,b]=form.elements;b.disabled=true
  let count=0,failed=[]
