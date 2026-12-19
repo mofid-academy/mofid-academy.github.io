@@ -1,0 +1,51 @@
+body[data-page=admin]{background-color:#E0F2FF;background-image:radial-gradient(circle at 65.58% 46.03%,#0092fa 0%,rgba(0,146,250,.844) 10.28%,rgba(0,146,250,.5) 20.55%,rgba(0,146,250,.156) 30.83%,rgba(0,146,250,0) 41.1%),radial-gradient(circle at 28.38% 73.04%,#4eb4fd 0%,rgba(78,180,253,.844) 13.78%,rgba(78,180,253,.5) 27.55%,rgba(78,180,253,.156) 41.33%,rgba(78,180,253,0) 55.1%),radial-gradient(circle at 52.62% 18.32%,#bee3fe 0%,rgba(190,227,254,.844) 16.4%,rgba(190,227,254,.5) 32.8%,rgba(190,227,254,.156) 49.2%,rgba(190,227,254,0) 65.6%),radial-gradient(circle at 79.22% 84.38%,#e0f2ff 0%,rgba(224,242,255,.844) 19.02%,rgba(224,242,255,.5) 38.05%,rgba(224,242,255,.156) 57.07%,rgba(224,242,255,0) 76.1%);background-attachment:fixed}
+@property --sheen{syntax:'<angle>';inherits:false;initial-value:130deg}
+@keyframes glint{from{--sheen:130deg}to{--sheen:490deg}}
+body[data-page] :is(button.primary,button.go,.league-entry){
+ position:relative;isolation:isolate;overflow:hidden;border:2px solid transparent;border-radius:14px;min-height:46px;color:white;text-shadow:0 1px 2px #00193e;
+ background:linear-gradient(180deg,#ffffff38,transparent 48%,#00173642 85%,#a7dfff26) padding-box,linear-gradient(115deg,#082d57,#1264ac 28%,#06467f 47%,#0964aa 75%,#082e62) padding-box,conic-gradient(from var(--sheen),#568ebe,#e5fbff 8%,#77b5ed 16%,#204c84 30%,#bbf6ff 49%,white 52%,#508aca 64%,#143b79 80%,#568ebe) border-box;
+ box-shadow:inset 0 1px 2px #fff6,inset 0 -2px 3px #00142d77,0 4px 10px #003d7929;
+ transition:transform .18s,filter .18s}
+body[data-page] :is(button.primary,button.go,.league-entry):before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 36%,#ffffff38 49%,transparent 62%);transform:translateX(-110%);transition:transform .72s}
+body[data-page] :is(button.primary,button.go,.league-entry):is(:hover,:focus-visible):not(:disabled){animation:glint 2.4s linear infinite;filter:brightness(1.12);transform:translateY(-1px)}
+body[data-page] :is(button.primary,button.go,.league-entry):is(:hover,:focus-visible):before{transform:translateX(110%)}
+body[data-page] :is(button.primary,button.go,.league-entry):active:not(:disabled){transform:translateY(1px)}
+body[data-page] :is(button.primary,button.go,.league-entry):focus-visible{outline:3px solid #48bcff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){body[data-page] :is(button.primary,button.go,.league-entry):is(:hover,:focus-visible):not(:disabled),body[data-page] :is(button.primary,button.go,.league-entry):before{animation:none;transition:none}}
+body .academy-mark{position:absolute;top:0;right:0;width:clamp(98px,9vw,138px);border-radius:0 0 0 15px;box-shadow:0 5px 22px #05285424;z-index:20;pointer-events:none}
+.play-body .flight-interface .workspace-header .eyebrow,.hud .top>strong{display:none}
+.play-body .flight-interface .workspace-header{justify-content:flex-end;direction:rtl}
+body #app.entry,body[data-page=admin] #app.workspace{padding-top:84px;margin-top:0}
+body .flight-interface .flight-content{width:min(790px,54vw)}
+@media(min-width:761px) and (max-width:1050px){body .flight-interface .flight-content{width:53vw}}
+@media(max-width:760px){body .flight-interface .flight-content{width:100%}.play-body .workspace-header .header-actions{max-width:calc(100% - 102px);flex-wrap:wrap}}
+.flight-content .panel+.panel{margin-top:16px}
+body[data-page=admin]{--card:#fafdff;--line:#c2dbf4;--spot:#3bafff32;--text:#092953;--ink:#092953}
+body[data-page=admin] .shell{background:#edf7ffe8;box-shadow:0 16px 54px #00377725}
+body[data-page=admin] :is(.workspace-header,.rail){background:linear-gradient(115deg,#081e42,#11497d)}
+body[data-page=admin] :is(.tile,.panel,.auth-card,.glass-dialog){background:#f9fcff;border-color:#fff}
+body[data-page=admin] tbody tr:hover{background:#e2f2ff}
+body[data-page=admin] .progress span{background:linear-gradient(90deg,#0065c3,#36aeff)}
+body[data-page] :is(.flight-content,.shell) :is(.team-standing,.grade-list>div){
+ padding:11px 15px;margin-top:9px;border-radius:15px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 4px 12px #00357009}
+body .team-title strong{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+body .team-standing small{color:var(--sub,#365471)}
+body .team-standing .progress{height:6px;margin-block:7px}
+body .flight-content .win>div{background:linear-gradient(150deg,color-mix(in srgb,currentColor 16%,transparent),transparent),var(--card);border:1px solid currentColor;box-shadow:inset 0 1px 2px #fff5,0 6px 15px #00295911}
+body .flight-content .win img{transition:transform .35s}
+body .flight-content .win:hover img{transform:translateY(-5px) scale(1.05)}
+body .flight-content .grade-list:has(>div:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body .flight-content .grade-list>div{margin:0;flex-wrap:wrap}
+body .flight-content .grade-list>div bdi{direction:ltr}
+body .flight-content .grade-list>div:has(span:first-child:last-child){grid-column:1/-1}
+body[data-page] :is(.team-standing,.grade-list>div,.win>div,.place-plinth,.shell .tile,.auth-card,.shell .panel,.hud #panel){transition:box-shadow .25s,border-color .25s;position:relative;isolation:isolate}
+body[data-page] .hud #panel{position:absolute}
+body[data-page] :is(.team-standing,.grade-list>div,.win>div,.place-plinth,.shell .tile,.auth-card,.shell .panel,.hud #panel)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(230px circle at var(--x,50%) var(--y,50%),var(--spot,#50b6ff33),transparent);opacity:0;transition:opacity .32s}
+body[data-page] :is(.team-standing,.grade-list>div,.win>div,.place-plinth,.shell .tile,.auth-card,.shell .panel,.hud #panel):hover::after{opacity:1}
+body .hud .top{right:calc(clamp(98px,9vw,138px) + 10px);flex-wrap:wrap}
+body .hud .league-entry{display:inline-block;text-decoration:none;padding:6px 11px}
+@media(max-width:600px){body .flight-content .grade-list:has(>div:nth-child(4)){grid-template-columns:1fr}body .hud .top{font-size:11px}body .hud .league-entry{padding:4px 7px}}
+@media(prefers-reduced-motion:reduce){body .flight-content .win:hover img{transform:none}body[data-page] *::after{transition:none!important}}
+@media(max-width:520px){body.play-body .academy-mark{width:clamp(72px,21vw,94px)}}
+body.play-body .flight-content{padding-bottom:92px}
