@@ -3,7 +3,7 @@
 const LEAGUE_ROOT = "/academy-league/";
 const SUPABASE_ORIGIN = "https://siwmzffadbbhcyyppwzn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_KlWyeLpvjoed8fDRtaEvYA_Ue16eVk9";
-const SESSION_STORAGE_KEY = "league.auth.v1";
+const SESSION_STORAGE_KEY = location.pathname.includes("/play") ? "league.player.auth.v1" : "league.auth.v1";
 const ACCESS_LINK_KEY = "league.activation.v1";
 
 let authSession;
@@ -39,7 +39,17 @@ const messages = {
     previous_station: "اول مرحله‌های قبلی همان روز رو تکمیل کن.",
     invalid_response: "پاسخ رو در حداکثر 1600 نویسه وارد کن.",
     invalid_option: "یکی از گزینه‌ها رو انتخاب کن.",
-    invalid_credentials: "ایمیل یا رمز اشتباهه.",
+    invalid_credentials: "نام کاربری یا رمز اشتباهه.",
+    invalid_username: "نام کاربری باید 3 تا 32 حرف یا عدد انگلیسی، با نقطه، خط تیره یا زیرخط بین آن‌ها باشه.",
+    username_taken: "این نام کاربری قبلاً استفاده شده.",
+    username_reserved: "برای این کارآموز نام کاربری قبلاً رزرو شده؛ همون نام رو وارد کن.",
+    account_busy: "ساخت یا بازنشانی حساب در حال انجامه. اگر کامل نشد، دو دقیقه بعد دوباره امتحان کن.",
+    account_exists: "این کارآموز قبلاً حساب ورود داره.",
+    account_missing: "حساب ورود این کارآموز هنوز ساخته نشده یا در دسترس نیست.",
+    account_auth_failed: "ساخت یا بازنشانی رمز کامل نشد. دو دقیقه بعد دوباره تلاش کن.",
+    account_operation_expired: "عملیات کامل نشد. دوباره تلاش کن.",
+    player_password_change_required: "برای ورود باید رمز موقتت رو تغییر بدی.",
+    player_relogin_required: "لطفاً دوباره با رمز جدید وارد شو.",
     email_not_confirmed: "اول ایمیل حساب Supabase رو تأیید کن.",
     "23505": "نام تیم یا شمارهٔ مرحله تکراریه.",
     "23514": "یکی از مقدارها با بازهٔ مجاز سازگار نیست.",
@@ -69,13 +79,15 @@ function dateTimeField(value) {
     return parts.year + "-" + parts.month + "-" + parts.day + "T" + parts.hour + ":" + parts.minute;
 }
 
-async function supabaseRequest(path, { method = "POST", body, bearer } = {}) {
+async function supabaseRequest(path, { method = "POST", body, bearer, timeout = 16000 } = {}) {
+    const finishLoading = typeof runwayBegin === "function" ? runwayBegin() : () => {};
+    try {
     const headers = { apikey: SUPABASE_KEY };
     if (bearer) headers.Authorization = "Bearer " + bearer;
     if (body !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetch(SUPABASE_ORIGIN + path, {
         method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(16000)
+        signal: AbortSignal.timeout(timeout)
     });
     if (response.status === 204) return {};
     const data = await response.json();
@@ -85,6 +97,7 @@ async function supabaseRequest(path, { method = "POST", body, bearer } = {}) {
         throw Error(messages[errorCode] ? errorCode : data.message || errorCode || "request_failed");
     }
     return data;
+    } finally { finishLoading(); }
 }
 
 function rememberSession(data) {

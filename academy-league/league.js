@@ -40,6 +40,8 @@ function setCloudStatus(label, state, retry = false) {
 }
 
 async function cloudRequest(name, payload = {}) {
+    const finishLoading=typeof runwayBegin === "function" ? runwayBegin() : () => {};
+    try {
     const response = await fetch(CLOUD_ENDPOINT + name, {
         method: "POST",
         headers: { "apikey": CLOUD_PUBLISHABLE_KEY, "Content-Type": "application/json" },
@@ -50,6 +52,7 @@ async function cloudRequest(name, payload = {}) {
     if (!response.ok) throw Error(result.message || "cloud_request_failed");
     if (!result || typeof result !== "object" || Array.isArray(result)) throw Error("invalid_cloud_response");
     return result;
+    } finally { finishLoading(); }
 }
 
 async function loadPractice() {

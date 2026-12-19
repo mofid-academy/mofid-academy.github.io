@@ -239,16 +239,16 @@ function filteredMembers() {
     const query = search.trim().toLocaleLowerCase("fa");
     return state.members.filter(member =>
         (!teamFilter || String(member.team_id) === teamFilter)
-        && (!query || member.name.toLocaleLowerCase("fa").includes(query)));
+        && (!query || (member.name.toLocaleLowerCase("fa").includes(query) || (member.username || "").toLowerCase().includes(query))));
 }
 function peopleTable() {
     return table(["نام کارآموز","تیم","وضعیت","ورود","امتیاز فردی","مدیریت"],filteredMembers().map(member => [
         html(member.name),html(teamName(member.team_id)),
         `<span class="status-tag ${member.active ? "" : "off"}">${member.active ? "فعال" : "غیرفعال"}</span>`,
-        member.linked ? "متصل" : member.invite_ready ? "لینک صادر شده" : "آمادهٔ دعوت",
+        member.username ? '<bdi>' + html(member.username) + '</bdi><br><small class="muted">' + (member.account_pending ? "عملیات در انتظار تکمیل" : member.linked ? (member.password_change_required ? "در انتظار تغییر رمز" : "حساب فعال") : "ساخت حساب ناقص") + "</small>" : "بدون حساب",
         `<bdi>${number(member.total)} / 600</bdi>`,
         actionButton("ویرایش","member",member.id) + actionButton("نمره‌ها","member-marks",member.id)
-            + (!member.linked && member.active ? actionButton(member.invite_ready ? "لینک تازه" : "لینک ورود","invite",member.id) : "")
+            + (member.active ? actionButton(member.linked ? "بازنشانی رمز" : "ساخت حساب",member.linked ? "reset-account" : "create-account",member.id) : "")
     ]),"کارآموزی با این مشخصات پیدا نشد.");
 }
 function people() {
@@ -256,7 +256,7 @@ function people() {
       <section class="panel">
         <div class="panel-head"><h2>کارآموزان</h2><button class="primary" data-action="member">افزودن کارآموز</button></div>
         <div class="toolbar">
-          <label>جست‌وجو<input id="people-query" type="search" value="${html(search)}" placeholder="نام کارآموز"></label>
+          <label>جست‌وجو<input id="people-query" type="search" value="${html(search)}" placeholder="نام یا نام کاربری"></label>
           <label>فیلتر تیم<select id="people-team">${teamsOptions(teamFilter,true)}</select></label>
         </div>
         <div id="people-list">${peopleTable()}</div>
@@ -488,23 +488,37 @@ function gradeEssay(id, questionId) {
       ${saveButton}</form>`,values => mutate("essay_grade",{member_id:id,question_id:questionId,score:Number(values.get("score"))}));
 }
 
-function inviteMember(id) {
-    const member = state.members.find(item => item.id === id);
-    if (!member || !member.active || member.linked) return;
-    editor("لینک ورود · " + html(member.name), `<form>
-        <p>این لینک برای وصل‌کردن همین کارآموز به حساب ورودش یک‌بار استفاده می‌شه.</p>
-        ${member.invite_ready ? '<p class="muted">با صدور لینک تازه، لینک قبلی همین کارآموز منقضی می‌شه.</p>' : ""}
-        <div class="form-actions"><button class="primary" type="submit">صدور لینک ورود</button></div>
-    </form>`,async () => {
-        const result = await leagueAction("admin","member_link",{id});
-        state = result.data;
-        render();
-        const href = new URL(LEAGUE_ROOT + "play/#join=" + result.invite,location.origin).href;
-        editor("لینک ورود · " + html(member.name), `<label>لینک یک‌بارمصرف
-            <input id="invite-value" dir="ltr" readonly value="${html(href)}"></label>
-            <div class="form-actions"><button class="primary" type="button" data-action="copy-invite">کپی لینک</button></div>`);
+async function participantAccount(mode, id, fields) {
+    const bearer = await currentAccessToken();
+    const result = await supabaseRequest("/functions/v1/league-participant-accounts", {
+        bearer, timeout: 60000, body: {mode, id, ...fields}
     });
+    if (!result.ok) throw Error(result.error || "account_auth_failed");
+    state = result.data;
+    render();
+    if (dialog.open) dialog.close();
+    notify(mode === "create" ? "حساب ورود با رمز اولیه ساخته شد." : "رمز بازنشانی شد؛ تغییر رمز در ورود بعدی اجباریه.");
 }
+
+function editParticipantAccount(id, mode) {
+    const member = state.members.find(item => item.id === id);
+    if (!member || !member.active || (mode === "reset" && !member.linked)) return;
+    if (mode === "create") {
+        editor("ساخت حساب · " + html(member.name), `<form>
+            <label>نام کاربری<input name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9]+([._\\-][a-zA-Z0-9]+)*" autocomplete="off" dir="ltr" value="${html(member.username)}" ${member.username ? "readonly" : ""}></label>
+            <p class="muted">رمز اولیه ثابت آکادمی اعمال می‌شه. کارآموز در اولین ورود باید رمز خودش رو انتخاب کنه.</p>
+            <div class="form-actions"><button class="primary" type="submit">ساخت حساب</button></div>
+        </form>`, values => participantAccount("create",id,{username:String(values.get("username")).trim().toLowerCase()}));
+    } else {
+        editor("بازنشانی رمز · " + html(member.name), `<form>
+            <p>نام کاربری <bdi>${html(member.username)}</bdi></p>
+            <label>رمز موقت جدید (اختیاری)<input type="password" name="password" minlength="9" maxlength="72" autocomplete="new-password" dir="ltr"></label>
+            <p class="muted">اگه خالی بذاری، رمز اولیه ثابت آکادمی اعمال می‌شه. رمز قبلی دیگه معتبر نیست و کارآموز باید رمز رو تغییر بده.</p>
+            <div class="form-actions"><button class="primary" type="submit">بازنشانی رمز</button></div>
+        </form>`, values => participantAccount("reset",id,{password:String(values.get("password")||"")}));
+    }
+}
+
 function exportCSV() {
     const reportData = reportRows(report);
     const quote = value => {
@@ -549,7 +563,8 @@ document.addEventListener("click",async event => {
         case "team": editTeam(id); break;
         case "member-marks": editMarks("member",id); break;
         case "team-marks": editMarks("team",id); break;
-        case "invite": inviteMember(id); break;
+        case "create-account": editParticipantAccount(id,"create"); break;
+        case "reset-account": editParticipantAccount(id,"reset"); break;
         case "question": editQuestion(id); break;
         case "grade": gradeEssay(id,question); break;
         case "export": exportCSV(); break;

@@ -2,7 +2,7 @@
 
 const app = document.getElementById("app");
 const toast = document.getElementById("toast");
-let invite = captureAccessLink("join");
+const PARTICIPANT_DOMAIN = "@league-participant.example.com";
 let data;
 let view = "home";
 let day;
@@ -12,37 +12,82 @@ const playerTabs = [["home","Home"],["questions","Questions"],["league","League"
 function playerLogin(message = "") {
     data = undefined;
     app.className = "entry";
-    app.innerHTML = formLogin(false, invite);
-    const feedback = app.querySelector("#login-error");
-    feedback.textContent = message;
-    bindLogin(app, openPlayer);
+    app.innerHTML = `<section class="auth-card">
+        <p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
+        <h1>ورود به لیگ</h1>
+        <form id="participant-login" class="login-form">
+            <label>نام کاربری<input name="username" autocomplete="username" required dir="ltr" spellcheck="false" autocapitalize="none"></label>
+            <label>رمز عبور<input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
+            <button type="submit" class="primary wide">ورود</button>
+        </form>
+        <details><summary>رمز عبورم رو فراموش کردم</summary>
+          <p class="muted">برای دریافت رمز موقت جدید به مدیر آکادمی پیام بده. بازنشانی فقط توسط مدیر انجام می‌شه.</p>
+        </details>
+        <p id="login-error" class="feedback" aria-live="polite">${html(message)}</p>
+        <a class="back-link" href="${LEAGUE_ROOT}">← بازگشت به سایت</a>
+    </section>`;
+    const form=app.querySelector("#participant-login");
+    form.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const feedback=app.querySelector("#login-error");
+        const button=form.querySelector("button");
+        button.disabled=true;feedback.textContent="";
+        try {
+            const username=form.elements.username.value.trim().toLowerCase();
+            if(username.length<3||username.length>32||! /^[a-z0-9]+([._-][a-z0-9]+)*$/.test(username)) throw Error("invalid_credentials");
+            await enterWithEmail(username+PARTICIPANT_DOMAIN,form.elements.password.value);
+            form.reset();
+            await openPlayer();
+        } catch(error) { feedback.textContent=errorMessage(error); }
+        finally {button.disabled=false;}
+    });
+}
+
+function playerChangePassword() {
+    data=undefined;
+    app.className="entry";
+    app.innerHTML=`<section class="auth-card">
+      <p class="eyebrow" lang="en">SECURE YOUR ACCOUNT</p>
+      <h1>تغییر رمز موقت</h1>
+      <p class="muted">برای ورود به لیگ، یک رمز جدید با حداقل 12 کاراکتر انتخاب کن.</p>
+      <form id="player-password-change" class="login-form">
+        <label>رمز جدید<input type="password" name="new_password" autocomplete="new-password" minlength="12" maxlength="72" required dir="ltr"></label>
+        <label>تکرار رمز جدید<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="72" required dir="ltr"></label>
+        <button type="submit" class="primary wide">ذخیره رمز جدید و ورود مجدد</button>
+        <button type="button" class="secondary wide" data-action="logout">خروج</button>
+      </form>
+      <p id="change-error" class="feedback" aria-live="polite"></p>
+    </section>`;
+    const form=app.querySelector("#player-password-change");
+    form.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const password=form.elements.new_password.value;
+        const feedback=app.querySelector("#change-error");
+        if(password.length<12||new TextEncoder().encode(password).length>72){feedback.textContent="رمز باید حداقل 12 کاراکتر و حداکثر 72 بایت باشه.";return;}
+        if(password!==form.elements.confirm_password.value){feedback.textContent="رمز جدید و تکرارش یکی نیستن.";return;}
+        const buttons=[...form.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);feedback.textContent="";
+        let updated=false;
+        try{
+            const bearer=await currentAccessToken();
+            await supabaseRequest("/auth/v1/user",{method:"PUT",bearer,body:{password}});
+            updated=true;form.reset();
+            try{await leagueAction("player","snapshot");}catch(error){if(error.message!=="player_relogin_required")throw error;}
+        }catch(error){
+            if(!updated){feedback.textContent=errorMessage(error);buttons.forEach(b=>b.disabled=false);return;}
+        }
+        try{await supabaseRequest("/auth/v1/logout?scope=global",{bearer:await currentAccessToken()});}catch{}
+        forgetSession();playerLogin("رمز جدید ذخیره شد. با رمز جدید وارد شو.");
+    });
 }
 
 async function openPlayer() {
     try {
-        const response = await leagueAction("player","snapshot");
-        data = response.data;
-        if (invite) {
-            invite = null;
-            consumeAccessLink("join");
-        }
-        renderPlayer();
-    } catch (error) {
-        if (error.message === "session_expired") {
-            forgetSession();
-            playerLogin(errorMessage(error));
-            return;
-        }
-        const joinable = error.message === "not_a_member" && Boolean(invite);
-        app.className = "entry";
-        app.innerHTML = `<section class="confirm-card"><p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
-          <h1>${joinable ? "فعال‌سازی عضویت" : "دسترسی کارآموز"}</h1>
-          <p class="muted">${joinable ? "عضویت لیگ به همین حساب ورود وصل می‌شه." : html(errorMessage(error))}</p>
-          ${authSession?.email ? `<p dir="ltr">${html(authSession.email)}</p>` : ""}
-          <div class="form-actions">${joinable ? '<button class="primary" data-action="join">فعال‌کردن عضویت</button>' : ""}
-          <button class="secondary" data-action="logout">خروج از حساب</button></div>
-          <p id="player-feedback" class="feedback" aria-live="polite"></p>
-        </section>`;
+        const response=await leagueAction("player","snapshot");
+        data=response.data;renderPlayer();
+    } catch(error) {
+        if(error.message==="player_password_change_required"){playerChangePassword();return;}
+        if(error.message==="player_relogin_required"){await leaveSession();playerLogin(errorMessage(error));return;}
+        forgetSession();playerLogin(errorMessage(error));
     }
 }
 
@@ -141,6 +186,7 @@ function renderPlayer() {
             toast.hidden = false;
             setTimeout(() => { toast.hidden = true; },3500);
         } catch (error) {
+            if (["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)) { await openPlayer(); return; }
             form.querySelector("#answer-error").textContent = errorMessage(error);
             event.submitter.disabled = false;
         }
@@ -155,19 +201,7 @@ app.addEventListener("click",async event => {
         case "station": selectedStation = button.dataset.station; renderPlayer(); break;
         case "reload": button.disabled = true; await openPlayer(); break;
         case "logout": button.disabled = true; await leaveSession(); playerLogin(); break;
-        case "join":
-            button.disabled = true;
-            try {
-                const result = await leagueAction("player","join",{code:invite});
-                data = result.data;
-                invite = null;
-                consumeAccessLink("join");
-                renderPlayer();
-            } catch (error) {
-                app.querySelector("#player-feedback").textContent = errorMessage(error);
-                button.disabled = false;
-            }
-            break;
+
     }
 });
 (async () => {

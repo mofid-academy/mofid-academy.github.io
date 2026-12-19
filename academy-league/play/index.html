@@ -8,10 +8,19 @@
   <title>ورود کارآموز | لیگ آکادمی مفید</title>
   <link rel="stylesheet" href="../managed.css">
   <link rel="stylesheet" href="./play.css">
-  <script src="../managed-common.js" defer></script>
-  <script src="./play.js" defer></script>
+  <script src="../runway-loader.js?v=20261219-account" defer></script>
+  <script src="../managed-common.js?v=20261219-account" defer></script>
+  <script src="./play.js?v=20261219-account" defer></script>
+<link rel="stylesheet" href="../runway-loader.css?v=20261219-account">
 </head>
 <body class="play-body">
+<dialog id="runway-loader" class="runway-loader" open aria-label="در حال بارگذاری" aria-modal="true">
+  <div class="runway-loader-content" role="status" aria-live="polite">
+    <div class="runway-loader-strip" aria-hidden="true"><div class="runway-loader-lights"></div><div class="runway-loader-center"></div><img class="runway-loader-jet" src="../assets/runway-3b3989cb.webp" alt=""></div>
+    <p>در حال بارگذاری…</p>
+  </div>
+</dialog>
+
   <main id="app" class="entry"><p role="status">در حال باز کردن لیگ…</p></main>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>
