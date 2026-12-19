@@ -30,6 +30,8 @@ const messages = {
     unknown_team: "این تیم پیدا نشد.",
     weak_password: "رمز واردشده شرایط لازم رو نداره.",
     invalid_metrics: "مقدار امتیازها رو بررسی کن.",
+    cooperation_not_open: "زمان ارزیابی این هفته هنوز نرسیده یا برنامه کلاس‌ها ثبت نشده.",
+    cooperation_weekly_only: "امتیاز همکاری فقط از بخش ارزیابی هفتگی ثبت می‌شه.",
     invalid_marks: "نمره باید بین 0 و سقف همون بخش باشه.",
     invalid_grade: "نمرهٔ تشریحی باید بین 0 و 100 باشه.",
     invalid_options: "برای سؤال تستی چهار گزینه و پاسخ درست وارد کن.",
@@ -271,4 +273,19 @@ ${medal?'<path d="M12 5H43L84 64H52Z M108 5H77L36 64H68Z" fill="#08766c" stroke-
 <g clip-path="url(#${id}clip)"><path fill="#fff" opacity=".29" stroke="none" d="M0 0H120L0 78Z" transform="translate(0 ${medal?35:0})"/><path d="M0 108L112 30" stroke="#fff" opacity=".14" stroke-width="12"/></g>
 ${medal?'<circle cx="60" cy="81" r="35" fill="#10242966" stroke-width="2"/>':'<ellipse cx="60" cy="12" rx="35" ry="5" stroke="white"/><ellipse cx="60" cy="76" rx="10" ry="5"/>'}
 </g><text direction="ltr" x="60" y="${medal?93:54}" text-anchor="middle" fill="#fff" style="font-size:32px;font-weight:850;filter:drop-shadow(0 2px 2px #0009)">${rank}</text><path fill="white" transform="translate(${medal?'89 50':'87 12'})" d="M0 -11L2 -2 9 0 2 2 0 11 -2 2 -9 0 -2 -2Z"/></svg>`
+}
+
+
+const COOP_CRITERIA = [
+  ["participation","مشارکت همه اعضای تیم",3],
+  ["support","همکاری و کمک به یکدیگر",3],
+  ["responsibility","مسئولیت‌پذیری در فعالیت‌های گروهی",2],
+  ["coordination","نظم و هماهنگی تیم",2]
+];
+function cooperationDate(week) {
+  if (!week?.review_date) return "پس از ثبت برنامه";
+  return new Intl.DateTimeFormat("fa-IR-u-nu-latn",{timeZone:"Asia/Tehran",weekday:"long",month:"long",day:"numeric"}).format(new Date(week.review_date+"T12:00:00Z"));
+}
+function cooperationTime(week) {
+  return week?.opens_at ? new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(week.opens_at)) : "";
 }

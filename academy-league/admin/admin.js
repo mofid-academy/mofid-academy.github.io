@@ -8,6 +8,7 @@ const nav = [
     { id: "overview", label: "داشبورد", symbol: "⌂", title: "نمای کلی لیگ" },
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
     { id: "calendar", label: "برنامه هفتگی", symbol: "▦", title: "برنامه کلاس‌ها و چالش‌ها" },
+    { id: "cooperation", label: "همکاری تیمی", symbol: "♧", title: "ارزیابی همکاری تیمی" },
     { id: "rounds", label: "مرحله‌های دستی", symbol: "◇", title: "مرحله‌های دستی" },
     { id: "reports", label: "گزارش‌ها", symbol: "▥", title: "گزارش‌های لیگ" }
 ];
@@ -213,6 +214,7 @@ function overview() {
         <div class="toolbar">
           <button class="secondary" data-action="navigate" data-view="people">مدیریت افراد</button>
           <button class="secondary" data-action="navigate" data-view="calendar">برنامه هفتگی</button>
+          <button class="secondary" data-action="navigate" data-view="cooperation">ارزیابی همکاری تیمی${cooperationPending() ? " · "+number(cooperationPending())+" ارزیابی باقی‌مانده" : ""}</button>
           <button class="secondary" data-action="pending-report">تصحیح پاسخ‌ها${pending ? " · " + number(pending) : ""}</button>
         </div>
       </section>
@@ -265,7 +267,7 @@ function people() {
       <section class="panel"><div class="panel-head"><h2>تیم‌ها</h2><button class="secondary" data-action="team">افزودن تیم</button></div>
         ${table(["نام تیم","اعضای فعال","امتیاز تیم","مدیریت"],state.teams.map(team => [
             html(team.name),number(team.members),`<bdi>${number(team.total)} / 1000</bdi>`,
-            actionButton("ویرایش","team",team.id)+actionButton("امتیازهای گروهی","team-marks",team.id)
+            actionButton("ویرایش","team",team.id)+actionButton("همکاری تیمی","team-marks",team.id)
         ]),"تیمی ثبت نشده.")}
       </section>
     </div>`;
@@ -437,10 +439,40 @@ function reports() {
     </section>`;
 }
 
+
+function cooperationPending() {
+    const {weeks=[],reviews=[]}=state.cooperation||{};
+    return weeks.filter(w=>w.available).reduce((sum,w)=>sum+state.teams.filter(t=>Number(t.members)>0&&!reviews.some(r=>r.team_id===t.id&&r.week_no===w.week_no)).length,0);
+}
+function cooperationScreen() {
+    const {weeks=[],reviews=[]}=state.cooperation||{};
+    const pending=cooperationPending();
+    return `<div class="board"><section class="panel"><div class="panel-head"><h2>همکاری تیمی · 50 امتیاز</h2><span class="status-tag ${pending?"":"neutral"}">${pending?number(pending)+" ارزیابی باقی‌مانده":"ارزیابی هفتگی"}</span></div>
+      <p class="muted">هر چهارشنبه پس از آخرین کلاس، 10 امتیاز برای هر تیم. نمرات ثبت‌شده قابل اصلاح هستن و مستقیماً در لیگ محاسبه می‌شن.</p>
+      <div class="stats">${COOP_CRITERIA.map(([key,label,max])=>tile(label,max)).join("")}</div>
+      ${!weeks.some(w=>w.review_date)?'<p class="empty">ابتدا برنامه هفتگی کلاس‌ها را وارد کن تا تاریخ پنج چهارشنبه مشخص بشه.</p><button class="secondary" data-action="navigate" data-view="calendar">برنامه هفتگی</button>':""}
+      ${table(["تیم",...weeks.map(w=>`هفته ${w.week_no}<small class="muted" style="display:block">${html(cooperationDate(w))} ${html(cooperationTime(w))}</small>`),"مجموع از 50"],state.teams.map(t=>[html(t.name),...weeks.map(w=>{
+        const r=reviews.find(r=>r.team_id===t.id&&r.week_no===w.week_no);
+        return w.available?`<button class="inline-button" data-action="cooperation-edit" data-id="${t.id}" data-week="${w.week_no}">${r?number(r.total)+" / 10 · ویرایش":"ثبت نمره"}</button>`:'<small class="muted">هنوز باز نشده</small>';
+      }),`<bdi>${number(reviews.filter(r=>r.team_id===t.id).reduce((sum,r)=>sum+Number(r.total),0))} / 50</bdi>`]),"تیمی ثبت نشده.")}
+      </section></div>`;
+}
+function editCooperation(id,weekNo) {
+    const team=state.teams.find(t=>String(t.id)===String(id));
+    const {weeks=[],reviews=[]}=state.cooperation||{};
+    const week=weeks.find(w=>w.week_no===weekNo);
+    if(!team||!week?.available)return;
+    const r=reviews.find(r=>r.team_id===team.id&&r.week_no===weekNo);
+    editor("همکاری "+html(team.name)+" · هفته "+weekNo,`<form><p class="muted">${html(cooperationDate(week))} · سقف 10 امتیاز</p>
+        <div class="form-grid">${COOP_CRITERIA.map(([key,label,max])=>`<label>${label} <small>از ${max}</small><input type="number" name="${key}" min="0" max="${max}" step="0.01" value="${r?.[key]??""}" required dir="ltr"></label>`).join("")}</div>
+        <label>بازخورد قابل مشاهده برای اعضای تیم<textarea name="note" maxlength="1000" rows="3" placeholder="نکته‌ای برای بهتر شدن هفته بعد">${html(r?.note)}</textarea></label>${saveButton}</form>`,
+        values=>mutate("cooperation_save",{team_id:team.id,week_no:weekNo,...Object.fromEntries(COOP_CRITERIA.map(([key])=>[key,Number(values.get(key))])),note:values.get("note").trim()},"ارزیابی همکاری ثبت شد."));
+}
+
 function render() {
     if (!state) return;
     const title = nav.find(item => item.id === screen).title;
-    const content = { overview, people, calendar: calendarScreen, rounds: questions, reports }[screen]();
+    const content = { overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
     app.innerHTML = `<div class="shell">
       <div class="body-column">
@@ -509,6 +541,7 @@ function editTeam(id) {
         ${saveButton}</form>`,values => mutate("team_save",{id:team?.id,name:values.get("name").trim()}));
 }
 function editMarks(scope,id) {
+    if(scope==="team"){showScreen("cooperation");return;}
     const item = scope === "member" ? state.members.find(row => row.id === id) : state.teams.find(row => String(row.id) === id);
     if (!item) return;
     editor("نمره‌ها · " + html(item.name),`<form><div class="form-grid">
@@ -647,7 +680,8 @@ document.addEventListener("click",async event => {
         case "member": editMember(id); break;
         case "team": editTeam(id); break;
         case "member-marks": editMarks("member",id); break;
-        case "team-marks": editMarks("team",id); break;
+        case "team-marks": showScreen("cooperation"); break;
+        case "cooperation-edit": editCooperation(id,Number(button.dataset.week)); break;
         case "create-account": editParticipantAccount(id,"create"); break;
         case "reset-account": editParticipantAccount(id,"reset"); break;
         case "question": editQuestion(id); break;
@@ -686,3 +720,4 @@ dialog.addEventListener("cancel",event => { if (saving) event.preventDefault(); 
         else showLogin();
     } catch (error) { showLogin(adminError(error)); }
 })();
+

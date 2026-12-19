@@ -107,6 +107,7 @@ function home() {
          <div class="tile"><small>منتظر تصحیح</small><strong>${number(profile.pending)}</strong></div>
        </div>
        <button class="primary" data-action="tab" data-view="questions">ورود به مسیر سؤال‌ها</button>
+       <button class="secondary" data-action="tab" data-view="score">همکاری تیم من</button>
     </div>`;
 }
 
@@ -207,6 +208,16 @@ function league() {
         <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${number(team.members)} عضو فعال${team.progress!==null&&team.progress!==undefined?" · پیشرفت "+number(team.progress):""}</small></div>`).join("")}</div>`;
 }
 
+function cooperationScore(){
+    const {weeks=[],reviews=[]}=data.cooperation||{};
+    const total=reviews.reduce((sum,r)=>sum+Number(r.total),0);
+    return `<section class="panel"><div class="team-title"><h2>همکاری تیم من</h2><strong dir="ltr">${number(total)} / 50</strong></div>
+      <p class="muted">امتیاز گروهی · هر هفته از 10</p>
+      <div class="grade-list">${COOP_CRITERIA.map(([key,label,max])=>`<div><span>${label}</span><bdi>${max} امتیاز</bdi></div>`).join("")}</div>
+      ${weeks.map(w=>{const r=reviews.find(r=>r.week_no===w.week_no);return `<div class="team-standing"><div class="team-title"><b>هفته ${w.week_no} · ${html(cooperationDate(w))}</b><strong dir="ltr">${r?number(r.total)+" / 10":"—"}</strong></div>
+      ${r?`<div class="grade-list">${COOP_CRITERIA.map(([key,label,max])=>`<div><span>${label}</span><bdi>${number(r[key])} / ${max}</bdi></div>`).join("")}</div>${r.note?`<p class="muted">بازخورد: ${html(r.note)}</p>`:""}`:`<small class="muted">${w.available?"در انتظار ثبت نمره":"هنوز زمان ارزیابی نرسیده"}</small>`}</div>`;}).join("")}
+    </section>`;
+}
 function score() {
     const profile = data.profile;
     return `<div class="panel"><p class="eyebrow">امتیاز</p><h1>امتیاز من</h1>
@@ -219,7 +230,7 @@ function score() {
       <div class="grade-list">${[["exam1","آزمون اول",100],["exam2","آزمون دوم",100],["exam3","آزمون سوم",100],["final","آزمون نهایی",200],["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
       <p>جمع فردی <bdi>${number(profile.total)} / 800</bdi></p>
       ${profile.total ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
-      <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>`;
+      <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${cooperationScore()}`;
 }
 
 function scheduleCalendarRefresh(){
@@ -283,3 +294,4 @@ app.addEventListener("click",async event => {
         else playerLogin();
     } catch (error) { playerLogin(errorMessage(error)); }
 })();
+
