@@ -103,3 +103,15 @@
 .daylight .flight-tabs button[aria-current=page],.daylight .day-tabs .quiet[aria-current=true],.daylight .challenge-card[aria-current=true],.daylight .flight-content form label:has(input:checked){background:#c2eee6;color:#124846;border-color:#45a093}
 .daylight .flight-content .progress{background:#d6e5e7}.daylight .win{color:#52657e}.daylight .w1{color:#89600c}.daylight .w3{color:#994617}.daylight .route-gate{color:#587077}.daylight .route-gate.current{color:#006458}.daylight .flight-content .feedback{color:#972d25}
 @media(max-width:760px){.flight-scene{height:238px}.flight-content{margin-top:145px}.flight-jet{top:155px}.runway-markings{top:110px}.route-gate{top:214px}.flight-interface .workspace-header{flex-direction:row;align-items:center;flex-wrap:wrap}.flight-interface .header-actions{gap:4px}.flight-tabs{width:min(90%,330px)}}
+
+.play-body .flight-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;isolation:isolate;bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(130deg,#efffff2b,#0b213666),#0a203857;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid #ffffff59;box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 5px #b8f4ff22,0 10px 30px #00162933}
+.daylight .play-body .flight-tabs{background:linear-gradient(145deg,#ffffffb3,#e0f6f553);border-color:#ffffffdb}
+.flight-tabs:before{content:"";position:absolute;right:5px;top:5px;bottom:5px;width:calc(25% - 10px);border-radius:40px;background:linear-gradient(150deg,#fff9,#8aeddf66 52%,#ffffff33);box-shadow:inset 1px 2px 3px #fff9,inset -1px -2px 3px #aefffaaa,0 3px 9px #092d4338;transition:transform .43s cubic-bezier(.22,1.25,.36,1);pointer-events:none}
+.flight-tabs:has([data-view=questions][aria-current]):before{transform:translateX(calc(-100% - 10px))}
+.flight-tabs:has([data-view=league][aria-current]):before{transform:translateX(calc(-200% - 20px))}
+.flight-tabs:has([data-view=score][aria-current]):before{transform:translateX(calc(-300% - 30px))}
+.play-body .flight-tabs button,.daylight .play-body .flight-tabs button[aria-current=page]{position:relative;background:transparent;box-shadow:none;min-height:65px;padding:0}
+.flight-tabs img{transition:transform .3s;filter:drop-shadow(0 2px 2px #00152b33)}
+.flight-tabs button[aria-current] img{transform:scale(1.16) translateY(-1px)}
+.flight-tabs button:active img{transform:scale(.91)}
+@media(prefers-reduced-motion:reduce){.flight-tabs:before,.flight-tabs img{transition:none}}
