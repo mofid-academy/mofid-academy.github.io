@@ -184,7 +184,7 @@ function eventStatus(e){if(e.kind==="creator"&&(e.submissions||[]).length)return
 function routeEvents(){
     const all=data?.events||[],dates=[...new Set(all.map(e=>e.date))];
     if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>e.available&&!finishedEvent(e))?.date||dates.at(-1);}
-    const list=all.filter(e=>e.date===calendarDate);
+    const list=all.filter(e=>e.date===calendarDate).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden"));
     if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
     return list;
 }
@@ -204,7 +204,7 @@ function eventBody(e){
       <label>گزینه صحیح<select name="correct_index">${[0,1,2,3].map(i=>`<option value="${i}">${i+1}</option>`).join("")}</select></label>
       <label>دلیل پاسخ درست<textarea name="reason" required minlength="3" maxlength="1600"></textarea></label><button class="primary" type="submit">ثبت سؤال و افزودن سؤال دیگر</button><p class="feedback" aria-live="polite"></p></form>`;
     }
-    if(e.submission){const s=e.submission;return body+'<p class="readout">'+(s.score===null?"پاسخ ثبت شده و منتظر تصحیحه.":"امتیاز پاسخ "+number(s.score)+" / 100")+'</p>';}
+    if(e.submission){const s=e.submission;return body+(e.kind==="golden"?'<button class="quiet" data-action="replay">پخش دوباره پرواز</button>':"")+'<p class="readout">'+(s.score===null?"پاسخ ثبت شده و منتظر تصحیحه.":"امتیاز پاسخ "+number(s.score)+" / 100")+'</p>';}
     if(!e.available)return body+`<p class="empty">${eventStatus(e)}${!e.ready?"؛ منتظر وارد شدن سؤال مربوط به درس هستیم.":""}</p>`;
     const fields=e.format==="choice"?(e.options||[]).map((o,i)=>`<label><input type="radio" name="answer" value="${i}" required>${html(o)}</label>`).join(""):'<label>پاسخ<textarea name="answer" required maxlength="1600"></textarea></label>';
     return body+`<form id="calendar-answer"><p>${html(e.prompt)}</p>${fields}<button class="primary" type="submit">ثبت پاسخ</button><p class="feedback" aria-live="polite"></p></form>`;
@@ -227,13 +227,17 @@ function rankMedal(teams,t){
 }
 function league() {
     const activeTeams=(data.teams||[]).filter(t=>Number(t.members)>0);
+    const demo=data.events?.some(e=>e.topic?.startsWith("آزمایشی | "));
+    const samples={2:550,3:512,4:465,5:420};
+    const board=data.teams.map(t=>demo&&!+t.members&&!+t.total&&samples[t.id]?{...t,total:samples[t.id],sample:true}:t).sort((a,b)=>b.total-a.total);
+    const ranked=board.filter(t=>t.sample||+t.members);
     const allReady=activeTeams.length>0&&activeTeams.every(t=>t.progress!==null&&t.progress!==undefined);
     const improved=activeTeams.filter(t=>Number(t.progress)>0).sort((a,b)=>Number(b.progress)-Number(a.progress));
     const leaders=allReady&&improved.length?improved.filter(t=>Number(t.progress)===Number(improved[0].progress)):[];
-    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>${winners(activeTeams)}
+    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>${board.some(t=>t.sample)?"<small>امتیاز تیم‌های بدون عضو برای تست سکو فرضی است.</small>":""}${winners(ranked)}
        <div class="challenge-card"><span class="challenge-icon">↗</span><b>بازگشت به لیگ</b><small>${leaders.length?html(leaders.map(t=>t.name).join("، "))+" · "+number(leaders[0].progress)+" امتیاز پیشرفت":allReady?"پیشرفت مثبت ثبت نشده.":"پس از ثبت نمره آزمون اول و سوم همه اعضای تیم‌ها اعلام می‌شه."}</small></div>
-       ${data.teams.map(team => `<div class="team-standing"><div class="team-title"><b class="team-medal">${+team.members&&+team.total>0?rankMedal(activeTeams,team):""}${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
-        <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${number(team.members)} عضو فعال${team.progress!==null&&team.progress!==undefined?" · پیشرفت "+number(team.progress):""}</small></div>`).join("")}</div>`;
+       ${board.map(team => `<div class="team-standing"><div class="team-title"><b class="team-medal">${(team.sample||+team.members)&&+team.total>0?rankMedal(ranked,team):""}${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
+        <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${team.sample?"امتیاز فرضی":number(team.members)+" عضو فعال"}${team.progress!==null&&team.progress!==undefined?" · پیشرفت "+number(team.progress):""}</small></div>`).join("")}</div>`;
 }
 
 function cooperationScore(){
@@ -268,6 +272,37 @@ function scheduleCalendarRefresh(){
     const wake=()=>{if(!data)return;if(document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
     calendarRefreshTimer=setTimeout(wake,Math.min(2147483000,Math.max(1000,next-now+1000)));
 }
+let audioEngine;
+function unlockJet(){
+ try{audioEngine??=new (window.AudioContext||window.webkitAudioContext)();audioEngine.resume().catch(()=>{});}catch{}
+}
+function flyAway(){
+ const jet=app.querySelector(".flight-jet");
+ if(!jet)return;
+ const mobile=matchMedia("(max-width:760px)").matches;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const rect=jet.getBoundingClientRect();
+ const copy=jet.cloneNode(true);
+ Object.assign(copy.style,{visibility:"visible",position:"fixed",left:rect.left+"px",top:rect.top+"px",margin:"0",zIndex:12,pointerEvents:"none",transition:"none",transformOrigin:"center",transform:"none"});
+ const w=jet.offsetWidth,h=jet.offsetHeight;
+ copy.style.left=(rect.left+(rect.width-w)/2)+"px";copy.style.top=(rect.top+(rect.height-h)/2)+"px";
+ document.body.append(copy);jet.style.visibility="hidden";
+ const base=mobile?"rotate(90deg)":"rotate(180deg)";
+ const move=mobile?"translateX(48vw)":"translateY(56vh)";
+ const animation=copy.animate(reduced?[{opacity:1},{opacity:0}]:[
+ {transform:base},{transform:base+" scale(1.09)",offset:.32},
+ {transform:move+" "+base+" scale(1.7)",filter:"drop-shadow(32px -60px 20px #0003)",opacity:0}],{duration:reduced?400:2250,easing:"cubic-bezier(.5,0,.85,.55)",fill:"forwards"});
+ animation.onfinish=()=>copy.remove();
+ try{
+ const a=audioEngine,t=a.currentTime,g=a.createGain(),f=a.createBiquadFilter(),n=a.createBufferSource(),o=a.createOscillator(),hum=a.createGain();
+ const buffer=a.createBuffer(1,Math.ceil(a.sampleRate*3),a.sampleRate),samples=buffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+ n.buffer=buffer;f.type="lowpass";f.frequency.setValueAtTime(240,t);f.frequency.exponentialRampToValueAtTime(2700,t+1.35);f.frequency.exponentialRampToValueAtTime(350,t+2.7);
+ n.connect(f).connect(g);hum.gain.value=.09;o.connect(hum).connect(g);o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(360,t+1.5);o.frequency.exponentialRampToValueAtTime(125,t+2.7);
+ g.connect(a.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+1.4);g.gain.linearRampToValueAtTime(0,t+2.75);
+ for(const source of [n,o]){source.start(t);source.stop(t+2.8)}
+ }catch{}
+}
 function renderPlayer() {
     const content={home,questions:challenges,league,score}[view]();
     const items=routeEvents(), completed=items.filter(finishedEvent).length;
@@ -280,7 +315,7 @@ function renderPlayer() {
           <div class="flight-content"></div><nav class="flight-tabs" aria-label="منوی لیگ"></nav></div>`;
     }
     setTone(document.documentElement.classList.contains("daylight"));const jet=app.querySelector(".flight-jet");
-    const routeProgress=progress;
+    jet.style.visibility="";const routeProgress=progress;
     jet.style.setProperty("--route-progress",String(routeProgress));
     app.querySelector(".route-gates").innerHTML=items.map((e,i)=>`<span class="route-gate ${finishedEvent(e)?"passed":e.id===selectedEvent?"current":""}" style="--gate:${i/Math.max(1,items.length-1)}">${challengeIcons[e.kind]}</span>`).join("");
     app.querySelector(".flight-content").innerHTML=content;
@@ -289,10 +324,10 @@ function renderPlayer() {
     const calendarForm=app.querySelector("#calendar-answer");
     if(calendarForm)calendarForm.addEventListener("submit",async event=>{
       event.preventDefault();event.submitter.disabled=true;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);
-      const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
+      if(e.kind==="golden")unlockJet();const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
       try{const response=await leagueAction("player","calendar_submit",{id:e.id,answer});data=response.data;
-        const refreshed=routeEvents();const next=refreshed.find((x,i)=>i>selectedIndex&&!finishedEvent(x))||refreshed.find(x=>!finishedEvent(x));if(next&&e.kind!=="creator")selectedEvent=next.id;
-        renderPlayer();toast.textContent=e.kind==="creator"?"سؤال ثبت شد؛ می‌تونی سؤال بعدی رو وارد کنی.":"پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);
+        const refreshed=routeEvents();const next=refreshed.find((x,i)=>i>selectedIndex&&!finishedEvent(x))||refreshed.find(x=>!finishedEvent(x));if(next&&e.kind!=="creator"&&e.kind!=="golden")selectedEvent=next.id;
+        renderPlayer();if(e.kind==="golden"&&selectedEvent===e.id&&refreshed.some(x=>x.id===e.id&&x.submission)){try{flyAway()}catch{jet.style.visibility=""}}toast.textContent=e.kind==="creator"?"سؤال ثبت شد؛ می‌تونی سؤال بعدی رو وارد کنی.":"پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);
       }catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}calendarForm.querySelector(".feedback").textContent=errorMessage(error);event.submitter.disabled=false;}
     });
     const form=app.querySelector("#answer-form");
@@ -306,6 +341,7 @@ app.addEventListener("click",async event => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     switch (button.dataset.action) {
+        case "replay": unlockJet();flyAway();break;
         case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}
         case "tab": view = button.dataset.view; renderPlayer(); break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
