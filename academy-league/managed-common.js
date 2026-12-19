@@ -261,21 +261,10 @@ function bindLogin(app, afterLogin) {
 }
 
 function prize(rank,medal=false){
-let id='ice'+rank+(medal?'m':'c'),t=['#ffcf64','#c5dcf4','#ff9c65','#61efcf'][Math.min(rank-1,3)]
-let path=medal?'M60 39a42 42 0 1 1-.01 0Z':'M24 15Q24 9 31 9H89Q96 9 96 15Q95 62 66 74Q64 92 83 96L85 106H35L37 96Q56 92 54 74Q25 61 24 15Z'
-return `<svg role="img" aria-label="Rank ${rank}" viewBox="0 0 120 135"><defs>
-<linearGradient id="${id}" x2=".95" y2=".35"><stop stop-color="#fff"/><stop offset=".08" stop-color="${t}"/><stop offset=".18" stop-color="#fff" stop-opacity=".85"/><stop offset=".31" stop-color="${t}" stop-opacity=".45"/><stop offset=".61" stop-color="#19222a" stop-opacity=".56"/><stop offset=".82" stop-color="${t}" stop-opacity=".56"/><stop offset=".96" stop-color="#fff"/><stop offset="1" stop-color="${t}"/></linearGradient>
-<linearGradient id="${id}r" x2=".45" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="${t}"/><stop offset=".52" stop-color="#36434a"/><stop offset=".84" stop-color="${t}"/><stop offset="1" stop-color="white"/></linearGradient>
-<path id="${id}p" d="${path}"/><clipPath id="${id}clip"><use href="#${id}p"/></clipPath></defs>
-<g stroke="url(#${id}r)" fill="url(#${id})">
-${medal?'<path d="M12 5H43L84 64H52Z M108 5H77L36 64H68Z" fill="#08766c" stroke-width="3"/>':'<path d="M27 21H8Q9 59 42 58M93 21H112Q111 59 78 58" fill="none" stroke-width="7"/><rect x="28" y="106" width="64" height="17" rx="6" fill="#11181ecd" stroke-width="3"/><rect x="41" y="111" width="38" height="7" rx="2"/>'}
-<use href="#${id}p" transform="translate(0 5)" stroke-width="3"/><use href="#${id}p" stroke-width="2.5"/>
-<g clip-path="url(#${id}clip)"><path fill="#fff" opacity=".29" stroke="none" d="M0 0H120L0 78Z" transform="translate(0 ${medal?35:0})"/><path d="M0 108L112 30" stroke="#fff" opacity=".14" stroke-width="12"/></g>
-${medal?'<circle cx="60" cy="81" r="35" fill="#10242966" stroke-width="2"/>':'<ellipse cx="60" cy="12" rx="35" ry="5" stroke="white"/><ellipse cx="60" cy="76" rx="10" ry="5"/>'}
-</g><text direction="ltr" x="60" y="${medal?93:54}" text-anchor="middle" fill="#fff" style="font-size:32px;font-weight:850;filter:drop-shadow(0 2px 2px #0009)">${rank}</text><path fill="white" transform="translate(${medal?'89 50':'87 12'})" d="M0 -11L2 -2 9 0 2 2 0 11 -2 2 -9 0 -2 -2Z"/></svg>`
+ const color=["gold","silver","bronze"][rank-1];
+ if(!color)return "";
+ return `<img src="../icons/${medal?"medal":"cup"}-${color}.webp" alt="رتبه ${rank}" style="display:block;margin:auto;max-width:100%;width:${medal?'44px':rank===1?'135px':'99px'};height:auto;filter:drop-shadow(0 5px 8px #0003)">`;
 }
-
-
 const COOP_CRITERIA = [
   ["participation","مشارکت همه اعضای تیم",3],
   ["support","همکاری و کمک به یکدیگر",3],

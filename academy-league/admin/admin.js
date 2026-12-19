@@ -329,12 +329,12 @@ function importSchedule(){
     });
 }
 function importBank(){
-    editor("ورود بانک سؤالات",`<form><p class="muted">نام موضوع باید با نام درس برنامه هماهنگ باشه. برای سؤال طلایی عمومی، موضوع رو «عمومی» بذار. سؤال تشریحی فقط سه ستون اول رو لازم داره.</p>
+    editor("ورود بانک سؤالات",`<form><p class="muted">نام موضوع باید با نام درس برنامه هماهنگ باشه. برای سؤال طلایی عمومی، موضوع رو «عمومی» بذار. سؤال طلایی باید 4 گزینه و شماره جواب درست داشته باشه. برای بقیه سؤال‌های تشریحی سه ستون اول کافیه.</p>
      <p class="readout" dir="rtl">نوع | موضوع | متن سؤال | گزینه 1 | گزینه 2 | گزینه 3 | گزینه 4 | شماره جواب درست</p>
      <label>حداکثر 10 سؤال در هر بار<textarea name="rows" rows="9" required placeholder="غلطشو پیدا کن | نام درس | متن سؤال | ..."></textarea></label>${saveButton}</form>`, values=>{
       const rows=separatedRows(values.get("rows")).map(r=>{
         const kind=({"غلطشو پیدا کن":"mistake","غلطش رو پیدا کن":"mistake","طلایی":"golden","سؤال طلایی":"golden","سؤال طلایی روز":"golden","حافظه":"memory","حافظه بازار سرمایه":"memory",mistake:"mistake",golden:"golden",memory:"memory"})[r[0]];
-        if(!kind||![3,8].includes(r.length)||!r[1]||!r[2])throw Error("invalid_bank");
+        if(!kind||(kind==="golden"&&r.length!==8)||![3,8].includes(r.length)||!r[1]||!r[2])throw Error("invalid_bank");
         if(r.length===3)return {kind,topic:r[1],prompt:r[2],format:"essay",options:[]};
         const correct=Number(latinDigits(r[7]))-1;if(![0,1,2,3].includes(correct)||r.slice(3,7).some(x=>!x))throw Error("invalid_bank");
         return {kind,topic:r[1],prompt:r[2],format:"choice",options:r.slice(3,7),correct_index:correct};
@@ -591,6 +591,12 @@ function editQuestion(id) {
               is_published:values.has("is_published"),opens_at:opens ? new Date(opens + "+03:30").toISOString() : null
           });
       });
+    const kindInput=editorContent.querySelector('[name="kind"]'), fmt=editorContent.querySelector("#question-format");
+    function enforceChoice(){
+      fmt.options[1].disabled=kindInput.value==="golden";
+      if(fmt.options[1].disabled){fmt.value="choice";const fields=editorContent.querySelector("#choice-fields");fields.hidden=fields.disabled=false}
+    }
+    kindInput.addEventListener("change",enforceChoice);enforceChoice();
     editorContent.querySelector("#question-format").addEventListener("change", event => {
         const fieldset = editorContent.querySelector("#choice-fields");
         fieldset.hidden = fieldset.disabled = event.target.value !== "choice";

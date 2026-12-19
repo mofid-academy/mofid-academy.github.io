@@ -10,6 +10,8 @@ function setTone(light){
  if(b){b.innerHTML=navIcon(light?"moon":"sun");b.title=light?"حالت تیره":"حالت روشن";b.setAttribute("aria-label",b.title)}
 }
 function navIcon(k){
+ const asset={home:"home",questions:"checklist",league:"trophy",score:"ranking"}[k];
+ if(asset)return `<img alt="" width="39" height="39" src="../icons/${asset}.webp">`;
  const d={home:"M3 10 12 3 21 10V21H15V14H9V21H3Z",questions:"M5 4H19V20H5Z M8 9L10 11 15 6 M8 15H16",league:"M6 3H18V9A6 6 0 0 1 6 9Z M6 5H2Q2 12 7 12 M18 5H22Q22 12 17 12 M12 15V20 M7 21H17",score:"M3 21V13H7V21ZM10 21V4H14V21ZM17 21V9H21V21Z",moon:"M20 15A9 9 0 0 1 9 3A9.5 9.5 0 1 0 20 15Z",sun:"M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"};
  return '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d[k]+'"/></svg>';
 }
