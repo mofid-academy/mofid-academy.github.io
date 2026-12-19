@@ -315,7 +315,7 @@ function renderPlayer() {
     app.className="flight-screen";
     if(!app.querySelector(".flight-scene")){
       app.innerHTML=`<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div><div class="route-gates"></div><div class="flight-jet"><img src="../assets/runway-3b3989cb.webp" alt=""><i></i><i></i><i></i></div></div>
-          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow"><span class="brand" role="img" aria-label="کارگزاری مفید"></span>لیگ آکادمی مفید</p><div class="header-actions"><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
+          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow"><span class="brand" role="img" aria-label="کارگزاری مفید"></span><span class="league-name" lang="en" dir="ltr">Mofid Academy League</span></p><div class="header-actions"><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
           <div class="flight-content"></div><nav class="flight-tabs" aria-label="منوی لیگ"></nav></div>`;
     }
     setTone(document.documentElement.classList.contains("daylight"));const jet=app.querySelector(".flight-jet");

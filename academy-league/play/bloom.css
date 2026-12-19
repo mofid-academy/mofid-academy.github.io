@@ -31,3 +31,28 @@
 @media(max-width:1050px) and (min-width:761px){.flight-interface .flight-content:has(.challenge-grid){width:53vw}}
 @media(max-width:760px){.flight-screen{width:95%;margin-top:9px}.flight-interface .flight-content,.flight-interface .flight-content:has(.challenge-grid){width:100%;margin-top:169px}.play-body .workspace-header .eyebrow{font-size:0;padding:5px 8px;gap:0}.eyebrow .brand{width:111px}.flight-interface .flight-content .panel{padding:10px}.flight-content .challenge-grid{gap:6px}}
 .daylight .play-body .flight-interface .workspace-header .eyebrow{color:#fff}.daylight .flight-scene .route-gate{color:#113c66;text-shadow:0 1px 5px #fff}.daylight .flight-scene .route-gate.current{color:white;text-shadow:0 1px 5px #003363,0 0 12px #008cff}
+.play-body .workspace-header .league-name{font-size:14px;letter-spacing:.15px;line-height:1.35;color:#fff}
+.play-body .workspace-header .eyebrow{gap:9px;padding:5px 13px;border:1px solid #ffffff36;box-shadow:0 6px 20px #021d4633,inset 0 1px #ffffff18}
+@media(min-width:761px){
+.flight-scene .runway-markings{transform:translateX(-50%) rotate(5deg) translateZ(0);backface-visibility:hidden;border:0;box-shadow:inset 0 0 22px #001c3d52,0 0 22px #00233d38}
+.flight-scene .runway-markings:before{inset:0 5%;width:auto;height:auto;box-sizing:border-box;border-inline:2px solid var(--edge);background:repeating-linear-gradient(0deg,#fff 0 32px,transparent 32px 59px) center/3px 100% no-repeat;opacity:.94}
+}
+@media(max-width:760px){
+.play-body .workspace-header .eyebrow{flex-direction:column;gap:0;padding:4px 8px}
+.play-body .workspace-header .league-name{font-size:10px}
+.play-body .workspace-header .brand{width:105px}
+.flight-scene .runway-markings:before{height:auto;inset:6px 0;border-block:2px solid var(--edge)}
+}
+@property --sheen{syntax:'<angle>';inherits:false;initial-value:130deg}
+@keyframes glint{from{--sheen:130deg}to{--sheen:490deg}}
+.play-body button.primary{
+ position:relative;isolation:isolate;overflow:hidden;border:2px solid transparent;border-radius:14px;min-height:46px;color:white;text-shadow:0 1px 2px #00193e;
+ background:linear-gradient(180deg,#ffffff38,transparent 48%,#00173642 85%,#a7dfff26) padding-box,linear-gradient(115deg,#082d57,#1264ac 28%,#06467f 47%,#0964aa 75%,#082e62) padding-box,conic-gradient(from var(--sheen),#568ebe,#e5fbff 8%,#77b5ed 16%,#204c84 30%,#bbf6ff 49%,white 52%,#508aca 64%,#143b79 80%,#568ebe) border-box;
+ box-shadow:inset 0 1px 2px #fff6,inset 0 -2px 3px #00142d77,0 4px 10px #003d7929;
+ transition:transform .18s,filter .18s}
+.play-body button.primary:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 36%,#ffffff38 49%,transparent 62%);transform:translateX(-110%);transition:transform .72s}
+.play-body button.primary:is(:hover,:focus-visible):not(:disabled){animation:glint 2.4s linear infinite;filter:brightness(1.12);transform:translateY(-1px)}
+.play-body button.primary:is(:hover,:focus-visible):before{transform:translateX(110%)}
+.play-body button.primary:active:not(:disabled){transform:translateY(1px)}
+.play-body button.primary:focus-visible{outline:3px solid #48bcff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.play-body button.primary:is(:hover,:focus-visible):not(:disabled),.play-body button.primary:before{animation:none;transition:none}}
