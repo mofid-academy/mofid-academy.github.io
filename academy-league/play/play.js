@@ -7,13 +7,17 @@ let data;
 let view = "home";
 let day;
 let selectedStation;
-const playerTabs = [["home","Home"],["questions","Questions"],["league","League"],["score","My Score"]];
+const playerTabs = [["home","خانه"],["questions","چالش‌ها"],["league","لیگ"],["score","امتیاز من"]];
+let calendarDate, selectedEvent, calendarRefreshTimer;
+const challengeLabels={mistake:"غلطشو پیدا کن",golden:"سؤال طلایی روز",creator:"این بار شما سؤال طرح کنین",memory:"حافظه بازار سرمایه",flowchart:"ارائه فلوچارت",exam:"آزمون‌ها"};
+const challengeIcons={mistake:"⌕",golden:"★",creator:"✎",memory:"◈",flowchart:"⌘",exam:"▤"};
 
 function playerLogin(message = "") {
+    clearTimeout(calendarRefreshTimer);
     data = undefined;
     app.className = "entry";
     app.innerHTML = `<section class="auth-card">
-        <p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
+        <p class="eyebrow">لیگ آکادمی مفید</p>
         <h1>ورود به لیگ</h1>
         <form id="participant-login" class="login-form">
             <label>نام کاربری<input name="username" autocomplete="username" required dir="ltr" spellcheck="false" autocapitalize="none"></label>
@@ -44,10 +48,11 @@ function playerLogin(message = "") {
 }
 
 function playerChangePassword() {
+    clearTimeout(calendarRefreshTimer);
     data=undefined;
     app.className="entry";
     app.innerHTML=`<section class="auth-card">
-      <p class="eyebrow" lang="en">SECURE YOUR ACCOUNT</p>
+      <p class="eyebrow">امنیت حساب</p>
       <h1>تغییر رمز موقت</h1>
       <p class="muted">برای ورود به لیگ، یک رمز جدید با حداقل 12 کاراکتر انتخاب کن.</p>
       <form id="player-password-change" class="login-form">
@@ -94,7 +99,7 @@ async function openPlayer() {
 function home() {
     const profile = data.profile;
     return `<div class="panel">
-       <p class="eyebrow" lang="en">HOME / PROFILE</p><h1>${html(profile.name)}</h1>
+       <p class="eyebrow">حساب کاربری</p><h1>${html(profile.name)}</h1>
        <p class="muted">تیم ${html(data.teams.find(team => team.id === profile.team_id)?.name)}</p>
        <div class="stats">
          <div class="tile"><small>امتیاز فردی</small><strong>${number(profile.total)}</strong></div>
@@ -135,61 +140,115 @@ function questions() {
         content += `<form id="answer-form"><p>${html(question.prompt)}</p>${fields}
             <button type="submit" class="primary">ثبت پاسخ</button><p class="feedback" id="answer-error" aria-live="polite"></p></form>`;
     }
-    return `<div class="panel"><p class="eyebrow" lang="en">DAILY ROUTE</p><h1>مسیر روز ${day}</h1>
+    return `<div class="panel"><p class="eyebrow">مسیر امروز</p><h1>مسیر روز ${day}</h1>
       <div class="day-tabs" aria-label="روزها">${allDays.map(value => `<button class="quiet" data-action="day" data-day="${value}" aria-current="${value === day}">روز ${value}</button>`).join("")}</div>
       <div class="station-list" aria-label="مرحله‌ها">${stations.map(item =>
           `<button class="quiet" data-action="station" data-station="${item.id}" aria-current="${item.id === question.id}">${item.submission ? "✓ " : ""}مرحلهٔ ${item.station}</button>`
       ).join("")}</div>${content}</div>`;
 }
 
+function todayTehran(){
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+function calendarDayLabel(d){
+    if(!d)return "";
+    return new Intl.DateTimeFormat("fa-IR-u-nu-latn",{timeZone:"Asia/Tehran",weekday:"long",month:"long",day:"numeric"}).format(new Date(d+"T12:00:00+03:30"));
+}
+function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
+function finishedEvent(e){return Boolean(e.submission)||e.mark!==null&&e.mark!==undefined;}
+function eventStatus(e){if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>new Date())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=new Date())return "پایان مهلت";return "آماده";}
+function routeEvents(){
+    const all=data?.events||[],dates=[...new Set(all.map(e=>e.date))];
+    if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||dates.at(-1);}
+    const list=all.filter(e=>e.date===calendarDate);
+    if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
+    return list;
+}
+function eventBody(e){
+    if(!e)return '<p class="empty">فعلاً مرحله‌ای برای این روز فعال نیست.</p>';
+    let body=`<h2>${challengeLabels[e.kind]}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
+    if(e.kind==="exam"||e.kind==="flowchart")return body+`<p>${e.mark!==null&&e.mark!==undefined?"نمره ثبت شده: "+number(e.mark):"نمرهٔ این بخش رو مدیر آکادمی بعد از آزمون یا ارائه ثبت می‌کنه."}</p>`;
+    if(e.submission){const s=e.submission;return body+'<p class="readout">'+(e.kind==="creator"?"سؤال تیم ثبت شده.":s.score===null?"پاسخ ثبت شده و منتظر تصحیحه.":"امتیاز پاسخ "+number(s.score)+" / 100")+'</p>'+(s.gradestatus?'<p>تأیید شده برای بانک سؤالات</p>':"");}
+    if(!e.available)return body+`<p class="empty">${eventStatus(e)}${!e.ready?"؛ منتظر وارد شدن سؤال مربوط به درس هستیم.":""}</p>`;
+    if(e.kind==="creator")return body+`<form id="calendar-answer"><p>یک سؤال از یکی از درس‌های امروز به همراه جواب درست و دلیل طراحی کن. هر تیم یک بار ثبت می‌کنه.</p>
+    <label>نام درس<input name="topic" required maxlength="100"></label><label>متن سؤال<textarea name="prompt" required minlength="3" maxlength="1600"></textarea></label>
+    ${[1,2,3,4].map(i=>`<label>گزینه ${i}<input name="option${i}" required maxlength="500"></label>`).join("")}
+    <label>گزینه صحیح<select name="correct_index">${[0,1,2,3].map(i=>`<option value="${i}">${i+1}</option>`).join("")}</select></label>
+    <label>دلیل پاسخ درست<textarea name="reason" required minlength="3" maxlength="1600"></textarea></label><button class="primary" type="submit">ثبت سؤال تیم</button><p class="feedback" aria-live="polite"></p></form>`;
+    const fields=e.format==="choice"?(e.options||[]).map((o,i)=>`<label><input type="radio" name="answer" value="${i}" required>${html(o)}</label>`).join(""):'<label>پاسخ<textarea name="answer" required maxlength="1600"></textarea></label>';
+    return body+`<form id="calendar-answer"><p>${html(e.prompt)}</p>${fields}<button class="primary" type="submit">ثبت پاسخ</button><p class="feedback" aria-live="polite"></p></form>`;
+}
+function challenges(){
+    if(!(data.events||[]).length){
+        if(data.questions?.length)return questions();
+        return `<div class="panel"><h1>چالش‌های لیگ</h1><div class="challenge-grid">${Object.keys(challengeLabels).map(k=>`<div class="challenge-card locked"><span class="challenge-icon">${challengeIcons[k]}</span><b>${challengeLabels[k]}</b><small>طبق برنامه کلاس</small></div>`).join("")}</div><p class="empty">برنامه هفتگی هنوز ثبت نشده.</p></div>`;
+    }
+    const items=routeEvents(),dates=[...new Set(data.events.map(e=>e.date))],selected=items.find(e=>e.id===selectedEvent),done=items.filter(finishedEvent).length;
+    return `<div class="panel"><h1>چالش‌های روز</h1><div class="day-tabs">${dates.map(d=>`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")}</div>
+       <div class="route-status"><span>پیشرفت امروز</span><strong dir="ltr">${done} / ${items.length}</strong></div><div class="progress"><span style="width:${items.length?100*done/items.length:0}%"></span></div>
+       <div class="challenge-grid">${items.map((e,i)=>`<button class="challenge-card ${finishedEvent(e)?"done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}"><span class="challenge-icon">${challengeIcons[e.kind]}</span><b>${challengeLabels[e.kind]}</b><small>${html(e.topic)}</small><small>${shortClock(e.opens_at)} · ${eventStatus(e)}</small></button>`).join("")}</div>
+       <div class="event-body">${eventBody(selected)}</div></div>`;
+}
 function league() {
-    return `<div class="panel"><p class="eyebrow" lang="en">LEAGUE</p><h1>رده‌بندی تیم‌ها</h1>
+    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>
        ${data.teams.map(team => `<div class="team-standing"><div class="team-title"><b>${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
         <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${number(team.members)} عضو فعال</small></div>`).join("")}</div>`;
 }
 
 function score() {
     const profile = data.profile;
-    return `<div class="panel"><p class="eyebrow" lang="en">MY SCORE</p><h1>امتیاز من</h1>
+    return `<div class="panel"><p class="eyebrow">امتیاز</p><h1>امتیاز من</h1>
       <div class="stats">
         <div class="tile"><small>آزمون‌ها از 500</small><strong>${number(profile.exam_points)}</strong></div>
         <div class="tile"><small>غلطشو پیدا کن از 60</small><strong>${number(profile.mistake_points)}</strong></div>
         <div class="tile"><small>سؤال طلایی از 40</small><strong>${number(profile.golden_points)}</strong></div>
       </div>
-      <p>جمع فردی <bdi>${number(profile.total)} / 600</bdi></p>
+      <div class="tile"><small>فلوچارت (سهم در لیگ از 200)</small><strong>${number(Math.round(["presentation1","presentation2","presentation3"].reduce((sum,k)=>sum+Number(profile.marks?.[k]||0),0)*2/3*100)/100)}</strong></div>
+      <div class="grade-list">${[["exam1","آزمون اول",100],["exam2","آزمون دوم",100],["exam3","آزمون سوم",100],["final","آزمون نهایی",200],["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
+      <p>جمع فردی <bdi>${number(profile.total)} / 800</bdi></p>
       ${profile.total ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
       <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>`;
 }
 
+function scheduleCalendarRefresh(){
+    clearTimeout(calendarRefreshTimer);
+    const now=Date.now(), next=(data?.events||[]).flatMap(e=>[new Date(e.opens_at).getTime(),new Date(e.closes_at).getTime()]).filter(t=>t>now).sort((a,b)=>a-b)[0];
+    if(!next)return;
+    const wake=()=>{if(!data)return;if(document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
+    calendarRefreshTimer=setTimeout(wake,Math.min(2147483000,Math.max(1000,next-now+1000)));
+}
 function renderPlayer() {
-    const content = {home,questions,league,score}[view]();
-    const placement = data.questions.find(question => question.id === selectedStation)?.station || 1;
-    const heading = 184 + 22 * Math.min(1, (placement - 1) / 11);
-    app.className = "flight-screen";
-    app.innerHTML = `<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div>
-      <img class="flight-jet" style="--heading:${heading}deg" src="../assets/runway-3b3989cb.webp" alt=""></div>
-      <header class="workspace-header"><p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
-       <div class="header-actions"><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div>
-      </header><div class="flight-content">${content}</div>
-      <nav class="flight-tabs" aria-label="منوی لیگ">${playerTabs.map(([key,label]) =>
-        `<button data-action="tab" data-view="${key}" ${key === view ? 'aria-current="page"' : ""}>${label}</button>`).join("")}</nav>`;
-    const form = app.querySelector("#answer-form");
-    if (form) form.addEventListener("submit",async event => {
-        event.preventDefault();
-        event.submitter.disabled = true;
-        const formData = new FormData(form);
-        try {
-            const result = await leagueAction("player","submit",{id:selectedStation,answer:formData.get("answer")});
-            data = result.data;
-            renderPlayer();
-            toast.textContent = "پاسخ ثبت شد.";
-            toast.hidden = false;
-            setTimeout(() => { toast.hidden = true; },3500);
-        } catch (error) {
-            if (["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)) { await openPlayer(); return; }
-            form.querySelector("#answer-error").textContent = errorMessage(error);
-            event.submitter.disabled = false;
-        }
+    const content={home,questions:challenges,league,score}[view]();
+    const items=routeEvents(), completed=items.filter(finishedEvent).length;
+    const selectedIndex=items.findIndex(e=>e.id===selectedEvent);
+    const progress=items.length?Math.min(1,Math.max(0,selectedIndex<0?completed/items.length:selectedIndex/Math.max(1,items.length-1))):0;
+    app.className="flight-screen";
+    if(!app.querySelector(".flight-scene")){
+      app.innerHTML=`<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div><div class="route-gates"></div><img class="flight-jet" src="../assets/runway-3b3989cb.webp" alt=""></div>
+          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow">لیگ آکادمی مفید</p><div class="header-actions"><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
+          <div class="flight-content"></div><nav class="flight-tabs" aria-label="منوی لیگ"></nav></div>`;
+    }
+    const jet=app.querySelector(".flight-jet");
+    const routeProgress=items.length&&completed===items.length?1:progress;
+    jet.style.setProperty("--route-progress",String(routeProgress));
+    app.querySelector(".route-gates").innerHTML=items.map((e,i)=>`<span class="route-gate ${finishedEvent(e)?"passed":e.id===selectedEvent?"current":""}" style="--gate:${i/Math.max(1,items.length-1)}">${challengeIcons[e.kind]}</span>`).join("");
+    app.querySelector(".flight-content").innerHTML=content;
+    app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" data-view="${key}" ${key===view?'aria-current="page"':""}>${label}</button>`).join("");
+    scheduleCalendarRefresh();
+    const calendarForm=app.querySelector("#calendar-answer");
+    if(calendarForm)calendarForm.addEventListener("submit",async event=>{
+      event.preventDefault();event.submitter.disabled=true;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);
+      const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
+      try{const response=await leagueAction("player","calendar_submit",{id:e.id,answer});data=response.data;
+        const refreshed=routeEvents();const next=refreshed.find((x,i)=>i>selectedIndex&&!finishedEvent(x))||refreshed.find(x=>!finishedEvent(x));if(next)selectedEvent=next.id;
+        renderPlayer();toast.textContent="پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);
+      }catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}calendarForm.querySelector(".feedback").textContent=errorMessage(error);event.submitter.disabled=false;}
+    });
+    const form=app.querySelector("#answer-form");
+    if(form)form.addEventListener("submit",async event=>{
+      event.preventDefault();event.submitter.disabled=true;
+      try{const result=await leagueAction("player","submit",{id:selectedStation,answer:new FormData(form).get("answer")});data=result.data;renderPlayer();toast.textContent="پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);}
+      catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}form.querySelector("#answer-error").textContent=errorMessage(error);event.submitter.disabled=false;}
     });
 }
 app.addEventListener("click",async event => {
@@ -198,6 +257,8 @@ app.addEventListener("click",async event => {
     switch (button.dataset.action) {
         case "tab": view = button.dataset.view; renderPlayer(); break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
+        case "calendar-day": calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
+        case "calendar-event": selectedEvent=button.dataset.id;renderPlayer();break;
         case "station": selectedStation = button.dataset.station; renderPlayer(); break;
         case "reload": button.disabled = true; await openPlayer(); break;
         case "logout": button.disabled = true; await leaveSession(); playerLogin(); break;

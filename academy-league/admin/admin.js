@@ -7,7 +7,8 @@ const toast = document.getElementById("toast");
 const nav = [
     { id: "overview", label: "داشبورد", symbol: "⌂", title: "نمای کلی لیگ" },
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
-    { id: "rounds", label: "مرحله‌ها", symbol: "◇", title: "سؤال‌ها و مرحله‌ها" },
+    { id: "calendar", label: "برنامه هفتگی", symbol: "▦", title: "برنامه کلاس‌ها و چالش‌ها" },
+    { id: "rounds", label: "مرحله‌های دستی", symbol: "◇", title: "مرحله‌های دستی" },
     { id: "reports", label: "گزارش‌ها", symbol: "▥", title: "گزارش‌های لیگ" }
 ];
 const kinds = { mistake: "غلطشو پیدا کن", golden: "سؤال طلایی" };
@@ -43,7 +44,7 @@ function showLogin(message = "") {
     state = undefined;
     app.className = "entry";
     app.innerHTML = `<section class="auth-card">
-        <p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
+        <p class="eyebrow">لیگ آکادمی مفید</p>
         <h1>ورود به پنل مدیریت</h1>
         <form id="admin-login" class="login-form">
             <label>نام کاربری<input name="username" autocomplete="username" required dir="ltr" spellcheck="false" autocapitalize="none"></label>
@@ -76,7 +77,7 @@ function showChangePassword() {
     state = undefined;
     app.className = "entry";
     app.innerHTML = `<section class="auth-card">
-        <p class="eyebrow" lang="en">SECURE YOUR ACCOUNT</p>
+        <p class="eyebrow">امنیت حساب</p>
         <h1>تغییر رمز اولیه</h1>
         <p class="muted">برای ورود به پنل مدیریت، یک رمز جدید با حداقل 12 کاراکتر انتخاب کن.</p>
         <form id="admin-password-change" class="login-form">
@@ -191,7 +192,7 @@ function overview() {
         { name: "توسعه", total: 687, members: 3, member_average: 402, team_points: 285 }
     ];
     const teams = showExample ? example : state.teams;
-    const pending = state.responses.filter(response => response.score === null).length;
+    const pending = state.responses.filter(response => response.score === null).length + (state.entries || []).filter(r=>r.score===null).length;
     return `<div class="board">
       <div class="stats">
         ${tile("تیم‌ها",teams.length)}
@@ -211,7 +212,7 @@ function overview() {
       <section class="panel"><div class="panel-head"><h2>پیگیری‌های دوره</h2></div>
         <div class="toolbar">
           <button class="secondary" data-action="navigate" data-view="people">مدیریت افراد</button>
-          <button class="secondary" data-action="navigate" data-view="rounds">آماده‌سازی مرحله‌ها</button>
+          <button class="secondary" data-action="navigate" data-view="calendar">برنامه هفتگی</button>
           <button class="secondary" data-action="pending-report">تصحیح پاسخ‌ها${pending ? " · " + number(pending) : ""}</button>
         </div>
       </section>
@@ -246,7 +247,7 @@ function peopleTable() {
         html(member.name),html(teamName(member.team_id)),
         `<span class="status-tag ${member.active ? "" : "off"}">${member.active ? "فعال" : "غیرفعال"}</span>`,
         member.username ? '<bdi>' + html(member.username) + '</bdi><br><small class="muted">' + (member.account_pending ? "عملیات در انتظار تکمیل" : member.linked ? (member.password_change_required ? "در انتظار تغییر رمز" : "حساب فعال") : "ساخت حساب ناقص") + "</small>" : "بدون حساب",
-        `<bdi>${number(member.total)} / 600</bdi>`,
+        `<bdi>${number(member.total)} / 800</bdi>`,
         actionButton("ویرایش","member",member.id) + actionButton("نمره‌ها","member-marks",member.id)
             + (member.active ? actionButton(member.linked ? "بازنشانی رمز" : "ساخت حساب",member.linked ? "reset-account" : "create-account",member.id) : "")
     ]),"کارآموزی با این مشخصات پیدا نشد.");
@@ -269,6 +270,90 @@ function people() {
       </section>
     </div>`;
 }
+const challengeNames = { mistake:"غلطشو پیدا کن", golden:"سؤال طلایی روز", memory:"حافظه بازار سرمایه", creator:"این بار شما سؤال طرح کنین", exam:"آزمون", flowchart:"ارائه فلوچارت" };
+const digitMap = "۰۱۲۳۴۵۶۷۸۹";
+function latinDigits(value) { return String(value).replace(/[۰-۹]/g,c=>digitMap.indexOf(c)).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632); }
+function scheduleDate(raw) {
+    const s=latinDigits(raw.trim()).replaceAll("/","-"), match=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(!match) throw Error("invalid_schedule");
+    const [,ys,ms,ds]=match;const y=Number(ys),m=Number(ms),d=Number(ds);
+    if(y>=1700){const date=new Date(Date.UTC(y,m-1,d));if(date.getUTCMonth()!==m-1||date.getUTCDate()!==d)throw Error("invalid_schedule");return date.toISOString().slice(0,10);}
+    const fmt=new Intl.DateTimeFormat("en-u-ca-persian",{timeZone:"UTC",year:"numeric",month:"numeric",day:"numeric"});
+    for(let i=0;i<370;i++){
+        const date=new Date(Date.UTC(y+621,2,18+i));const parts=Object.fromEntries(fmt.formatToParts(date).map(p=>[p.type,p.value]));
+        if(+parts.year===y&&+parts.month===m&&+parts.day===d)return date.toISOString().slice(0,10);
+    }throw Error("invalid_schedule");
+}
+function scheduleTime(raw) {const s=latinDigits(raw.trim()),m=s.match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)throw Error("invalid_schedule");return m[1].padStart(2,"0")+":"+m[2];}
+function separatedRows(value){return value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>(line.includes("\t")?line.split("\t"):line.split("|")).map(x=>x.trim()));}
+function calendarScreen(){
+    const events=state.events||[], bank=state.bank||[], sessions=state.calendar||[], entries=state.entries||[];
+    return `<div class="board">
+      <section class="panel"><div class="panel-head"><h2>برنامهٔ هفتگی</h2><button class="primary" data-action="schedule-import">وارد کردن برنامه</button></div>
+      <p class="muted">برنامهٔ کلاس‌ها رو یک‌بار ثبت کن. چالش‌ها با ساعت تهران خودکار زمان‌بندی می‌شن.</p>
+      ${table(["تاریخ","ساعت","موضوع","نوع","حافظه"],sessions.map(s=>[html(s.session_date),html(s.start_time.slice(0,5)+" – "+s.end_time.slice(0,5)),html(s.subject),({class:"کلاس",exam:"آزمون دوره‌ای",final:"آزمون نهایی"})[s.kind],(s.recurring||sessions.some(x=>x.recurring&&x.subject===s.subject))?"پرتکرار":"—"]),"هنوز برنامه‌ای وارد نشده.")}
+      </section>
+      <section class="panel"><div class="panel-head"><h2>بانک سؤال</h2><button class="primary" data-action="bank-import">وارد کردن سؤالات</button></div>
+      <p class="muted">${number(bank.length)} سؤال ثبت شده. سؤال مناسب با نام درس و نوع چالش خودکار انتخاب می‌شه.</p>
+      ${table(["موضوع","نوع","سؤال","وضعیت"],bank.map(b=>[html(b.topic),challengeNames[b.kind],html(b.prompt.slice(0,100)),events.some(e=>e.bank_id===b.id)?"اختصاص داده شده":"آماده"]),"هنوز سؤال واقعی ثبت نشده.")}
+      </section>
+      <section class="panel"><div class="panel-head"><h2>چالش‌های تولیدشده</h2></div>
+      ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.map(e=>{
+      const ready=e.ready, start=new Date(e.opens_at), end=new Date(e.closes_at), now=new Date();
+      return [challengeNames[e.kind],html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
+      actionButton("زمان","event-time",e.id)+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
+      }),"بعد از ورود برنامه، این جدول به صورت خودکار ساخته می‌شه.")}
+      </section>
+      <section class="panel"><div class="panel-head"><h2>پاسخ‌ها و سؤال‌های پیشنهادی</h2></div>
+      ${table(["چالش","فرد / تیم","پاسخ","نمره","مدیریت"],entries.map(r=>{
+      const e=events.find(e=>e.id===r.event_id),answer=r.kind==="creator"?r.answer.prompt:typeof r.answer==="number"?"گزینه "+(r.answer+1):String(r.answer);
+      return [challengeNames[r.kind],html(r.kind==="creator"?teamName(r.team_id):memberName(r.member_id)),html(answer.slice(0,120)),r.score===null?"منتظر تصحیح":number(r.score),
+      (r.kind==="creator"||e?.bank_id&&bank.find(b=>b.id===e.bank_id)?.format==="essay"?actionButton("بررسی و نمره","entry-grade",r.id):"")+(r.kind==="creator"&&!r.approved_bank_id?actionButton("تأیید برای بانک","entry-approve",r.id):r.approved_bank_id?"تأیید شده":"")];
+      }),"هنوز پاسخی ثبت نشده.")}
+      </section></div>`;
+}
+function importSchedule(){
+    editor("ورود برنامه هفتگی",`<form><p class="muted">از اکسل کپی کن یا هر سطر رو به شکل زیر بنویس. تاریخ شمسی یا میلادی قابل قبوله. قسمت نوع: کلاس، آزمون، نهایی. در ستون آخر فقط برای درس پرتکرار بنویس «پرتکرار»؛ دفعات بعد همان درس خودکار حافظه می‌گیره.</p>
+    <p dir="ltr" class="readout">1405/09/28 | 08:00 | 09:30 | نام درس | کلاس | پرتکرار</p>
+    <label>ردیف‌های برنامه<textarea name="rows" required rows="10" placeholder="تاریخ | شروع | پایان | نام درس | نوع | پرتکرار"></textarea></label>${saveButton}</form>`, values=>{
+      const rows=separatedRows(values.get("rows")).map(row=>{
+       if(row.length<4||row.length>6)throw Error("invalid_schedule");
+       const kind=({"کلاس":"class","آزمون":"exam","آزمون دوره‌ای":"exam","نهایی":"final","آزمون نهایی":"final",class:"class",exam:"exam",final:"final"})[row[4]||"کلاس"];
+       const start=scheduleTime(row[1]),end=scheduleTime(row[2]);if(!kind||!row[3]||end<=start)throw Error("invalid_schedule");
+       return {date:scheduleDate(row[0]),start,end,subject:row[3],kind,recurring:["پرتکرار","بله","1","true"].includes(row[5])};
+      });
+      if(!rows.length||rows.length>60)throw Error("invalid_schedule");
+      return mutate("calendar_save",{rows},"برنامه و چالش‌ها ذخیره شدند.");
+    });
+}
+function importBank(){
+    editor("ورود بانک سؤالات",`<form><p class="muted">نام موضوع باید با نام درس برنامه هماهنگ باشه. برای سؤال طلایی عمومی، موضوع رو «عمومی» بذار. سؤال تشریحی فقط سه ستون اول رو لازم داره.</p>
+     <p class="readout" dir="rtl">نوع | موضوع | متن سؤال | گزینه 1 | گزینه 2 | گزینه 3 | گزینه 4 | شماره جواب درست</p>
+     <label>حداکثر 10 سؤال در هر بار<textarea name="rows" rows="9" required placeholder="غلطشو پیدا کن | نام درس | متن سؤال | ..."></textarea></label>${saveButton}</form>`, values=>{
+      const rows=separatedRows(values.get("rows")).map(r=>{
+        const kind=({"غلطشو پیدا کن":"mistake","غلطش رو پیدا کن":"mistake","طلایی":"golden","سؤال طلایی":"golden","سؤال طلایی روز":"golden","حافظه":"memory","حافظه بازار سرمایه":"memory",mistake:"mistake",golden:"golden",memory:"memory"})[r[0]];
+        if(!kind||![3,8].includes(r.length)||!r[1]||!r[2])throw Error("invalid_bank");
+        if(r.length===3)return {kind,topic:r[1],prompt:r[2],format:"essay",options:[]};
+        const correct=Number(latinDigits(r[7]))-1;if(![0,1,2,3].includes(correct)||r.slice(3,7).some(x=>!x))throw Error("invalid_bank");
+        return {kind,topic:r[1],prompt:r[2],format:"choice",options:r.slice(3,7),correct_index:correct};
+      });
+      if(!rows.length||rows.length>10||JSON.stringify(rows).length>14500)throw Error("invalid_bank");
+      return mutate("calendar_bank",{rows},"بانک ذخیره و سؤال‌های مناسب به چالش‌ها متصل شدند.");
+    });
+}
+function eventTime(id){
+    const e=state.events.find(x=>x.id===id);if(!e)return;
+    editor("زمان چالش",`<form><label>شروع<input type="datetime-local" name="opens_at" required value="${dateTimeField(e.opens_at)}"></label><label>پایان<input type="datetime-local" name="closes_at" required value="${dateTimeField(e.closes_at)}"></label>${saveButton}</form>`,v=>mutate("calendar_time",{id,opens_at:v.get("opens_at")+":00+03:30",closes_at:v.get("closes_at")+":00+03:30"}));
+}
+function eventGrades(id){
+    const e=state.events.find(x=>x.id===id),mark=state.mark_types.find(x=>x.code===e?.mark_code&&x.scope==="member");if(!mark)return;
+    editor(html(mark.title),`<form><p>سقف نمره ${mark.max_points}</p><div class="form-grid">${state.members.filter(m=>m.active).map(m=>`<label>${html(m.name)}<input type="number" step=".01" min="0" max="${mark.max_points}" name="${m.id}" value="${m.marks[mark.code]??""}" dir="ltr"></label>`).join("")}</div>${saveButton}</form>`,v=>mutate("calendar_marks",{code:mark.code,rows:[...v].filter(([,n])=>n!=="").map(([id,n])=>({id,points:Number(n)}))}));
+}
+function entryGrade(id){const r=state.entries.find(x=>x.id===id);if(!r)return;const answer=r.kind==="creator"?[r.answer.topic,r.answer.prompt,...r.answer.options.map((x,i)=>(i+1)+". "+x), "پاسخ "+(r.answer.correct_index+1),r.answer.reason].join("\n"):String(r.answer);
+    editor("بررسی پاسخ",`<form><p class="readout" style="white-space:pre-wrap">${html(answer)}</p><label>نمره از 100<input name="score" type="number" min="0" max="100" step=".01" required value="${r.score??""}"></label>${saveButton}</form>`,v=>mutate("calendar_grade",{id,score:Number(v.get("score"))}));
+}
+function entryApprove(id){const r=state.entries.find(x=>x.id===id);if(!r)return;editor("تأیید برای بانک",`<form><p class="readout">${html(r.answer.prompt)}</p><label>نوع بانک<select name="kind"><option value="memory">حافظه بازار سرمایه</option><option value="mistake">غلطشو پیدا کن</option><option value="golden">سؤال طلایی</option></select></label>${saveButton}</form>`,v=>mutate("calendar_approve",{id,kind:v.get("kind")}));}
+
 function questions() {
     return `<section class="panel">
       <div class="panel-head"><h2>مرحله‌های روزانه</h2><button class="primary" data-action="question">افزودن سؤال</button></div>
@@ -288,7 +373,7 @@ function questions() {
 function reportRows(kind) {
     if (kind === "members") {
         return {
-            headers: ["کارآموز","تیم","وضعیت",...state.mark_types.filter(mark => mark.scope === "member").map(mark => mark.title), "غلطشو پیدا کن / 60","سؤال طلایی / 40","جمع / 600","ثبت پاسخ","در انتظار تصحیح"],
+            headers: ["کارآموز","تیم","وضعیت",...state.mark_types.filter(mark => mark.scope === "member").map(mark => mark.title), "غلطشو پیدا کن / 60","سؤال طلایی / 40","جمع / 800","ثبت پاسخ","در انتظار تصحیح"],
             rows: [...state.members].sort((a,b) => b.total - a.total).map(member => [
                 member.name,teamName(member.team_id),member.active ? "فعال" : "غیرفعال",
                 ...state.mark_types.filter(mark => mark.scope === "member").map(mark => member.marks[mark.code] ?? ""),
@@ -355,12 +440,12 @@ function reports() {
 function render() {
     if (!state) return;
     const title = nav.find(item => item.id === screen).title;
-    const content = { overview, people, rounds: questions, reports }[screen]();
+    const content = { overview, people, calendar: calendarScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
     app.innerHTML = `<div class="shell">
       <div class="body-column">
         <header class="workspace-header">
-          <div><p class="eyebrow" lang="en">MOFID LEAGUE / ADMIN</p><h1>${title}</h1></div>
+          <div><p class="eyebrow">مدیریت لیگ آکادمی</p><h1>${title}</h1></div>
           <div class="header-actions">
             <button type="button" class="quiet" data-action="reload">به‌روزرسانی</button>
             <a class="quiet" href="${LEAGUE_ROOT}play/">پنل کارآموز</a>
@@ -566,6 +651,12 @@ document.addEventListener("click",async event => {
         case "create-account": editParticipantAccount(id,"create"); break;
         case "reset-account": editParticipantAccount(id,"reset"); break;
         case "question": editQuestion(id); break;
+        case "schedule-import": importSchedule(); break;
+        case "bank-import": importBank(); break;
+        case "event-time": eventTime(id); break;
+        case "event-grades": eventGrades(id); break;
+        case "entry-grade": entryGrade(id); break;
+        case "entry-approve": entryApprove(id); break;
         case "grade": gradeEssay(id,question); break;
         case "export": exportCSV(); break;
         case "close-dialog": if (!saving) dialog.close(); break;
