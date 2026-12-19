@@ -1,0 +1,33 @@
+.daylight body.play-body{background-color:#E0F2FF;background-image:radial-gradient(circle at 65.58% 46.03%,#0092fa 0%,rgba(0,146,250,.844) 10.28%,rgba(0,146,250,.5) 20.55%,rgba(0,146,250,.156) 30.83%,rgba(0,146,250,0) 41.1%),radial-gradient(circle at 28.38% 73.04%,#4eb4fd 0%,rgba(78,180,253,.844) 13.78%,rgba(78,180,253,.5) 27.55%,rgba(78,180,253,.156) 41.33%,rgba(78,180,253,0) 55.1%),radial-gradient(circle at 52.62% 18.32%,#bee3fe 0%,rgba(190,227,254,.844) 16.4%,rgba(190,227,254,.5) 32.8%,rgba(190,227,254,.156) 49.2%,rgba(190,227,254,0) 65.6%),radial-gradient(circle at 79.22% 84.38%,#e0f2ff 0%,rgba(224,242,255,.844) 19.02%,rgba(224,242,255,.5) 38.05%,rgba(224,242,255,.156) 57.07%,rgba(224,242,255,0) 76.1%);background-attachment:fixed}
+.daylight #mesh{display:none}
+.flight-screen{width:min(88%,1480px);margin-top:19px}
+.play-body .flight-interface .workspace-header{position:relative;z-index:3}
+.play-body .workspace-header .eyebrow{display:flex;align-items:center;gap:12px;background:#021438;color:white;padding:6px 15px;border-radius:15px;box-shadow:0 6px 22px #001a4933;text-shadow:none}
+.eyebrow .brand{width:142px;aspect-ratio:3.9;background:url(../assets/mofid-banner.webp) 94% 50% / 205% auto no-repeat;display:block}
+.flight-interface .flight-content{margin-top:0;width:min(620px,54vw)}
+.flight-interface .flight-content:has(.challenge-grid){width:min(790px,54vw)}
+.flight-interface .flight-content .panel{border-radius:24px;padding:clamp(14px,1.55vw,26px);background:#101b2ceb;border:1px solid #ffffff38;box-shadow:0 18px 56px #00143226}
+.daylight .flight-interface .flight-content .panel{background:#f5fbffdf;color:#092958;border-color:#fff;box-shadow:0 18px 54px #004a9921}
+.flight-content{--card:#1b2b42;--line:#5f7795;--spot:#64baff40;--active:#204b75;--text:#eff8ff;--sub:#c0d8ed}
+.daylight .flight-content{--card:#ffffffed;--line:#bdd8ef;--spot:#4eb4fd42;--active:#d5ecff;--text:#092e5c;--sub:#31567a}
+.play-body .flight-content :is(.challenge-card,.tile,form label,.day-tabs button){background:var(--card);border:1px solid var(--line);color:var(--text);box-shadow:0 3px 9px #05275409}
+.play-body .flight-content :is(.challenge-card,.tile,form label){position:relative;isolation:isolate;border-radius:14px}
+.play-body .flight-content :is(.challenge-card,.tile,form label)::after{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;background:radial-gradient(180px circle at var(--x) var(--y),var(--spot),transparent);opacity:0;transition:opacity .2s}
+.play-body .flight-content :is(.challenge-card,.tile,form label):hover::after{opacity:1}
+.play-body .flight-content .challenge-card small{color:var(--sub);font-size:12px}
+.play-body .flight-content .challenge-icon{color:var(--text);background:var(--active);border-color:var(--line)}
+.play-body .flight-content :is(.challenge-card[aria-current=true],.day-tabs button[aria-current=true],form label:has(input:checked)){background:var(--active);color:var(--text);border-color:#168fee;outline:none;box-shadow:inset 0 0 0 1px #168fee}
+.flight-content .progress span,.flight-content .primary{background:linear-gradient(115deg,#07509c,#0068c3)}
+.flight-content .event-body{border-color:var(--line)}
+.flight-content .challenge-grid{gap:10px}
+@media(min-width:761px){
+.flight-scene{--mid:76%;--lane:min(19vw,285px);--tilt:min(5deg,3.8vw);--drift:min(5vh,3vw)}
+.flight-scene .runway-markings{width:var(--lane);height:124%;top:-12%;left:var(--mid);transform:translateX(-50%) skewX(-5deg);border-inline:2px solid #ffffff50}
+.flight-scene .flight-jet{left:calc(var(--mid) + (28vh - var(--route-progress)*57vh)*.08749);transform:translate(-50%,-50%) rotate(185deg);width:min(19vw,26vh,265px)}
+.flight-scene .route-gate{left:calc(var(--mid) + var(--lane)*.72 + (28vh - var(--gate)*57vh)*.08749)}
+.daylight .flight-scene{--road:#1b4e83;--trim:#518fc5;--edge:#dbf3ff}
+.flight-scene .runway-markings:after{background-size:50% 11vh}
+}
+@media(max-width:1050px) and (min-width:761px){.flight-interface .flight-content:has(.challenge-grid){width:53vw}}
+@media(max-width:760px){.flight-screen{width:95%;margin-top:9px}.flight-interface .flight-content,.flight-interface .flight-content:has(.challenge-grid){width:100%;margin-top:169px}.play-body .workspace-header .eyebrow{font-size:0;padding:5px 8px;gap:0}.eyebrow .brand{width:111px}.flight-interface .flight-content .panel{padding:10px}.flight-content .challenge-grid{gap:6px}}
+.daylight .play-body .flight-interface .workspace-header .eyebrow{color:#fff}.daylight .flight-scene .route-gate{color:#113c66;text-shadow:0 1px 5px #fff}.daylight .flight-scene .route-gate.current{color:white;text-shadow:0 1px 5px #003363,0 0 12px #008cff}

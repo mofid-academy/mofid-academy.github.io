@@ -291,8 +291,8 @@ function flyAway(){
  const w=jet.offsetWidth,h=jet.offsetHeight;
  copy.style.left=(rect.left+(rect.width-w)/2)+"px";copy.style.top=(rect.top+(rect.height-h)/2)+"px";
  document.body.append(copy);jet.style.visibility="hidden";
- const base=mobile?"rotate(90deg)":"rotate(180deg)";
- const move=mobile?"translateX(48vw)":"translateY(56vh)";
+ const base=mobile?"rotate(90deg)":"rotate(185deg)";
+ const move=mobile?"translateX(48vw)":"translate(-4.9vh,56vh)";
  const animation=copy.animate(reduced?[{opacity:1},{opacity:0}]:[
  {transform:base},{transform:base+" scale(1.09)",offset:.32},
  {transform:move+" "+base+" scale(1.7)",filter:"drop-shadow(32px -60px 20px #0003)",opacity:0}],{duration:reduced?400:2250,easing:"cubic-bezier(.5,0,.85,.55)",fill:"forwards"});
@@ -315,7 +315,7 @@ function renderPlayer() {
     app.className="flight-screen";
     if(!app.querySelector(".flight-scene")){
       app.innerHTML=`<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div><div class="route-gates"></div><div class="flight-jet"><img src="../assets/runway-3b3989cb.webp" alt=""><i></i><i></i><i></i></div></div>
-          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow">لیگ آکادمی مفید</p><div class="header-actions"><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
+          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow"><span class="brand" role="img" aria-label="کارگزاری مفید"></span>لیگ آکادمی مفید</p><div class="header-actions"><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
           <div class="flight-content"></div><nav class="flight-tabs" aria-label="منوی لیگ"></nav></div>`;
     }
     setTone(document.documentElement.classList.contains("daylight"));const jet=app.querySelector(".flight-jet");
