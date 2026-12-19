@@ -484,7 +484,7 @@ function render() {
             <button type="button" class="quiet" data-action="logout">خروج</button>
           </div>
         </header>
-        <div id="screen">${content}</div>
+        ${(state.calendar||[]).some(s=>s.subject?.startsWith("آزمایشی | "))?'<div class="panel"><span class="status-tag neutral">دوره آزمایشی</span><p class="muted">برنامه و سؤال‌ها نمونه‌اند. مهلت پاسخ‌دهی برای تست باز است؛ قبل از شروع دوره واقعی داده‌های آزمایشی باید جدا شوند.</p></div>':""}<div id="screen">${content}</div>
       </div>
       <nav class="rail" aria-label="منوی مدیریت">
         <span class="rail-mark" aria-hidden="true">M</span>

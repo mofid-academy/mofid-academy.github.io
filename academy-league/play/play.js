@@ -160,7 +160,7 @@ function finishedEvent(e){return Boolean(e.submission)||e.mark!==null&&e.mark!==
 function eventStatus(e){if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>new Date())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=new Date())return "پایان مهلت";return "آماده";}
 function routeEvents(){
     const all=data?.events||[],dates=[...new Set(all.map(e=>e.date))];
-    if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||dates.at(-1);}
+    if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>e.available&&!finishedEvent(e))?.date||dates.at(-1);}
     const list=all.filter(e=>e.date===calendarDate);
     if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
     return list;
@@ -192,7 +192,8 @@ function challenges(){
         return `<div class="panel"><h1>چالش‌های لیگ</h1><div class="challenge-grid">${Object.keys(challengeLabels).map(k=>`<div class="challenge-card locked"><span class="challenge-icon">${challengeIcons[k]}</span><b>${challengeLabels[k]}</b><small>طبق برنامه کلاس</small></div>`).join("")}</div><p class="empty">برنامه هفتگی هنوز ثبت نشده.</p></div>`;
     }
     const items=routeEvents(),dates=[...new Set(data.events.map(e=>e.date))],selected=items.find(e=>e.id===selectedEvent),done=items.filter(finishedEvent).length;
-    return `<div class="panel"><h1>چالش‌های روز</h1><div class="day-tabs">${dates.map(d=>`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")}</div>
+    const demo=data.events.some(e=>e.topic?.startsWith("آزمایشی | "));
+    return `<div class="panel"><h1>چالش‌های روز</h1>${demo?'<p class="status-tag neutral">نسخه آزمایشی · سؤال‌ها نمونه‌اند و مهلت پاسخ‌دهی موقتاً باز است.</p>':""}<div class="day-tabs">${dates.map(d=>`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")}</div>
        <div class="route-status"><span>پیشرفت امروز</span><strong dir="ltr">${done} / ${items.length}</strong></div><div class="progress"><span style="width:${items.length?100*done/items.length:0}%"></span></div>
        <div class="challenge-grid">${items.map((e,i)=>`<button class="challenge-card ${finishedEvent(e)?"done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}"><span class="challenge-icon">${challengeIcons[e.kind]}</span><b>${challengeLabels[e.kind]}</b><small>${html(e.topic)}</small><small>${shortClock(e.opens_at)} · ${eventStatus(e)}</small></button>`).join("")}</div>
        <div class="event-body">${eventBody(selected)}</div></div>`;
