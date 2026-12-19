@@ -1,0 +1,3 @@
+@font-face{font-family:LeaguePinar;src:url("./assets/pinar-vf.woff") format("woff");font-weight:100 950;font-display:swap}
+body,body *,body *::before,body *::after{font-family:LeaguePinar,Tahoma,sans-serif!important;font-weight:400!important}
+body :is(h1,h2,h3,h4,h5,h6,[role=heading]),body :is(h1,h2,h3,h4,h5,h6,[role=heading]) *{font-weight:700!important}
