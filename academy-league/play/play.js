@@ -262,8 +262,8 @@ function score() {
         <div class="tile"><small>غلطشو پیدا کن از 60</small><strong>${number(profile.mistake_points)}</strong></div>
         <div class="tile"><small>سؤال طلایی از 40</small><strong>${number(profile.golden_points)}</strong></div>
       </div>
-      <div class="tile"><small>فلوچارت (سهم در لیگ از 200)</small><strong>${number(Math.round(["presentation1","presentation2","presentation3"].reduce((sum,k)=>sum+Number(profile.marks?.[k]||0),0)*2/3*100)/100)}</strong></div>
-      <div class="grade-list">${[["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
+      <div class="tile"><small>فلوچارت (سهم در لیگ از 200)</small><strong>${number(Math.round(["presentation1","presentation2","presentation3","presentation4"].reduce((sum,k)=>sum+Number(profile.marks?.[k]||0),0)/2*100)/100)}</strong></div>
+      <div class="grade-list">${[["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100],["presentation4","فلوچارت چهارم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
       <p>جمع فردی بدون آزمون <bdi>${number(profile.visible_points)} / 300</bdi></p>
       ${data.rank ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
       <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${cooperationScore()}`;
@@ -365,3 +365,4 @@ app.addEventListener("click",async event => {
 })();
 
 function leagueBanner(){return `<img src="../assets/mofid-banner.webp" alt="کارگزاری مفید، پیشتاز مداوم" style="display:block;width:100%;height:auto;border-radius:16px;margin-bottom:18px">`}
+
