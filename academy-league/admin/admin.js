@@ -295,7 +295,7 @@ function calendarScreen(){
       </section>
       <section class="panel"><div class="panel-head"><h2>بانک سؤال</h2><button class="primary" data-action="bank-import">وارد کردن سؤالات</button></div>
       <p class="muted">${number(bank.length)} سؤال ثبت شده. سؤال مناسب با نام درس و نوع چالش خودکار انتخاب می‌شه.</p>
-      ${table(["موضوع","نوع","سؤال","وضعیت"],bank.map(b=>[html(b.topic),challengeNames[b.kind],html(b.prompt.slice(0,100)),events.some(e=>e.bank_id===b.id)?"اختصاص داده شده":"آماده"]),"هنوز سؤال واقعی ثبت نشده.")}
+      ${table(["موضوع","نوع","سؤال","وضعیت"],bank.map(b=>[html(b.topic),challengeNames[b.kind],html(b.prompt.slice(0,100)),entries.some(r=>r.approved_bank_id===b.id)?"تأییدشده برای دوره بعد":events.some(e=>e.bank_id===b.id)?"اختصاص داده شده":"آماده"]),"هنوز سؤال واقعی ثبت نشده.")}
       </section>
       <section class="panel"><div class="panel-head"><h2>چالش‌های تولیدشده</h2></div>
       ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.map(e=>{
@@ -304,10 +304,10 @@ function calendarScreen(){
       actionButton("زمان","event-time",e.id)+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
       }),"بعد از ورود برنامه، این جدول به صورت خودکار ساخته می‌شه.")}
       </section>
-      <section class="panel"><div class="panel-head"><h2>پاسخ‌ها و سؤال‌های پیشنهادی</h2></div>
+      <section class="panel"><div class="panel-head"><h2>پاسخ‌ها و سؤال‌های پیشنهادی (${number(entries.filter(r=>r.kind==="creator"&&!r.approved_bank_id).length)} سؤال تأییدنشده)</h2></div>
       ${table(["چالش","فرد / تیم","پاسخ","نمره","مدیریت"],entries.map(r=>{
       const e=events.find(e=>e.id===r.event_id),answer=r.kind==="creator"?r.answer.prompt:typeof r.answer==="number"?"گزینه "+(r.answer+1):String(r.answer);
-      return [challengeNames[r.kind],html(r.kind==="creator"?teamName(r.team_id):memberName(r.member_id)),html(answer.slice(0,120)),r.score===null?"منتظر تصحیح":number(r.score),
+      return [challengeNames[r.kind],html(memberName(r.member_id))+(r.kind==="creator"?" · "+html(teamName(r.team_id)):""),html(answer.slice(0,120)),r.score===null?"منتظر تصحیح":number(r.score),
       (r.kind==="creator"||e?.bank_id&&bank.find(b=>b.id===e.bank_id)?.format==="essay"?actionButton("بررسی و نمره","entry-grade",r.id):"")+(r.kind==="creator"&&!r.approved_bank_id?actionButton("تأیید برای بانک","entry-approve",r.id):r.approved_bank_id?"تأیید شده":"")];
       }),"هنوز پاسخی ثبت نشده.")}
       </section></div>`;
@@ -512,9 +512,9 @@ function editMarks(scope,id) {
     const item = scope === "member" ? state.members.find(row => row.id === id) : state.teams.find(row => String(row.id) === id);
     if (!item) return;
     editor("نمره‌ها · " + html(item.name),`<form><div class="form-grid">
-      ${state.mark_types.filter(mark => mark.scope === scope).map(mark => `<label>${html(mark.title)} <small>سقف ${mark.max_points}</small>
+      ${state.mark_types.filter(mark => mark.scope === scope && (scope!=="team" || mark.code==="cooperation")).map(mark => `<label>${html(mark.title)} <small>سقف ${mark.max_points}</small>
         <input type="number" step=".01" min="0" max="${mark.max_points}" name="${mark.code}" value="${item.marks[mark.code] ?? ""}" dir="ltr"></label>`).join("")}
-      </div><p class="muted"><small>برای نمرهٔ صفر، عدد 0 وارد کن.</small></p>${saveButton}</form>`,
+      </div><p class="muted"><small>برای نمرهٔ صفر، عدد 0 وارد کن.${scope==="team"?" امتیاز طراحی سؤال، حافظه و پیشرفت علمی خودکار محاسبه می‌شن.":""}</small></p>${saveButton}</form>`,
       values => {
           const marks = Object.fromEntries([...values].filter(([,value]) => value !== "").map(([key,value]) => [key,Number(value)]));
           return mutate(scope + "_marks",{id:item.id,marks});
