@@ -1,15 +1,24 @@
 "use strict";
 (() => {
- let pending=0,boot=true,navigation=false;
+ let pending=0,boot=true,navigation=false,closing;
  function sync(){
    const loader=document.getElementById("runway-loader");
    if(!loader)return;
    if(boot||pending>0||navigation){
+     if(closing){clearTimeout(closing);closing=undefined;}
+     loader.classList.remove("runway-finish");
      if(!loader.matches(":modal")){
        if(loader.open)loader.close();
        try{loader.showModal();}catch{loader.setAttribute("open","");}
      }
-   }else if(loader.open)loader.close();
+   }else if(loader.open&&!closing){
+     loader.classList.add("runway-finish");
+     closing=setTimeout(()=>{
+       closing=undefined;
+       if(!boot&&pending===0&&!navigation&&loader.open)loader.close();
+       loader.classList.remove("runway-finish");
+     },matchMedia("(prefers-reduced-motion: reduce)").matches?0:340);
+   }
  }
  window.runwayBegin=()=>{
    pending++;sync();let finished=false;
