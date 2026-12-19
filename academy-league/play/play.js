@@ -129,7 +129,7 @@ function home() {
        <p class="eyebrow">حساب کاربری</p><h1>${html(profile.name)}</h1>
        <p class="muted">تیم ${html(data.teams.find(team => team.id === profile.team_id)?.name)}</p>
        <div class="stats">
-         <div class="tile"><small>امتیاز فردی</small><strong>${number(profile.total)}</strong></div>
+         <div class="tile"><small>امتیاز بدون آزمون</small><strong>${number(profile.visible_points)}</strong></div>
          <div class="tile"><small>پاسخ ثبت‌شده</small><strong>${number(profile.submitted)}</strong></div>
          <div class="tile"><small>منتظر تصحیح</small><strong>${number(profile.pending)}</strong></div>
        </div>
@@ -183,8 +183,8 @@ function calendarDayLabel(d){
     return new Intl.DateTimeFormat("fa-IR-u-nu-latn",{timeZone:"Asia/Tehran",weekday:"long",month:"long",day:"numeric"}).format(new Date(d+"T12:00:00+03:30"));
 }
 function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
-function finishedEvent(e){return Boolean(e.submission)||e.mark!==null&&e.mark!==undefined;}
-function eventStatus(e){if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>new Date())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=new Date())return "پایان مهلت";return "آماده";}
+function finishedEvent(e){return Boolean(e.submission)||e.held===true||e.mark!==null&&e.mark!==undefined;}
+function eventStatus(e){if(e.kind==="exam")return e.held||new Date(e.closes_at)<=new Date()?"برگزار شد":new Date(e.opens_at)>new Date()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>new Date())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=new Date())return "پایان مهلت";return "آماده";}
 function routeEvents(){
     const all=data?.events||[],dates=[...new Set(all.map(e=>e.date))];
     if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>e.available&&!finishedEvent(e))?.date||dates.at(-1);}
@@ -195,7 +195,7 @@ function routeEvents(){
 function eventBody(e){
     if(!e)return '<p class="empty">فعلاً مرحله‌ای برای این روز فعال نیست.</p>';
     let body=`<h2>${challengeLabels[e.kind]}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
-    if(e.kind==="exam"||e.kind==="flowchart")return body+`<p>${e.mark!==null&&e.mark!==undefined?"نمره ثبت شده: "+number(e.mark):"نمرهٔ این بخش رو مدیر آکادمی بعد از آزمون یا ارائه ثبت می‌کنه."}</p>`;
+    if(e.kind==="exam")return body+`<p>${eventStatus(e)}</p>`;if(e.kind==="flowchart")return body+`<p>${e.mark!==null&&e.mark!==undefined?"نمره ثبت شده: "+number(e.mark):"نمرهٔ این بخش رو مدیر آکادمی بعد از آزمون یا ارائه ثبت می‌کنه."}</p>`;
     if(e.kind==="creator"){
       const submitted=e.submissions||[], count=submitted.length;
       body+=`<p class="muted">از جزوهٔ امروزت سؤال تستی طراحی کن. ثبت سؤال‌ها فردیه و از 16:15 تا 17:00 بازه.</p>`;
@@ -258,14 +258,14 @@ function score() {
     const profile = data.profile;
     return `<div class="panel"><p class="eyebrow">امتیاز</p><h1>امتیاز من</h1>
       <div class="stats">
-        <div class="tile"><small>آزمون‌ها از 500</small><strong>${number(profile.exam_points)}</strong></div>
+        <div class="tile"><small>آزمون‌های برگزارشده</small><strong>${(data.events||[]).filter(e=>e.kind==="exam"&&eventStatus(e)==="برگزار شد").length}</strong></div>
         <div class="tile"><small>غلطشو پیدا کن از 60</small><strong>${number(profile.mistake_points)}</strong></div>
         <div class="tile"><small>سؤال طلایی از 40</small><strong>${number(profile.golden_points)}</strong></div>
       </div>
       <div class="tile"><small>فلوچارت (سهم در لیگ از 200)</small><strong>${number(Math.round(["presentation1","presentation2","presentation3"].reduce((sum,k)=>sum+Number(profile.marks?.[k]||0),0)*2/3*100)/100)}</strong></div>
-      <div class="grade-list">${[["exam1","آزمون اول",100],["exam2","آزمون دوم",100],["exam3","آزمون سوم",100],["final","آزمون نهایی",200],["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
-      <p>جمع فردی <bdi>${number(profile.total)} / 800</bdi></p>
-      ${profile.total ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
+      <div class="grade-list">${[["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
+      <p>جمع فردی بدون آزمون <bdi>${number(profile.visible_points)} / 300</bdi></p>
+      ${data.rank ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
       <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${cooperationScore()}`;
 }
 
