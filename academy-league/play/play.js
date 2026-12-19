@@ -42,6 +42,7 @@ function playerLogin(message = "") {
     data = undefined;
     app.className = "entry";
     app.innerHTML = `<section class="auth-card">
+        ${leagueBanner()}
         <p class="eyebrow">لیگ آکادمی مفید</p>
         <h1>ورود به لیگ</h1>
         <form id="participant-login" class="login-form">
@@ -124,6 +125,7 @@ async function openPlayer() {
 function home() {
     const profile = data.profile;
     return `<div class="panel">
+       ${leagueBanner()}
        <p class="eyebrow">حساب کاربری</p><h1>${html(profile.name)}</h1>
        <p class="muted">تیم ${html(data.teams.find(team => team.id === profile.team_id)?.name)}</p>
        <div class="stats">
@@ -362,3 +364,4 @@ app.addEventListener("click",async event => {
     } catch (error) { playerLogin(errorMessage(error)); }
 })();
 
+function leagueBanner(){return `<img src="../assets/mofid-banner.webp" alt="کارگزاری مفید، پیشتاز مداوم" style="display:block;width:100%;height:auto;border-radius:16px;margin-bottom:18px">`}
