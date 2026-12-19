@@ -12,7 +12,8 @@ const nav = [
 ];
 const kinds = { mistake: "غلطشو پیدا کن", golden: "سؤال طلایی" };
 
-let activation = captureAccessLink("activate");
+const ADMIN_USERNAME = "m.mirsheri";
+const ADMIN_IDENTITY = ADMIN_USERNAME + "@academy-league.example.com";
 let state;
 let screen = "overview";
 let report = "members";
@@ -29,44 +30,121 @@ function notify(message) {
     toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);
 }
 
+function adminError(error) {
+    const local = {
+        invalid_credentials: "نام کاربری یا رمز عبور اشتباهه.",
+        admin_password_change_required: "برای ورود به داشبورد باید رمز اولیه رو تغییر بدی.",
+        admin_relogin_required: "رمز تغییر کرده. لطفاً با رمز جدید وارد شو."
+    };
+    return local[error.message] || errorMessage(error);
+}
+
 function showLogin(message = "") {
     state = undefined;
     app.className = "entry";
-    app.innerHTML = formLogin(true, activation);
-    app.querySelector("#login-error").textContent = message;
-    bindLogin(app, openPanel);
+    app.innerHTML = `<section class="auth-card">
+        <p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
+        <h1>ورود به پنل مدیریت</h1>
+        <form id="admin-login" class="login-form">
+            <label>نام کاربری<input name="username" autocomplete="username" required dir="ltr" spellcheck="false" autocapitalize="none"></label>
+            <label>رمز عبور<input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
+            <button type="submit" class="primary wide">ورود</button>
+        </form>
+        <p id="login-error" class="feedback" aria-live="polite">${html(message)}</p>
+        <a class="back-link" href="${LEAGUE_ROOT}">← بازگشت به سایت</a>
+    </section>`;
+    const form = app.querySelector("#admin-login");
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const feedback = app.querySelector("#login-error");
+        const button = form.querySelector("button");
+        button.disabled = true;
+        feedback.textContent = "";
+        try {
+            const username = form.elements.username.value.trim().toLowerCase();
+            if (username !== ADMIN_USERNAME) throw Error("invalid_credentials");
+            await enterWithEmail(ADMIN_IDENTITY, form.elements.password.value);
+            form.reset();
+            await openPanel();
+        } catch (error) {
+            feedback.textContent = adminError(error);
+        } finally { button.disabled = false; }
+    });
 }
 
-function denied(message, canActivate) {
+function showChangePassword() {
+    state = undefined;
     app.className = "entry";
-    app.innerHTML = `<section class="confirm-card">
-        <p class="eyebrow" lang="en">MOFID ACADEMY LEAGUE</p>
-        <h1>${canActivate ? "فعال‌سازی مدیریت لیگ" : "دسترسی مدیریت"}</h1>
-        <p class="muted">${html(message)}</p>
-        ${authSession?.email ? `<p dir="ltr">${html(authSession.email)}</p>` : ""}
-        <div class="form-actions">
-          ${canActivate ? '<button class="primary" data-action="activate">فعال‌کردن برای این حساب</button>' : ""}
-          <button class="secondary" data-action="logout">خروج از حساب</button>
-        </div><p id="access-error" class="feedback" aria-live="polite"></p>
+    app.innerHTML = `<section class="auth-card">
+        <p class="eyebrow" lang="en">SECURE YOUR ACCOUNT</p>
+        <h1>تغییر رمز اولیه</h1>
+        <p class="muted">برای ورود به پنل مدیریت، یک رمز جدید با حداقل 12 کاراکتر انتخاب کن.</p>
+        <form id="admin-password-change" class="login-form">
+            <label>رمز جدید<input type="password" name="new_password" autocomplete="new-password" minlength="12" maxlength="72" required dir="ltr"></label>
+            <label>تکرار رمز جدید<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="72" required dir="ltr"></label>
+            <button type="submit" class="primary wide">ذخیره رمز جدید و ورود مجدد</button>
+            <button type="button" class="secondary wide" data-action="logout">خروج</button>
+        </form>
+        <p id="change-error" class="feedback" aria-live="polite"></p>
     </section>`;
+    const form = app.querySelector("#admin-password-change");
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const feedback = app.querySelector("#change-error");
+        const password = form.elements.new_password.value;
+        if (password.length < 12 || new TextEncoder().encode(password).length > 72) {
+            feedback.textContent = "رمز باید حداقل 12 کاراکتر و حداکثر 72 بایت باشه.";
+            return;
+        }
+        if (password !== form.elements.confirm_password.value) {
+            feedback.textContent = "رمز جدید و تکرارش یکی نیستن.";
+            return;
+        }
+        const buttons = [...form.querySelectorAll("button")];
+        buttons.forEach(b => b.disabled = true);
+        feedback.textContent = "";
+        let updated = false;
+        try {
+            const bearer = await currentAccessToken();
+            await supabaseRequest("/auth/v1/user", { method:"PUT", bearer, body:{password} });
+            updated = true;
+            form.reset();
+            // The server timestamps the password rotation and rejects all older sessions.
+            try { await leagueAction("admin","snapshot"); }
+            catch (error) {
+                if (error.message !== "admin_relogin_required") throw error;
+            }
+        } catch (error) {
+            if (!updated) {
+                feedback.textContent = adminError(error);
+                buttons.forEach(b => b.disabled = false);
+                return;
+            }
+        }
+        // Invalidate refresh tokens for the dedicated admin account as well.
+        try {
+            const bearer = await currentAccessToken();
+            await supabaseRequest("/auth/v1/logout?scope=global", { bearer });
+        } catch { /* The backend still rejects sessions created before rotation. */ }
+        forgetSession();
+        showLogin("رمز جدید ذخیره شد. با رمز جدید وارد شو.");
+    });
 }
 
 async function openPanel() {
     try {
         const result = await leagueAction("admin", "snapshot");
         state = result.data;
-        if (activation) {
-            consumeAccessLink("activate");
-            activation = null;
-        }
         render();
     } catch (error) {
-        if (error.message === "session_expired") {
-            forgetSession();
-            showLogin(errorMessage(error));
+        if (error.message === "admin_password_change_required") {
+            showChangePassword();
+        } else if (error.message === "admin_relogin_required") {
+            await leaveSession();
+            showLogin(adminError(error));
         } else {
-            const canActivate = error.message === "not_admin" && Boolean(activation);
-            denied(canActivate ? "بعد از فعال‌سازی، فقط همین حساب مدیر لیگ می‌شه." : errorMessage(error), canActivate);
+            forgetSession();
+            showLogin(adminError(error));
         }
     }
 }
@@ -491,19 +569,7 @@ document.addEventListener("click",async event => {
             await leaveSession();
             showLogin();
             break;
-        case "activate":
-            button.disabled = true;
-            try {
-                const result = await leagueAction("admin","activate",{code:activation});
-                state = result.data;
-                consumeAccessLink("activate");
-                activation = null;
-                render();
-            } catch (error) {
-                app.querySelector("#access-error").textContent = errorMessage(error);
-                button.disabled = false;
-            }
-            break;
+
     }
 });
 dialog.addEventListener("cancel",event => { if (saving) event.preventDefault(); });
@@ -512,5 +578,5 @@ dialog.addEventListener("cancel",event => { if (saving) event.preventDefault(); 
     try {
         if (await restoreSession()) await openPanel();
         else showLogin();
-    } catch (error) { showLogin(errorMessage(error)); }
+    } catch (error) { showLogin(adminError(error)); }
 })();
