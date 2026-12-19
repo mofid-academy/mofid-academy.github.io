@@ -190,7 +190,10 @@ function challenges(){
        <div class="event-body">${eventBody(selected)}</div></div>`;
 }
 function league() {
+    const improved=(data.teams||[]).filter(t=>t.progress!==null&&t.progress!==undefined).sort((a,b)=>Number(b.progress)-Number(a.progress));
+    const leaders=improved.length?improved.filter(t=>Number(t.progress)===Number(improved[0].progress)):[];
     return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>
+       <div class="challenge-card"><span class="challenge-icon">↗</span><b>بازگشت به لیگ</b><small>${leaders.length?html(leaders.map(t=>t.name).join("، "))+" · بیشترین امتیاز پیشرفت علمی":"پس از آزمون سوم و ثبت امتیاز پیشرفت اعلام می‌شه."}</small></div>
        ${data.teams.map(team => `<div class="team-standing"><div class="team-title"><b>${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
         <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${number(team.members)} عضو فعال</small></div>`).join("")}</div>`;
 }
