@@ -4,6 +4,29 @@ const app = document.getElementById("app");
 const toast = document.getElementById("toast");
 const PARTICIPANT_DOMAIN = "@league-participant.example.com";
 let data;
+function setTone(light){
+ document.documentElement.classList.toggle("daylight",light);
+ const b=document.querySelector('[data-action="tone"]');
+ if(b){b.innerHTML=navIcon(light?"moon":"sun");b.title=light?"حالت تیره":"حالت روشن";b.setAttribute("aria-label",b.title)}
+}
+function navIcon(k){
+ const d={home:"M3 10 12 3 21 10V21H15V14H9V21H3Z",questions:"M5 4H19V20H5Z M8 9L10 11 15 6 M8 15H16",league:"M6 3H18V9A6 6 0 0 1 6 9Z M6 5H2Q2 12 7 12 M18 5H22Q22 12 17 12 M12 15V20 M7 21H17",score:"M3 21V13H7V21ZM10 21V4H14V21ZM17 21V9H21V21Z",moon:"M20 15A9 9 0 0 1 9 3A9.5 9.5 0 1 0 20 15Z",sun:"M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"};
+ return '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d[k]+'"/></svg>';
+}
+try{setTone(localStorage.getItem("leagueTone")==="light")}catch{}
+function weekPicker(dates){
+ const start=d=>{const x=new Date(d+"T12:00Z");x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+1)%7);return x.toISOString().slice(0,10)};
+ const groups=[...new Set(dates.map(start))].map(w=>dates.filter(d=>start(d)===w));
+ const current=groups.find(g=>g.includes(calendarDate))||groups[0];
+ return '<div class="day-tabs weeks">'+groups.map((g,i)=>`<button class="quiet" data-action="calendar-day" data-date="${g===current?calendarDate:g[0]}" aria-current="${g===current}">هفته ${i+1}</button>`).join("")+'</div><div class="day-tabs">'+current.map(d=>`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")+'</div>';
+}
+function winners(teams){
+ const ranks=[...new Set(teams.filter(t=>+t.total>0).map(t=>+t.total))].sort((a,b)=>b-a).slice(0,3);
+ return '<div class="winners" dir="ltr">'+[2,1,3].map(n=>{
+ const names=teams.filter(t=>+t.total===ranks[n-1]).map(t=>html(t.name)).join("، ");
+ return `<div class="win w${n}">${prize(n)}<div dir="rtl">${names||"—"}<strong>${names?number(ranks[n-1]):"جایگاه آزاد"}</strong></div></div>`;
+ }).join("")+'</div>';
+}
 let view = "home";
 let day;
 let selectedStation;
@@ -193,19 +216,23 @@ function challenges(){
     }
     const items=routeEvents(),dates=[...new Set(data.events.map(e=>e.date))],selected=items.find(e=>e.id===selectedEvent),done=items.filter(finishedEvent).length;
     const demo=data.events.some(e=>e.topic?.startsWith("آزمایشی | "));
-    return `<div class="panel"><h1>چالش‌های روز</h1>${demo?'<p class="status-tag neutral">نسخه آزمایشی · سؤال‌ها نمونه‌اند و مهلت پاسخ‌دهی موقتاً باز است.</p>':""}<div class="day-tabs">${dates.map(d=>`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")}</div>
+    return `<div class="panel"><h1>چالش‌های روز</h1>${demo?'<p class="status-tag neutral">نسخه آزمایشی · سؤال‌ها نمونه‌اند و مهلت پاسخ‌دهی موقتاً باز است.</p>':""}${weekPicker(dates)}
        <div class="route-status"><span>پیشرفت امروز</span><strong dir="ltr">${done} / ${items.length}</strong></div><div class="progress"><span style="width:${items.length?100*done/items.length:0}%"></span></div>
        <div class="challenge-grid">${items.map((e,i)=>`<button class="challenge-card ${finishedEvent(e)?"done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}"><span class="challenge-icon">${challengeIcons[e.kind]}</span><b>${challengeLabels[e.kind]}</b><small>${html(e.topic)}</small><small>${shortClock(e.opens_at)} · ${eventStatus(e)}</small></button>`).join("")}</div>
        <div class="event-body">${eventBody(selected)}</div></div>`;
+}
+function rankMedal(teams,t){
+ const n=[...new Set(teams.map(x=>+x.total))].sort((a,b)=>b-a).indexOf(+t.total)+1;
+ return n>0&&n<=3?prize(n,true).replaceAll("ice"+n+"m","ice"+n+"m"+t.id+"a"):"";
 }
 function league() {
     const activeTeams=(data.teams||[]).filter(t=>Number(t.members)>0);
     const allReady=activeTeams.length>0&&activeTeams.every(t=>t.progress!==null&&t.progress!==undefined);
     const improved=activeTeams.filter(t=>Number(t.progress)>0).sort((a,b)=>Number(b.progress)-Number(a.progress));
     const leaders=allReady&&improved.length?improved.filter(t=>Number(t.progress)===Number(improved[0].progress)):[];
-    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>
+    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>${winners(activeTeams)}
        <div class="challenge-card"><span class="challenge-icon">↗</span><b>بازگشت به لیگ</b><small>${leaders.length?html(leaders.map(t=>t.name).join("، "))+" · "+number(leaders[0].progress)+" امتیاز پیشرفت":allReady?"پیشرفت مثبت ثبت نشده.":"پس از ثبت نمره آزمون اول و سوم همه اعضای تیم‌ها اعلام می‌شه."}</small></div>
-       ${data.teams.map(team => `<div class="team-standing"><div class="team-title"><b>${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
+       ${data.teams.map(team => `<div class="team-standing"><div class="team-title"><b class="team-medal">${+team.members&&+team.total>0?rankMedal(activeTeams,team):""}${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
         <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${number(team.members)} عضو فعال${team.progress!==null&&team.progress!==undefined?" · پیشرفت "+number(team.progress):""}</small></div>`).join("")}</div>`;
 }
 
@@ -248,16 +275,16 @@ function renderPlayer() {
     const progress=items.length?Math.min(1,Math.max(0,selectedIndex<0?completed/items.length:selectedIndex/Math.max(1,items.length-1))):0;
     app.className="flight-screen";
     if(!app.querySelector(".flight-scene")){
-      app.innerHTML=`<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div><div class="route-gates"></div><img class="flight-jet" src="../assets/runway-3b3989cb.webp" alt=""></div>
-          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow">لیگ آکادمی مفید</p><div class="header-actions"><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
+      app.innerHTML=`<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div><div class="route-gates"></div><div class="flight-jet"><img src="../assets/runway-3b3989cb.webp" alt=""><i></i><i></i><i></i></div></div>
+          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow">لیگ آکادمی مفید</p><div class="header-actions"><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
           <div class="flight-content"></div><nav class="flight-tabs" aria-label="منوی لیگ"></nav></div>`;
     }
-    const jet=app.querySelector(".flight-jet");
-    const routeProgress=items.length&&completed===items.length?1:progress;
+    setTone(document.documentElement.classList.contains("daylight"));const jet=app.querySelector(".flight-jet");
+    const routeProgress=progress;
     jet.style.setProperty("--route-progress",String(routeProgress));
     app.querySelector(".route-gates").innerHTML=items.map((e,i)=>`<span class="route-gate ${finishedEvent(e)?"passed":e.id===selectedEvent?"current":""}" style="--gate:${i/Math.max(1,items.length-1)}">${challengeIcons[e.kind]}</span>`).join("");
     app.querySelector(".flight-content").innerHTML=content;
-    app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" data-view="${key}" ${key===view?'aria-current="page"':""}>${label}</button>`).join("");
+    app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" title="${label}" aria-label="${label}" data-view="${key}" ${key===view?'aria-current="page"':""}>${navIcon(key)}</button>`).join("");
     scheduleCalendarRefresh();
     const calendarForm=app.querySelector("#calendar-answer");
     if(calendarForm)calendarForm.addEventListener("submit",async event=>{
@@ -279,6 +306,7 @@ app.addEventListener("click",async event => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     switch (button.dataset.action) {
+        case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}
         case "tab": view = button.dataset.view; renderPlayer(); break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
         case "calendar-day": calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
