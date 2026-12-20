@@ -27,7 +27,7 @@ function inbox(full=false){
  const rows=liveNotices(),list=full?rows:rows.slice(0,3);
  const cards=list.map(({e,group,minutes})=>{
  const timing=group===0?minutes+" دقیقه تا پایان":group===2?minutes+" دقیقه تا شروع":"تا "+shortClock(e.closes_at);
- return `<button class="notice-row g${group}" data-action="notice" data-id="${e.id}"><span><strong>${["فوری","فعال","به‌زودی"][group]}</strong> · ${timing}</span><b>${challengeLabels[e.kind]}</b><small>${html(e.topic)} · ${calendarDayLabel(e.date)}</small></button>`
+ return `<button class="notice-row g${group}" data-action="notice" data-id="${e.id}"><span><strong>${["فوری","فعال","به‌زودی"][group]}</strong> · ${timing}</span><b>${eventLabel(e)}</b><small>${html(e.topic)} · ${calendarDayLabel(e.date)}</small></button>`
  }).join("");
  return (full?"":'<h2>مرکز اعلان‌ها</h2>')+(cards||'<p class="muted">فعلاً اعلان تازه‌ای نداری.</p>')+(!full&&rows.length>3?`<button class="quiet" data-action="inbox">مشاهده همه اعلان‌ها (${rows.length}) ←</button>`:"");
 }
@@ -114,7 +114,7 @@ function dayPanel(items,dates,selected,done,demo){
         const completed=finishedEvent(e),status=eventStatus(e);
         return `<button class="journey-stop challenge-card ${completed?"checked done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}" title="${html(e.topic)} · ${status}">
          <span class="stop-symbol challenge-icon ${e.kind}">${routeSymbol(e.kind)}${completed?`<i>${routeSymbol("check")}</i>`:""}</span>
-         <span class="stop-info"><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${challengeLabels[e.kind]}</b>
+         <span class="stop-info"><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${eventLabel(e)}</b>
          <small class="topic">${html(e.topic)}</small><small><bdi>${shortClock(e.opens_at)}</bdi> · ${status}</small></span></button>`;
     }).join("");
     const summary=`<bdi title="پیشرفت امروز" dir="ltr">${done} / ${items.length}</bdi><div class="progress"><span style="width:${100*done/items.length}%"></span></div>`;
@@ -286,7 +286,8 @@ function calendarDayLabel(d){
 }
 function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
 function finishedEvent(e){return Boolean(e.submission)||Boolean(e.submissions?.length)||e.held===true||e.mark!==null&&e.mark!==undefined;}
-function eventStatus(e){if(timedOut(e)&&!finishedEvent(e))return "پایان فرصت";if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
+function eventLabel(e){return e.kind==="memory"&&e.pre_no?"حافظه · پیش‌آزمون "+e.pre_no+" از ۳":challengeLabels[e.kind]}
+function eventStatus(e){if(e.kind==="memory"&&e.submission)return "انجام شده";if(timedOut(e)&&!finishedEvent(e))return "پایان فرصت";if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
 function routeEvents(){
     const all=data?.events||[],dates=previewDates([...new Set(all.map(e=>e.date))]);
     if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>dates.includes(e.date)&&e.available&&!timedOut(e)&&!finishedEvent(e))?.date||dates.at(-1);}
@@ -296,7 +297,11 @@ function routeEvents(){
 }
 function eventBody(e){
     if(!e)return '<p class="empty">فعلاً مرحله‌ای برای این روز فعال نیست.</p>';
-    let body=`<h2><bdi class="step-no">${String(routeEvents().indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeLabels[e.kind]}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
+    let body=`<h2><bdi class="step-no">${String(routeEvents().indexOf(e)+1).padStart(2,"0")}</bdi> ${eventLabel(e)}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
+    if(e.kind==="memory"){
+      if(e.submission)return body+'<p class="readout">پاسخت ثبت شد و در امتیاز مشارکت تیم حساب می‌شه.</p>';
+      body+='<p class="muted">پیش‌آزمون همین کلاس · امتیاز تیم با ثبت پاسخ محاسبه می‌شه، حتی اگر گزینه‌ات اشتباه باشه.</p>';
+    }
     const timer=clockMarkup(e);
     body+=timer;
     if(timer&&(!e.deadline||timedOut(e)))return body;
@@ -541,7 +546,7 @@ function renderPlayer() {
     setTone(document.documentElement.classList.contains("daylight"));const jet=app.querySelector(".flight-jet");
     jet.style.visibility="";const routeProgress=progress;
     jet.style.setProperty("--route-progress",String(routeProgress));
-    window.showRoute(app.querySelector(".route-gates"),items.map(e=>({name:challengeLabels[e.kind],timestamp:shortClock(e.opens_at)+" · "+eventStatus(e),current:e.id===selectedEvent,isCompleted:finishedEvent(e)})));
+    window.showRoute(app.querySelector(".route-gates"),items.map(e=>({name:eventLabel(e),timestamp:shortClock(e.opens_at)+" · "+eventStatus(e),current:e.id===selectedEvent,isCompleted:finishedEvent(e)})));
     app.querySelector(".flight-content").innerHTML=content;
     app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" title="${label}" aria-label="${label}" data-view="${key}" ${key===view?'aria-current="page"':""}>${navIcon(key)}</button>`).join("");
     centerStop();

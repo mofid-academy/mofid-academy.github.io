@@ -293,12 +293,42 @@ function scheduleDate(raw) {
 }
 function scheduleTime(raw) {const s=latinDigits(raw.trim()),m=s.match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)throw Error("invalid_schedule");return m[1].padStart(2,"0")+":"+m[2];}
 function separatedRows(value){return value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>(line.includes("\t")?line.split("\t"):line.split("|")).map(x=>x.trim()));}
+function preSlots(s){
+ return state.events.filter(e=>e.kind==="memory"&&e.event_key?.split(":")[0]===s.id).sort((a,b)=>a.event_key.localeCompare(b.event_key));
+}
+function preCells(s){
+ if(s.kind!=="class")return ["—","—"];
+ const slots=preSlots(s), n=slots.filter(e=>e.bank_id).length;
+ const controls=(s.pre_enabled?"فعال":"خاموش")+" · "+n+" از ۳ "+actionButton(s.pre_enabled?"خاموش کن":"فعال کن","pre-toggle",s.id)+actionButton(n===3?"مرور سؤال‌ها":"تکمیل سؤال‌ها","pre-fill",s.id);
+ const end=state.events.find(e=>e.event_key===s.id+":mistake");
+ const scores=e=>new Map(state.entries.filter(r=>r.event_id===e?.id&&r.score!=null).map(r=>[r.member_id,Number(r.score)]));
+ const before=slots.map(scores), after=scores(end);
+ const paired=[...after.keys()].filter(id=>before.length===3&&before.every(m=>m.has(id)));
+ if(!paired.length)return [controls,"هنوز پاسخ کامل نداریم"];
+ const pre=paired.reduce((sum,id)=>sum+before.reduce((v,m)=>v+m.get(id),0),0)/(3*paired.length);
+ const post=paired.reduce((sum,id)=>sum+after.get(id),0)/paired.length;
+ return [controls,"قبل "+number(pre.toFixed(1))+"٪ · بعد "+number(post.toFixed(1))+"٪<br>تغییر <bdi>"+(post>pre?"+":"")+number((post-pre).toFixed(1))+"</bdi> واحد درصد · "+paired.length+" نفر"];
+}
+function preFill(id){
+ const s=state.calendar.find(x=>x.id===id), slots=preSlots(s), missing=slots.filter(e=>!e.bank_id);
+ let form="<form><p>"+html(s.subject)+" · "+html(s.session_date)+"</p>";
+ slots.forEach((e,i)=>{
+ const b=state.bank.find(x=>x.id===e.bank_id);
+ form+="<h3>سؤال "+(i+1)+"</h3>";
+ if(b){form+="<p>"+html(b.prompt)+"</p><ol>"+b.options.map((o,j)=>"<li>"+html(o)+(j===b.correct_index?" ✓":"")+"</li>").join("")+"</ol>";return}
+ form+='<label>صورت سؤال<textarea name="q'+i+'" required minlength="3" maxlength="800"></textarea></label>'+[0,1,2,3].map(j=>'<label>گزینه '+(j+1)+'<input required maxlength="250" name="a'+i+j+'"></label>').join("")+'<label>گزینه درست<select required name="c'+i+'"><option value="">انتخاب کنید</option>'+[0,1,2,3].map(j=>'<option value="'+j+'">'+(j+1)+'</option>').join("")+"</select></label>";
+ });
+ editor("پیش‌آزمون همین کلاس",form+(missing.length?saveButton:"")+"</form>",v=>mutate("calendar_bank",{pre_session:id,rows:missing.map(e=>{
+ const i=slots.indexOf(e);
+ return {slot:e.id,topic:s.subject,kind:"memory",format:"choice",prompt:v.get("q"+i).trim(),options:[0,1,2,3].map(j=>v.get("a"+i+j).trim()),correct_index:Number(v.get("c"+i))};
+ })},"سؤال‌های جلسه ذخیره شدند."));
+}
 function calendarScreen(){
     const events=state.events||[], bank=state.bank||[], sessions=state.calendar||[], entries=state.entries||[];
     return `<div class="board">
       <section class="panel"><div class="panel-head"><h2>برنامهٔ هفتگی</h2><button class="primary" data-action="schedule-import">وارد کردن برنامه</button></div>
-      <p class="muted">برنامهٔ کلاس‌ها رو یک‌بار ثبت کن. چالش‌ها با ساعت تهران خودکار زمان‌بندی می‌شن.</p>
-      ${table(["تاریخ","ساعت","موضوع","نوع","حافظه"],sessions.map(s=>[html(s.session_date),html(s.start_time.slice(0,5)+" – "+s.end_time.slice(0,5)),html(s.subject),({class:"کلاس",exam:"آزمون دوره‌ای",final:"آزمون نهایی"})[s.kind],(s.recurring||sessions.some(x=>x.recurring&&x.subject===s.subject))?"پرتکرار":"—"]),"هنوز برنامه‌ای وارد نشده.")}
+      <p class="muted">برنامهٔ کلاس‌ها رو یک‌بار ثبت کن. پیش‌آزمون حافظه در ۱۰ دقیقه اول هر کلاس به وقت تهران با ۳ سؤال چهارگزینه‌ای فعال می‌شه. برای هر سؤال ۶۰ ثانیه فرصت هست. زمان رو از بخش چالش‌ها تغییر بده. امتیاز تیم بر اساس مشارکته.</p><p class="muted">مقایسه فقط برای کسانیه که به هر ۳ سؤال و «غلطشو پیدا کن» همین جلسه پاسخ دادن و تصحیح شدن. اختلاف درصدها به سختی سؤال‌ها هم بستگی داره.</p>
+      ${table(["تاریخ","ساعت","موضوع","نوع","پیش‌آزمون حافظه","مقایسه یادگیری"],sessions.map(s=>[html(s.session_date),html(s.start_time.slice(0,5)+" – "+s.end_time.slice(0,5)),html(s.subject),({class:"کلاس",exam:"آزمون دوره‌ای",final:"آزمون نهایی"})[s.kind],...preCells(s)]),"هنوز برنامه‌ای وارد نشده.")}
       </section>
       <section class="panel"><div class="panel-head"><h2>بانک سؤال</h2><button class="primary" data-action="bank-import">وارد کردن سؤالات</button></div>
       <p class="muted">${number(bank.length)} سؤال ثبت شده. سؤال مناسب با نام درس و نوع چالش خودکار انتخاب می‌شه.</p>
@@ -307,7 +337,7 @@ function calendarScreen(){
       <section class="panel"><div class="panel-head"><h2>چالش‌های تولیدشده</h2></div>
       ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.map(e=>{
       const ready=e.ready, start=new Date(e.opens_at), end=new Date(e.closes_at), now=new Date();
-      return [`<b class="prompt"><bdi class="step-no">${String(events.filter(x=>(x.date||x.opens_at.slice(0,10))===(e.date||e.opens_at.slice(0,10))).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden")||new Date(a.opens_at)-new Date(b.opens_at)).indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeNames[e.kind]}</b>`,html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
+      return [`<b class="prompt"><bdi class="step-no">${String(events.filter(x=>(x.date||x.opens_at.slice(0,10))===(e.date||e.opens_at.slice(0,10))).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden")||new Date(a.opens_at)-new Date(b.opens_at)).indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeNames[e.kind]} ${e.kind==="memory"?(e.event_key.split(":")[2]||1):""}</b>`,html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),e.kind==="memory"&&!e.pre_live?"غیرفعال یا ناقص":!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
       actionButton("زمان","event-time",e.id)+(["exam","flowchart"].includes(e.kind)?"":timerButton(e,"event"))+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
       }),"بعد از ورود برنامه، این جدول به صورت خودکار ساخته می‌شه.")}
       </section>
@@ -334,12 +364,12 @@ function importSchedule(){
     });
 }
 function importBank(){
-    editor("ورود بانک سؤالات",`<form><p class="muted">نام موضوع باید با نام درس برنامه هماهنگ باشه. برای سؤال طلایی عمومی، موضوع رو «عمومی» بذار. سؤال طلایی باید 4 گزینه و شماره جواب درست داشته باشه. برای بقیه سؤال‌های تشریحی سه ستون اول کافیه.</p>
+    editor("ورود بانک سؤالات",`<form><p class="muted">نام موضوع باید با نام درس برنامه هماهنگ باشه. برای سؤال طلایی عمومی، موضوع رو «عمومی» بذار. حافظه و سؤال طلایی باید 4 گزینه و شماره جواب درست داشته باشه. برای بقیه سؤال‌های تشریحی سه ستون اول کافیه.</p>
      <p class="readout" dir="rtl">نوع | موضوع | متن سؤال | گزینه 1 | گزینه 2 | گزینه 3 | گزینه 4 | شماره جواب درست</p>
      <label>حداکثر 10 سؤال در هر بار<textarea name="rows" rows="9" required placeholder="غلطشو پیدا کن | نام درس | متن سؤال | ..."></textarea></label>${saveButton}</form>`, values=>{
       const rows=separatedRows(values.get("rows")).map(r=>{
         const kind=({"غلطشو پیدا کن":"mistake","غلطش رو پیدا کن":"mistake","طلایی":"golden","سؤال طلایی":"golden","سؤال طلایی روز":"golden","حافظه":"memory","حافظه بازار سرمایه":"memory",mistake:"mistake",golden:"golden",memory:"memory"})[r[0]];
-        if(!kind||(kind==="golden"&&r.length!==8)||![3,8].includes(r.length)||!r[1]||!r[2])throw Error("invalid_bank");
+        if(!kind||(["memory","golden"].includes(kind)&&r.length!==8)||![3,8].includes(r.length)||!r[1]||!r[2])throw Error("invalid_bank");
         if(r.length===3)return {kind,topic:r[1],prompt:r[2],format:"essay",options:[]};
         const correct=Number(latinDigits(r[7]))-1;if(![0,1,2,3].includes(correct)||r.slice(3,7).some(x=>!x))throw Error("invalid_bank");
         return {kind,topic:r[1],prompt:r[2],format:"choice",options:r.slice(3,7),correct_index:correct};
@@ -778,6 +808,8 @@ document.addEventListener("click",async event => {
         case "create-account": editParticipantAccount(id,"create"); break;
         case "reset-account": editParticipantAccount(id,"reset"); break;
         case "question": editQuestion(id); break;
+        case "pre-fill":preFill(id);break;
+        case "pre-toggle":await mutate("pre_toggle",{id,enabled:!state.calendar.find(s=>s.id===id).pre_enabled});break;
         case "schedule-import": importSchedule(); break;
         case "bank-import": importBank(); break;
         case "timer-event": case "timer-manual": editTimer(id,action.slice(6));break;
