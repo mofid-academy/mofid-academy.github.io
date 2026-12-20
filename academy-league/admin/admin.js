@@ -266,7 +266,7 @@ function people() {
       </section>
       <section class="panel"><div class="panel-head"><h2>تیم‌ها</h2><button class="secondary" data-action="team">افزودن تیم</button></div>
         ${table(["نام تیم","اعضای فعال","امتیاز تیم","مدیریت"],state.teams.map(team => [
-            html(team.name),number(team.members),`<bdi>${number(team.total)} / 1000</bdi>`,
+            `<span class="league-team-name">${html(team.name)}</span>`,number(team.members),`<bdi>${number(team.total)} / 1000</bdi>`,
             actionButton("ویرایش","team",team.id)+actionButton("همکاری تیمی","team-marks",team.id)
         ]),"تیمی ثبت نشده.")}
       </section>

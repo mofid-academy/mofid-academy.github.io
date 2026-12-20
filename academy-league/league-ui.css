@@ -49,3 +49,20 @@ body .hud .league-entry{display:inline-block;text-decoration:none;padding:6px 11
 @media(prefers-reduced-motion:reduce){body .flight-content .win:hover img{transform:none}body[data-page] *::after{transition:none!important}}
 @media(max-width:520px){body.play-body .academy-mark{width:clamp(72px,21vw,94px)}}
 body.play-body .flight-content{padding-bottom:92px}
+
+/* Award light follows the transparent silhouette. */
+body[data-page] :is(.win>div,.place-plinth,.team-standing .team-title>b,.cup>div,.team-line>div:first-child,.league-team-name){font-weight:750!important;font-variation-settings:"wght" 750}
+body[data-page] :is(.win>div,.place-plinth,.cup>div)>:is(strong,b){font-variation-settings:normal}
+:is(.c1,img[src$="-gold.webp"]){--aura:#ffb513;--halo:#ffcf47ad}
+:is(.c2,img[src$="-silver.webp"]){--aura:#98bbef;--halo:#a1c6ffba}
+:is(.c3,img[src$="-bronze.webp"]){--aura:#ff8047;--halo:#ff986ca8}
+body[data-page] :is(.win>img,.place>img,.cup>svg,.team-medal img){
+ --blur:15px;--rim:5px;
+ background:radial-gradient(closest-side,var(--halo),transparent 99%);
+ filter:drop-shadow(0 2px 3px #15274836) drop-shadow(0 0 var(--rim) #fff9) drop-shadow(0 0 var(--blur) var(--aura))!important;
+ transition:filter .35s ease,transform .35s ease
+}
+body[data-page] .team-medal img{--blur:6px;--rim:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+body[data-page] :is(.win,.place,.cup,.team-standing):hover :is(img[src*="cup-"],img[src*="medal-"],svg){filter:drop-shadow(0 0 var(--rim) white) drop-shadow(0 0 var(--blur) var(--aura)) drop-shadow(0 0 var(--rim) var(--halo))!important}
+}

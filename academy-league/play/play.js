@@ -127,7 +127,7 @@ function home() {
     return `<div class="panel">
        ${leagueBanner()}
        <p class="eyebrow">حساب کاربری</p><h1>${html(profile.name)}</h1>
-       <p class="muted">تیم ${html(data.teams.find(team => team.id === profile.team_id)?.name)}</p>
+       <p class="muted league-team-name">تیم ${html(data.teams.find(team => team.id === profile.team_id)?.name)}</p>
        <div class="stats">
          <div class="tile"><small>امتیاز بدون آزمون</small><strong>${number(profile.visible_points)}</strong></div>
          <div class="tile"><small>پاسخ ثبت‌شده</small><strong>${number(profile.submitted)}</strong></div>
