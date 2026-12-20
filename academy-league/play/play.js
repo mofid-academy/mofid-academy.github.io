@@ -21,10 +21,12 @@ function calendarWeeks(dates){
  return [...new Set([...dates].sort().map(start))].map(w=>dates.filter(d=>start(d)===w).sort());
 }
 const previewWeekLimit=3;
+function previewDates(dates){return calendarWeeks(dates).slice(0,previewWeekLimit).flatMap((g,i)=>g.filter(d=>i!==2||![2,3].includes(new Date(d+"T12:00Z").getUTCDay())));}
+function lockedDay(d){return `<button class="quiet" disabled aria-disabled="true" style="opacity:.45;cursor:not-allowed" title="این روز هنوز باز نشده">${calendarDayLabel(d)} 🔒</button>`;}
 function weekPicker(dates){
  const groups=calendarWeeks(dates);
  const current=groups.find(g=>g.includes(calendarDate))||groups[0];
- return '<div class="day-tabs weeks">'+groups.map((g,i)=>i>=previewWeekLimit?`<button class="quiet" disabled aria-disabled="true" title="این هفته هنوز باز نشده" style="opacity:.45;cursor:not-allowed;filter:grayscale(1)">هفته ${i+1} <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`:`<button class="quiet" data-action="calendar-day" data-date="${g===current?calendarDate:g[0]}" aria-current="${g===current}">هفته ${i+1}</button>`).join("")+'</div><div class="day-tabs">'+current.map(d=>`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")+'</div>';
+ return '<div class="day-tabs weeks">'+groups.map((g,i)=>i>=previewWeekLimit?`<button class="quiet" disabled aria-disabled="true" title="این هفته هنوز باز نشده" style="opacity:.45;cursor:not-allowed;filter:grayscale(1)">هفته ${i+1} <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`:`<button class="quiet" data-action="calendar-day" data-date="${g===current?calendarDate:g[0]}" aria-current="${g===current}">هفته ${i+1}</button>`).join("")+'</div><div class="day-tabs">'+current.map(d=>!previewDates(dates).includes(d)?lockedDay(d):`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")+'</div>';
 }
 function winners(teams){
  const ranks=[...new Set(teams.filter(t=>+t.total>0).map(t=>+t.total))].sort((a,b)=>b-a).slice(0,3);
@@ -190,7 +192,7 @@ function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asi
 function finishedEvent(e){return Boolean(e.submission)||Boolean(e.submissions?.length)||e.held===true||e.mark!==null&&e.mark!==undefined;}
 function eventStatus(e){if(e.kind==="exam")return e.held||new Date(e.closes_at)<=new Date()?"برگزار شد":new Date(e.opens_at)>new Date()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>new Date())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=new Date())return "پایان مهلت";return "آماده";}
 function routeEvents(){
-    const all=data?.events||[],dates=calendarWeeks([...new Set(all.map(e=>e.date))]).slice(0,previewWeekLimit).flat();
+    const all=data?.events||[],dates=previewDates([...new Set(all.map(e=>e.date))]);
     if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>dates.includes(e.date)&&e.available&&!finishedEvent(e))?.date||dates.at(-1);}
     const list=all.filter(e=>e.date===calendarDate).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden"));
     if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
@@ -380,7 +382,7 @@ app.addEventListener("click",async event => {
         case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}
         case "tab": view = button.dataset.view; renderPlayer(); break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
-        case "calendar-day": if(!calendarWeeks([...new Set((data.events||[]).map(e=>e.date))]).slice(0,previewWeekLimit).flat().includes(button.dataset.date))break; calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
+        case "calendar-day": if(!previewDates([...new Set((data.events||[]).map(e=>e.date))]).includes(button.dataset.date))break; calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
         case "calendar-event": selectedEvent=button.dataset.id;renderPlayer();break;
         case "station": selectedStation = button.dataset.station; renderPlayer(); break;
         case "reload": button.disabled = true; await openPlayer(); break;
