@@ -464,7 +464,7 @@ function beginSave(form){
 }
 function showSaved(form,entry,creator=false){
  const y=window.scrollY;
- renderPlayer();
+ renderPlayer(true);
  if(!creator && entry){
    const area=app.querySelector(".event-body");
    if(area){
@@ -506,7 +506,7 @@ async function runClock(){
    try{
     const r=await leagueAction("player","timer_start",{id:x.id,type:isEvent?"event":"manual"});
     if(!box.isConnected)return;
-    data=r.data;renderPlayer();
+    data=r.data;renderPlayer(isEvent);
    }catch{
     if(box.isConnected)box.innerHTML='زمان دریافت نشد. <button class="quiet" data-action="reload">تلاش دوباره</button>';
    }
@@ -519,7 +519,7 @@ async function runClock(){
      if(savingAnswer)return;
      clearInterval(clockTick);
      if(!isEvent){openPlayer();return}
-     renderPlayer();return;
+     renderPlayer(true);return;
    }
    box.classList.toggle("urgent",remaining<=10);
    box.textContent="زمان باقی‌مانده  "+remaining+" ثانیه";
@@ -527,7 +527,7 @@ async function runClock(){
  clockTick=setInterval(tick,250);tick();
 }
 
-function renderPlayer() {
+function renderPlayer(keepRoute=false) {
  if(clockData!==data){clockData=data;offset=data.server_time?Date.parse(data.server_time)-Date.now():0}
 
     const pos=playerTabs.findIndex(([key])=>key===view);
@@ -547,9 +547,34 @@ function renderPlayer() {
     jet.style.visibility="";const routeProgress=progress;
     jet.style.setProperty("--route-progress",String(routeProgress));
     window.showRoute(app.querySelector(".route-gates"),items.map(e=>({name:eventLabel(e),timestamp:shortClock(e.opens_at)+" · "+eventStatus(e),current:e.id===selectedEvent,isCompleted:finishedEvent(e)})));
+    const list=app.querySelector(".daily .journey-list");
+    const area=app.querySelector(".daily .event-body");
+    const partial=keepRoute===true && view==="questions" && area && list && items.length &&
+      list.children.length===items.length && items.every((e,i)=>list.children[i].dataset.id===e.id);
+    if(partial){
+      const next=document.createElement("template");
+      next.innerHTML=content;
+      const root=next.content;
+      const scroll=list.scrollTop;
+      root.querySelectorAll(".journey-stop").forEach((fresh,i)=>{
+        const stop=list.children[i];
+        stop.setAttribute("aria-current",fresh.getAttribute("aria-current"));
+        if(stop.title!==fresh.title || stop.className!==fresh.className){
+          stop.title=fresh.title;
+          stop.className=fresh.className;
+          stop.innerHTML=fresh.innerHTML;
+        }
+      });
+      const head=app.querySelector(".daily .journey-head");
+      const summary=root.querySelector(".journey-head").innerHTML;
+      if(head.innerHTML!==summary)head.innerHTML=summary;
+      area.replaceChildren(...root.querySelector(".event-body").childNodes);
+      list.scrollTop=scroll;
+    }else{
     app.querySelector(".flight-content").innerHTML=content;
     app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" title="${label}" aria-label="${label}" data-view="${key}" ${key===view?'aria-current="page"':""}>${navIcon(key)}</button>`).join("");
     centerStop();
+    }
     const pass=app.querySelector(".pass");
     const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(pass&&motion)pass.onpointermove=e=>pass.style.setProperty("--shine",(e.clientX-pass.getBoundingClientRect().left)+"px");
@@ -616,7 +641,12 @@ app.addEventListener("click",async event => {
         case "tab": view = button.dataset.view; if(button.dataset.section)scoreTab=button.dataset.section;renderPlayer();break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
         case "calendar-day": if(!previewDates([...new Set((data.events||[]).map(e=>e.date))]).includes(button.dataset.date))break; calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
-        case "calendar-event": selectedEvent=button.dataset.id;renderPlayer();break;
+        case "calendar-event":
+            if(selectedEvent!==button.dataset.id){
+                selectedEvent=button.dataset.id;
+                renderPlayer(true);
+            }
+            break;
         case "station": selectedStation = button.dataset.station; renderPlayer(); break;
         case "reload": button.disabled = true; await openPlayer(); break;
         case "logout": button.disabled = true; await leaveSession(); playerLogin(); break;

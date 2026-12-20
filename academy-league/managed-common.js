@@ -177,7 +177,7 @@ async function leaveSession() {
 }
 
 async function leagueAction(role, action, payload = {}) {
-    const inline = role==="player" && ["submit","calendar_submit"].includes(action);
+    const inline = role==="player" && ["submit","calendar_submit","timer_start"].includes(action);
     const bearer = await currentAccessToken(inline);
     const result = await supabaseRequest("/rest/v1/rpc/academy_league_" + role, {
         inline, bearer, body: { p_action: action, p_payload: payload }
