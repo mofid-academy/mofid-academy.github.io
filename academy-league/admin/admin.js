@@ -5,6 +5,7 @@ const dialog = document.getElementById("editor");
 const editorContent = document.getElementById("editor-content");
 const toast = document.getElementById("toast");
 const nav = [
+    {id:"courses",label:"دوره‌ها",symbol:"▤",title:"مدیریت دوره‌ها"},
     { id: "overview", label: "داشبورد", symbol: "⌂", title: "نمای کلی لیگ" },
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
     { id: "calendar", label: "برنامه هفتگی", symbol: "▦", title: "برنامه کلاس‌ها و چالش‌ها" },
@@ -469,15 +470,79 @@ function editCooperation(id,weekNo) {
         values=>mutate("cooperation_save",{team_id:team.id,week_no:weekNo,...Object.fromEntries(COOP_CRITERIA.map(([key])=>[key,Number(values.get(key))])),note:values.get("note").trim()},"ارزیابی همکاری ثبت شد."));
 }
 
+function liveCourse(){return state?.courses?.find(c=>c.status==="active")}
+function courseDate(d){
+ return new Intl.DateTimeFormat("fa-IR-u-nu-latn",{dateStyle:"full",timeZone:"UTC"}).format(new Date(d+"T12:00Z"))
+}
+function courses(){
+ const c=liveCourse();
+ if(!c)return '<p>پنل را به‌روزرسانی کنید.</p>';
+ const dates=[...new Set(state.events.map(e=>e.session_date))].sort();
+ const groups=new Map();
+ for(const d of dates){
+   const t=new Date(d+"T12:00Z"); t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+1)%7);
+   const k=t.toISOString();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)
+ }
+ return `<section class="panel"><div class="panel-head"><h2>${html(c.name)}</h2><button class="primary" data-action="new-course">＋ دوره جدید</button></div>
+ <p>${courseDate(c.starts)} تا ${courseDate(c.ends)}</p>
+ <p class="muted">${state.members.length} کارآموز · ${state.teams.length} تیم · ${dates.length} روز آموزشی</p>
+ <button class="secondary" data-action="navigate" data-view="calendar">برنامه هفتگی و چالش‌ها</button>
+ <button class="quiet" data-action="navigate" data-view="people">افراد و تیم‌ها</button></section>
+ <section class="panel" id="course-access"><h2>دسترسی کارآموزان</h2>
+ <select id="access-mode"><option value="today" ${c.mode==="today"?"selected":""}>تقویمی · فقط امروز به وقت تهران</option><option value="manual" ${c.mode==="manual"?"selected":""}>دستی · انتخاب روزهای باز</option></select>
+ <p class="muted">در حالت تقویمی روزهای دیگر پنهان هستند. زمان پاسخ‌گویی هر چالش طبق برنامه باقی می‌ماند.</p>
+ <div id="course-days" ${c.mode==="today"?"hidden":""}><p>روزهای تیک‌خورده باز هستند. بقیه با قفل نمایش داده می‌شوند.</p>
+ ${[...groups.values()].map((g,i)=>`<div style="padding:12px 0;border-top:1px solid #7996b744"><b>هفته ${i+1}</b>
+ <button class="quiet" data-action="week-all">باز کردن</button> <button class="quiet" data-action="week-none">قفل کردن</button>
+ <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">${g.map(d=>`<label style="display:flex;align-items:center;gap:6px"><input style="width:18px;height:18px;min-height:0" type="checkbox" value="${d}" ${c.blocked.includes(d)?"":"checked"}>${courseDate(d)}</label>`).join("")}</div></div>`).join("")||"ابتدا برنامه هفتگی را وارد کن."}</div>
+ <button class="primary" data-action="save-access">ذخیره دسترسی</button></section>
+ <section class="panel"><h2>دوره‌های دیگر</h2>${state.courses.filter(x=>x.id!==c.id).map(x=>`<div class="panel-head"><div><b>${html(x.name)}</b><p>${courseDate(x.starts)} تا ${courseDate(x.ends)}</p></div><button class="secondary" data-id="${x.id}" data-action="${x.status==="archive"?"past-course":"start-course"}">${x.status==="archive"?"گزارش آرشیو":"فعال‌سازی پیش‌نویس"}</button></div>`).join("")||'<p class="muted">هنوز دوره دیگری نساخته‌ای.</p>'}</section>`
+}
+function newCourse(){
+ const marks=state.mark_types.filter(m=>m.scope==="member");
+ editor("دوره جدید",`<form><label>نام دوره<input required maxlength="90" name="name"></label>
+ <div class="form-grid">${["starts","ends"].map((k,i)=>`<label>${i?"پایان":"شروع"} · شمسی یا میلادی<input required name="${k}" dir="ltr" placeholder="1406/01/15"></label>`).join("")}</div>
+ <label><input style="width:auto" type="checkbox" name="teams" checked> کپی نام تیم‌ها بدون اعضا</label>
+ <label><input style="width:auto" type="checkbox" name="bank"> انتقال سؤال‌های تأییدشده و بانک غیرآزمایشی</label>
+ <details><summary>سقف نمره‌ها · برگرفته از دوره فعال</summary><p>جمع آزمون‌ها 500 و جمع فلوچارت‌ها 400 باشد. برای محاسبه پیشرفت، آزمون اول و سوم از 100 هستند.</p><div class="form-grid">${marks.map(m=>`<label>${html(m.title)}<input name="${m.code}" type="number" min="1" required value="${m.max_points}" ${["exam1","exam3"].includes(m.code)?"readonly":""}></label>`).join("")}</div></details>
+ <p class="feedback" id="validation"></p><p>این دوره به شکل پیش‌نویس ساخته می‌شود. پس از فعال‌سازی، اعضا و برنامه را جداگانه وارد کن.</p>
+ <button class="primary" type="submit">ساخت پیش‌نویس</button></form>`,v=>{
+ const starts=scheduleDate(v.get("starts")),ends=scheduleDate(v.get("ends")),caps=Object.fromEntries(marks.map(m=>[m.code,+v.get(m.code)]));
+ const sum=b=>marks.filter(m=>m.code.startsWith("presentation")===b).reduce((s,m)=>s+caps[m.code],0);
+ if(starts>ends||sum(true)!==400||sum(false)!==500||!v.get("name").trim()) {document.querySelector("#validation").textContent="نام، ترتیب تاریخ‌ها و مجموع سقف نمره‌ها را بررسی کن.";return}
+ return mutate("course_create",{name:v.get("name"),starts,ends,teams:v.has("teams"),bank:v.has("bank"),caps},"پیش‌نویس ساخته شد.")
+ })
+}
+document.addEventListener("change",e=>{if(e.target.id==="access-mode")document.querySelector("#course-days").hidden=e.target.value==="today"});
+async function courseButton(button,action,id){
+ const x=state.courses.find(c=>c.id===+id);
+ if(action==="new-course")return newCourse();
+ if(action.startsWith("week-"))return button.parentElement.querySelectorAll("input").forEach(i=>i.checked=action==="week-all");
+ if(action==="start-course")return editor("فعال‌سازی دوره",`<form><p>با فعال‌سازی «${html(x.name)}»، دوره «${html(liveCourse().name)}» برای همیشه فقط خواندنی می‌شود و کارآموزان قبلی دیگر وارد آن نمی‌شوند. دوره جدید بدون عضو و برنامه شروع می‌شود.</p><label>برای تأیید، نام دوره جدید را بنویس<input name="confirm" required></label><button class="primary" type="submit">آرشیو و فعال‌سازی</button></form>`,v=>v.get("confirm").trim()===x.name?mutate("course_activate",{id:x.id},"دوره فعال شد."):notify("نام دوره تطابق ندارد."));
+ button.disabled=true;
+ try{
+ if(action==="save-access")return await mutate("course_access",{mode:document.querySelector("#access-mode").value,blocked:[...document.querySelectorAll("#course-days input:not(:checked)")].map(i=>i.value)},"دسترسی ذخیره شد.");
+ const old=state, result=await leagueAction("admin","course_report",{id:x.id,course:liveCourse().id});
+ try{
+ state=result.data;
+ editor("آرشیو · "+html(x.name),["members","teams","responses","question-stats"].map((k,i)=>{
+ const r=reportRows(k);
+ return `<details ${i===0?"open":""}><summary>${["افراد","تیم‌ها","پاسخ‌های دستی","آمار سؤال‌ها"][i]}</summary><div style="overflow:auto"><table>${[r.headers,...r.rows].map(row=>"<tr>"+row.map(v=>"<td>"+html(v??"—")+"</td>").join("")+"</tr>").join("")}</table></div></details>`
+ }).join("")+`<p>${state.entries.length} پاسخ تقویمی · ${state.calendar.length} جلسه</p><button class="secondary" id="archive-file">دریافت کل آرشیو (JSON)</button>`);
+ document.querySelector("#archive-file").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({course:x,...result.data},null,2)],{type:"application/json"}));a.download="academy-"+x.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ }finally{state=old}
+ }catch(e){notify(errorMessage(e))}finally{button.disabled=false}
+}
+
 function render() {
     if (!state) return;
     const title = nav.find(item => item.id === screen).title;
-    const content = { overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
+    const content = { courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
     app.innerHTML = `<div class="shell">
       <div class="body-column">
         <header class="workspace-header">
-          <div><p class="eyebrow">مدیریت لیگ آکادمی</p><h1>${title}</h1></div>
+          <div><p class="eyebrow">مدیریت لیگ آکادمی · ${html(liveCourse()?.name||"")}</p><h1>${title}</h1></div>
           <div class="header-actions">
             <button type="button" class="quiet" data-action="reload">به‌روزرسانی</button>
             <a class="quiet" href="${LEAGUE_ROOT}play/">پنل کارآموز</a>
@@ -516,7 +581,7 @@ function editor(title, form, callback) {
 const saveButton = '<div class="form-actions"><button class="primary" type="submit">ذخیره تغییرات</button></div>';
 
 async function mutate(action, payload, message = "ذخیره شد") {
-    const result = await leagueAction("admin", action, payload);
+    const result = await leagueAction("admin", action, {...payload,course:liveCourse()?.id});
     state = result.data;
     render();
     if (dialog.open) dialog.close();
@@ -678,6 +743,7 @@ document.addEventListener("click",async event => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     const {action,id,view,question} = button.dataset;
+    if(["new-course","week-all","week-none","start-course","past-course","save-access"].includes(action))return courseButton(button,action,id);
     switch (action) {
         case "navigate": showScreen(view); break;
         case "pending-report": report = "pending"; showScreen("reports"); break;

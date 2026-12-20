@@ -20,13 +20,12 @@ function calendarWeeks(dates){
  const start=d=>{const x=new Date(d+"T12:00Z");x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+1)%7);return x.toISOString().slice(0,10)};
  return [...new Set([...dates].sort().map(start))].map(w=>dates.filter(d=>start(d)===w).sort());
 }
-const previewWeekLimit=3;
-function previewDates(dates){return calendarWeeks(dates).slice(0,previewWeekLimit).flatMap((g,i)=>g.filter(d=>i!==2||![2,3].includes(new Date(d+"T12:00Z").getUTCDay())));}
+function previewDates(dates){return dates.filter(d=>data.events.some(e=>e.date===d))}
 function lockedDay(d){return `<button class="quiet" disabled aria-disabled="true" style="opacity:.45;cursor:not-allowed" title="این روز هنوز باز نشده">${calendarDayLabel(d)} 🔒</button>`;}
 function weekPicker(dates){
  const groups=calendarWeeks(dates);
  const current=groups.find(g=>g.includes(calendarDate))||groups[0];
- return '<div class="day-tabs weeks">'+groups.map((g,i)=>i>=previewWeekLimit?`<button class="quiet" disabled aria-disabled="true" title="این هفته هنوز باز نشده" style="opacity:.45;cursor:not-allowed;filter:grayscale(1)">هفته ${i+1} <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`:`<button class="quiet" data-action="calendar-day" data-date="${g===current?calendarDate:g[0]}" aria-current="${g===current}">هفته ${i+1}</button>`).join("")+'</div><div class="day-tabs">'+current.map(d=>!previewDates(dates).includes(d)?lockedDay(d):`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")+'</div>';
+ return '<div class="day-tabs weeks">'+groups.map((g,i)=>!previewDates(g).length?`<button class="quiet" disabled aria-disabled="true" title="این هفته هنوز باز نشده" style="opacity:.45;cursor:not-allowed;filter:grayscale(1)">هفته ${i+1} <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`:`<button class="quiet" data-action="calendar-day" data-date="${g===current?calendarDate:previewDates(g)[0]}" aria-current="${g===current}">هفته ${i+1}</button>`).join("")+'</div><div class="day-tabs">'+current.map(d=>!previewDates(dates).includes(d)?lockedDay(d):`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")+'</div>';
 }
 function winners(teams){
  const ranks=[...new Set(teams.filter(t=>+t.total>0).map(t=>+t.total))].sort((a,b)=>b-a).slice(0,3);
@@ -222,9 +221,10 @@ function eventBody(e){
 function challenges(){
     if(!(data.events||[]).length){
         if(data.questions?.length)return questions();
+        if(data.access)return '<div class="panel"><h1>چالش‌های روز</h1>'+(data.access.dates?.length?weekPicker(data.access.dates):'')+'<p class="empty">فعلاً چالشی برای شما باز نیست.</p></div>';
         return `<div class="panel"><h1>چالش‌های لیگ</h1><div class="challenge-grid">${Object.keys(challengeLabels).map((k,i)=>`<div class="challenge-card locked"><span class="challenge-icon">${challengeIcons[k]}</span><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${challengeLabels[k]}</b><small>طبق برنامه کلاس</small></div>`).join("")}</div><p class="empty">برنامه هفتگی هنوز ثبت نشده.</p></div>`;
     }
-    const items=routeEvents(),dates=[...new Set(data.events.map(e=>e.date))],selected=items.find(e=>e.id===selectedEvent),done=items.filter(finishedEvent).length;
+    const items=routeEvents(),dates=data.access?.dates||[...new Set(data.events.map(e=>e.date))],selected=items.find(e=>e.id===selectedEvent),done=items.filter(finishedEvent).length;
     const demo=data.events.some(e=>e.topic?.startsWith("آزمایشی | "));
     return `<div class="panel"><h1>چالش‌های روز</h1>${demo?'<p class="status-tag neutral">نسخه آزمایشی · سؤال‌ها نمونه‌اند و مهلت پاسخ‌دهی موقتاً باز است.</p>':""}${weekPicker(dates)}
        <div class="route-status"><span>پیشرفت امروز</span><strong dir="ltr">${done} / ${items.length}</strong></div><div class="progress"><span style="width:${items.length?100*done/items.length:0}%"></span></div>
@@ -278,6 +278,10 @@ function score() {
 function scheduleCalendarRefresh(){
     clearTimeout(calendarRefreshTimer);
     const now=Date.now(), next=(data?.events||[]).flatMap(e=>[new Date(e.opens_at).getTime(),new Date(e.closes_at).getTime()]).filter(t=>t>now).sort((a,b)=>a-b)[0];
+    if(data.access?.mode==="today"){
+        const midnight=Date.parse(todayTehran()+"T00:00:00+03:30")+86400000;
+        if(!next||midnight<next){calendarRefreshTimer=setTimeout(()=>openPlayer(),Math.max(1000,midnight-now+500));return;}
+    }
     if(!next)return;
     const wake=()=>{if(!data)return;if(savingAnswer||document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
     calendarRefreshTimer=setTimeout(wake,Math.min(2147483000,Math.max(1000,next-now+1000)));
