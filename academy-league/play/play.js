@@ -15,25 +15,49 @@ function achievements(){
  ].map(([won,title,sub,color])=>`<div class="tile"><img width="42" src="../icons/medal-${color}.webp" style="filter:${won?'drop-shadow(0 0 9px #f7c55399)':'grayscale(1) opacity(.32)'}" alt="${won?'کسب شد':'هنوز کسب نشده'}"><b>${title}</b><small>${sub}</small></div>`).join("")+'</div></section>'
 }
 function liveNotices(){
- const now=leagueNow().getTime();
- const lines=data.events.filter(e=>e.ready&&!finishedEvent(e)&&!["exam","flowchart"].includes(e.kind)&&Date.parse(e.closes_at)>now&&(e.available||Date.parse(e.opens_at)-now<=900000)).sort((a,b)=>Date.parse(a.closes_at)-Date.parse(b.closes_at));
- return lines;
+ const now=leagueNow().getTime(),today=todayTehran();
+ return (data.events||[]).flatMap(e=>{
+   const start=Date.parse(e.opens_at)-now,end=Date.parse(e.closes_at)-now;
+   if(!e.ready||finishedEvent(e)||["exam","flowchart"].includes(e.kind)||!(end>0)||start>900000)return [];
+   const group=start>0?2:end<=900000?0:1;
+   return [{e,group,minutes:Math.ceil((group===2?start:end)/60000),priority:group===1&&e.date!==today?3:group}];
+ }).sort((a,b)=>a.priority-b.priority||a.minutes-b.minutes);
+}
+function inbox(full=false){
+ const rows=liveNotices(),list=full?rows:rows.slice(0,3);
+ const cards=list.map(({e,group,minutes})=>{
+ const timing=group===0?minutes+" دقیقه تا پایان":group===2?minutes+" دقیقه تا شروع":"تا "+shortClock(e.closes_at);
+ return `<button class="notice-row g${group}" data-action="notice" data-id="${e.id}"><span><strong>${["فوری","فعال","به‌زودی"][group]}</strong> · ${timing}</span><b>${challengeLabels[e.kind]}</b><small>${html(e.topic)} · ${calendarDayLabel(e.date)}</small></button>`
+ }).join("");
+ return (full?"":'<h2>مرکز اعلان‌ها</h2>')+(cards||'<p class="muted">فعلاً اعلان تازه‌ای نداری.</p>')+(!full&&rows.length>3?`<button class="quiet" data-action="inbox">مشاهده همه اعلان‌ها (${rows.length}) ←</button>`:"");
+}
+function refreshDrawer(){
+ const box=app.querySelector("#notice-panel[open] .notice-list");
+ if(!box)return;
+ const focus=document.activeElement?.dataset.id,y=box.scrollTop;
+ box.innerHTML=inbox(true);
+ if(focus)Array.from(box.children).find(b=>b.dataset.id===focus)?.focus({preventScroll:true});
+ box.scrollTop=y;
+}
+function openNotices(){
+ let panel=app.querySelector("#notice-panel");
+ if(!panel){
+  panel=document.createElement("dialog");panel.id="notice-panel";panel.setAttribute("aria-label","مرکز اعلان‌ها");
+  panel.innerHTML='<header><h2>مرکز اعلان‌ها</h2><button class="quiet" data-action="dismiss" aria-label="بستن">×</button></header><div class="notice-list"></div>';
+  panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()};
+  app.append(panel);
+ }
+ panel.showModal();refreshDrawer();
 }
 function updateBell(){
- const bell=app.querySelector('[data-action="inbox"]');
+ const bell=app.querySelector('header [data-action="inbox"]');
  if(!data||!bell)return;
  const count=liveNotices().length;
  bell.querySelector("span").textContent=count||"";
- bell.title=count+" اعلان فعال";
+ bell.title="مرکز اعلان‌ها · "+count;
+ bell.setAttribute("aria-label",bell.title);
+ refreshDrawer();
 }
-function inbox(){
- const lines=liveNotices(),now=leagueNow().getTime();
- return '<h2>مرکز اعلان‌ها</h2>'+(lines.map(e=>{
- const left=Math.ceil((Date.parse(e.closes_at)-now)/60000);
- return `<button style="width:100%;margin-bottom:6px;white-space:normal;height:auto" class="quiet" data-action="notice" data-id="${e.id}">${challengeLabels[e.kind]} · ${html(e.topic)} · ${calendarDayLabel(e.date)} · ${!e.available?"شروع "+shortClock(e.opens_at):left<=15?left+" دقیقه تا پایان":"باز تا "+shortClock(e.closes_at)}</button>`
- }).join("")||'<p class="muted">فعلاً اعلان تازه‌ای نداری.</p>')
-}
-
 function setTone(light){
  document.documentElement.classList.toggle("daylight",light);
  const b=document.querySelector('[data-action="tone"]');
@@ -496,8 +520,9 @@ app.addEventListener("click",async event => {
     const button = event.target.closest("button[data-action]");
     if (!button || savingAnswer) return;
     switch (button.dataset.action) {
-        case "inbox": view="home";renderPlayer();document.querySelector("#notifications")?.scrollIntoView({block:"center"});break;
-        case "notice": {const e=data.events.find(x=>x.id===button.dataset.id);if(e){calendarDate=e.date;selectedEvent=e.id;view="questions";renderPlayer()}break;}
+        case "inbox": openNotices();break;
+        case "dismiss": button.closest("dialog").close();break;
+        case "notice": {button.closest("dialog")?.close();const e=data.events.find(x=>x.id===button.dataset.id);if(e){calendarDate=e.date;selectedEvent=e.id;view="questions";renderPlayer()}break;}
         case "replay": unlockJet();flyAway();break;
         case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}
         case "layout": {
