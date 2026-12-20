@@ -161,3 +161,29 @@ body.play-body .notice-row:hover{border-color:var(--flag);background:#78acf225}
 @keyframes notify-in{from{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){#notice-panel[open]{animation:none}}
 @media(max-width:480px){.notice-row span{grid-column:1/-1;grid-row:2}.notice-row b{grid-column:1/-1}}
+.play-body .flight-interface .workspace-header .header-actions button:is(.tone,[data-action=inbox]){
+ position:relative;display:grid;place-items:center;isolation:isolate;width:68px;height:36px;padding:0;
+ border:1px solid #ffffff73;border-radius:22px;background:linear-gradient(160deg,#2284ea,#88deff);
+ box-shadow:inset 0 2px 4px #00183d5e,inset 0 -2px 3px #ffffff42,0 3px 8px #001e4429;
+}
+.play-body .workspace-header button.tone{overflow:hidden;direction:ltr}
+.sky-night,.play-body header button[data-action=inbox]::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at 54% 26%,#fff 1px,transparent 1.5px),radial-gradient(circle at 80% 47%,#fff 1px,transparent 1.5px),radial-gradient(circle at 60% 75%,#9ee3ff 1px,transparent 1.5px),radial-gradient(circle at 19% 34%,white 1px,transparent 1.5px),linear-gradient(150deg,#07122d,#254480);
+ transition:opacity .85s ease
+}
+.daylight .sky-night,.daylight .play-body header button[data-action=inbox]::before{opacity:0}
+.orb{position:absolute;width:23px;height:23px;border-radius:50%;transition:transform 1s cubic-bezier(.68,-.21,.26,1.22)}
+.orb.moon{left:6px;background:radial-gradient(circle at 30% 54%,#b1c8ec 2px,transparent 2.5px),radial-gradient(circle at 57% 23%,#cadbf7 1.6px,transparent 2px),radial-gradient(circle at 64% 77%,#b1c8ec 2px,transparent 2.6px),linear-gradient(135deg,#fff,#cfdeff);box-shadow:0 0 11px #cce5ffb3}
+.orb.sun{right:6px;background:linear-gradient(#fff186,#ffb51c);box-shadow:0 0 0 3px #ffe16d55,0 0 14px #ffe16e;transform:translate(24px,40px) rotate(110deg)}
+.daylight .orb.moon{transform:translate(-23px,40px) rotate(-112deg)}
+.daylight .orb.sun{transform:none}
+.play-body .workspace-header button.tone::after,.daylight .play-body header button[data-action=inbox]::after{content:"";position:absolute;left:-6px;bottom:-6px;width:24px;height:16px;border-radius:50%;background:white;box-shadow:11px -4px 0 #fffffff2,23px 1px 0 #fffe;opacity:0;transition:opacity .85s;z-index:-1}
+.daylight .play-body .workspace-header button.tone::after,.daylight .play-body header button[data-action=inbox]::after{opacity:.9}
+.play-body .flight-interface .workspace-header .header-actions button[data-action=inbox]{width:49px;overflow:visible}
+.play-body header button[data-action=inbox] svg{color:#ffe187;fill:#ffbe38;filter:drop-shadow(0 2px 3px #6640115c);transform-origin:50% 10%;transition:transform .35s}
+.play-body header button[data-action=inbox]:hover svg{transform:rotate(-18deg)}
+.play-body header button[data-action=inbox] span:not(:empty){border:1px solid #ffffffba;right:-4px;top:-7px}
+@media(max-width:540px){.play-body .workspace-header .header-actions{gap:4px}.play-body .flight-interface .workspace-header .header-actions button[data-action=inbox]{width:39px}.play-body .workspace-header .header-actions button.quiet{font-size:11px;padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){.play-body .workspace-header :is(.orb,.sky-night,button::after,button::before,svg){transition:none!important}.play-body header button[data-action=inbox]:hover svg{transform:none}}
+.daylight .play-body header button[data-action=inbox]::after{display:none}

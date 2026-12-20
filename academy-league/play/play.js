@@ -53,7 +53,11 @@ function updateBell(){
  const bell=app.querySelector('header [data-action="inbox"]');
  if(!data||!bell)return;
  const count=liveNotices().length;
- bell.querySelector("span").textContent=count||"";
+ const badge=bell.querySelector("span");
+ if(count&&badge.textContent!==String(count)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+   bell.querySelector("svg").animate([0,-19,16,-10,7,0].map(a=>({transform:"rotate("+a+"deg)"})),{duration:800});
+ }
+ badge.textContent=count||"";
  bell.title="مرکز اعلان‌ها · "+count;
  bell.setAttribute("aria-label",bell.title);
  refreshDrawer();
@@ -61,7 +65,8 @@ function updateBell(){
 function setTone(light){
  document.documentElement.classList.toggle("daylight",light);
  const b=document.querySelector('[data-action="tone"]');
- if(b){b.innerHTML=navIcon(light?"moon":"sun");b.title=light?"حالت تیره":"حالت روشن";b.setAttribute("aria-label",b.title)}
+ if(b){if(!b.childElementCount)b.innerHTML='<i class="sky-night"></i><i class="orb moon"></i><i class="orb sun"></i>';
+ b.setAttribute("aria-pressed",String(light));b.title=light?"حالت تیره":"حالت روشن";b.setAttribute("aria-label",b.title)}
 }
 function navIcon(k){
  const asset={home:"home",questions:"checklist",league:"trophy",score:"ranking"}[k];
