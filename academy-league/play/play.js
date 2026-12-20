@@ -147,7 +147,7 @@ function playerLogin(message = "") {
     data = undefined;
     app.className = "entry";
     app.innerHTML = `<section class="auth-card">
-        ${leagueBanner()}
+        
         <p class="eyebrow">لیگ آکادمی مفید</p>
         <h1>ورود به لیگ</h1>
         <form id="participant-login" class="login-form">
@@ -230,15 +230,10 @@ async function openPlayer() {
 function home() {
     const profile = data.profile;
     return `<div class="panel">
-       ${leagueBanner()}
-       <p class="eyebrow">حساب کاربری</p><h1>${html(profile.name)}</h1>
-       <p class="muted league-team-name">تیم ${html(data.teams.find(team => team.id === profile.team_id)?.name)}</p>
-       <div class="stats">
-         <div class="tile"><small>امتیاز بدون آزمون</small><strong>${number(profile.visible_points)}</strong></div>
-         <div class="tile"><small>پاسخ ثبت‌شده</small><strong>${number(profile.submitted)}</strong></div>
-         <div class="tile"><small>منتظر تصحیح</small><strong>${number(profile.pending)}</strong></div>
-       </div>
-       <button class="primary" data-action="tab" data-view="questions">ورود به مسیر سؤال‌ها</button>
+       <section class="pass"><div><small>MOFID ACADEMY</small><br><b>${html(profile.name)}</b><em>تیم ${html(data.teams.find(team=>team.id===profile.team_id)?.name)}</em><footer><div>پاسخ ثبت‌شده<b>${number(profile.submitted)}</b></div><div>منتظر تصحیح<b>${number(profile.pending)}</b></div></footer><svg aria-hidden="true" viewBox="0 0 220 180"><defs><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#75ceff"/><stop offset="1" stop-color="#c1f3ff"/></linearGradient></defs><g transform="translate(-60 13) scale(.20)" fill="url(#glass)"><path d="M566 426Q553 426 548 418C440 302 415 213 454 168Q502 112 624 154C838 224 800 173 1000 130Q1050 120 1105 114C1128 112 1114 86 1171 76L1209 67C1238 61 1192 93 1163 108C1122 131 1215 131 1257 105Q1273 93 1263 122Q1253 143 1189 153Q1198 168 1188 201C1206 236 1163 239 1148 220Q1065 278 1071 382Q1071 393 1080 393L1185 406Q1205 409 1194 425L1064 427C1022 425 941 344 886 337C722 307 668 282 567 245Q520 227 536 293Q553 353 610 417C621 430 600 429 593 420C467 262 510 199 589 229C789 306 773 280 914 316C951 326 1012 373 1045 384Q1040 268 1128 186Q1135 179 1121 167C1111 156 1119 139 1092 142C816 170 902 276 597 176C442 127 411 248 570 414Q580 426 566 426Z"/></g>
+<path id="dotted-path" d="M12 142 Q52 82 110 126 T211 69" fill="none" stroke="#ffda91" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7"/>
+<g fill="#ffdb83" stroke="#ffc14744" stroke-width="8" paint-order="stroke"><circle cx="12" cy="142" r="4"/><circle cx="110" cy="126" r="4"/><circle cx="211" cy="69" r="4"/></g>
+<circle class="spark" fill="white" r="3"/></svg></div><aside>امتیاز بدون آزمون<strong>${number(profile.visible_points)}</strong><i></i></aside></section>       <button class="primary" data-action="tab" data-view="questions">ورود به مسیر سؤال‌ها</button>
        <button class="secondary" data-action="tab" data-view="score" data-section="team">همکاری تیم من</button><div id="notifications" aria-live="polite">${inbox()}</div>
     </div>`;
 }
@@ -481,7 +476,11 @@ function centerStop(){
         list.scrollTop=position<active.offsetHeight?0:position;
     }
 }
+let lastTab;
 function renderPlayer() {
+    const pos=playerTabs.findIndex(([key])=>key===view);
+    const previous=lastTab;
+    lastTab=pos;
     const content={home,questions:challenges,league,score}[view]();
     const items=routeEvents(), completed=items.filter(finishedEvent).length;
     const selectedIndex=items.findIndex(e=>e.id===selectedEvent);
@@ -499,6 +498,21 @@ function renderPlayer() {
     app.querySelector(".flight-content").innerHTML=content;
     app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" title="${label}" aria-label="${label}" data-view="${key}" ${key===view?'aria-current="page"':""}>${navIcon(key)}</button>`).join("");
     centerStop();
+    const pass=app.querySelector(".pass");
+    const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(pass&&motion)pass.onpointermove=e=>pass.style.setProperty("--shine",(e.clientX-pass.getBoundingClientRect().left)+"px");
+    if(motion && previous!=null && previous!==pos){
+       const dir=Math.sign(pos-previous);
+       app.querySelector(".flight-content").animate([{opacity:0,transform:"translateX("+(-dir*28)+"px)"},{opacity:1,transform:"none"}],{duration:340,easing:"ease-out"});
+       const buttons=app.querySelectorAll(".flight-tabs button");
+       const delta=buttons[previous].offsetLeft-buttons[pos].offsetLeft;
+       const glide=document.createElement("i");
+       glide.className="tab-glide";
+       buttons[pos].append(glide);
+       const move=glide.animate([{transform:"translateX("+delta+"px)",opacity:.75},{transform:"translateX(0)",opacity:0}],{duration:420,easing:"cubic-bezier(.22,.75,.22,1)"});
+       move.onfinish=()=>glide.remove();
+       buttons[pos].animate([{scale:".95"},{scale:"1.05",offset:.72},{scale:"1"}],{duration:370});
+    }
     updateBell();
     if(simulation){
        app.querySelectorAll("form button,form input,form textarea,form select,[data-action=reload],[data-action=logout]").forEach(b=>b.disabled=true);
@@ -570,7 +584,4 @@ if(!simulation)(async () => {
         else playerLogin();
     } catch (error) { playerLogin(errorMessage(error)); }
 })();
-
-function leagueBanner(){return `<img src="../assets/mofid-banner.webp" alt="کارگزاری مفید، پیشتاز مداوم" style="display:block;width:100%;height:auto;border-radius:16px;margin-bottom:18px">`}
-
 
