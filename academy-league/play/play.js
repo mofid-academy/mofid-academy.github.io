@@ -273,7 +273,7 @@ function scheduleCalendarRefresh(){
     clearTimeout(calendarRefreshTimer);
     const now=Date.now(), next=(data?.events||[]).flatMap(e=>[new Date(e.opens_at).getTime(),new Date(e.closes_at).getTime()]).filter(t=>t>now).sort((a,b)=>a-b)[0];
     if(!next)return;
-    const wake=()=>{if(!data)return;if(document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
+    const wake=()=>{if(!data)return;if(savingAnswer||document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
     calendarRefreshTimer=setTimeout(wake,Math.min(2147483000,Math.max(1000,next-now+1000)));
 }
 let audioEngine;
@@ -307,6 +307,33 @@ function flyAway(){
  for(const source of [n,o]){source.start(t);source.stop(t+2.8)}
  }catch{}
 }
+let savingAnswer=false;
+function beginSave(form){
+ const button=form.querySelector('button[type=submit]'), label=button.textContent;
+ savingAnswer=true;
+ form.setAttribute("aria-busy","true");
+ form.querySelector(".feedback").textContent="";
+ button.textContent="در حال ثبت…";
+ const fields=[...form.elements].filter(x=>!x.disabled);
+ fields.forEach(x=>x.disabled=true);
+ return ()=>{savingAnswer=false;form.removeAttribute("aria-busy");button.textContent=label;fields.forEach(x=>x.disabled=false)};
+}
+function showSaved(form,entry,creator=false){
+ const y=window.scrollY;
+ renderPlayer();
+ if(!creator && entry){
+   const area=app.querySelector(".event-body");
+   if(area){
+     const replay=area.querySelector('[data-action="replay"]');
+     area.querySelector(".readout")?.remove();
+     form.querySelector("button[type=submit]").textContent=entry.score==null?"پاسخ ثبت شد":(Number(entry.score)===100?"درست":"نادرست")+" · "+number(entry.score)+" از 100";
+     form.removeAttribute("aria-busy");
+     area.append(form);
+     if(replay)area.append(replay);
+   }
+ }
+ window.scrollTo({top:y,behavior:"instant"});
+}
 function renderPlayer() {
     const content={home,questions:challenges,league,score}[view]();
     const items=routeEvents(), completed=items.filter(finishedEvent).length;
@@ -327,23 +354,23 @@ function renderPlayer() {
     scheduleCalendarRefresh();
     const calendarForm=app.querySelector("#calendar-answer");
     if(calendarForm)calendarForm.addEventListener("submit",async event=>{
-      event.preventDefault();event.submitter.disabled=true;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);
+      event.preventDefault();if(savingAnswer)return;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);
       if(e.kind==="golden")unlockJet();const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
+      const restore=beginSave(calendarForm);
       try{const response=await leagueAction("player","calendar_submit",{id:e.id,answer});data=response.data;
-        const refreshed=routeEvents();const next=refreshed.find((x,i)=>i>selectedIndex&&!finishedEvent(x))||refreshed.find(x=>!finishedEvent(x));if(next&&e.kind!=="creator"&&e.kind!=="golden")selectedEvent=next.id;
-        renderPlayer();if(e.kind==="golden"&&selectedEvent===e.id&&refreshed.some(x=>x.id===e.id&&x.submission)){try{flyAway()}catch{jet.style.visibility=""}}toast.textContent=e.kind==="creator"?"سؤال ثبت شد؛ می‌تونی سؤال بعدی رو وارد کنی.":"پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);
-      }catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}calendarForm.querySelector(".feedback").textContent=errorMessage(error);event.submitter.disabled=false;}
+        const refreshed=routeEvents();showSaved(calendarForm,refreshed.find(x=>x.id===e.id)?.submission,e.kind==="creator");if(e.kind==="golden"&&selectedEvent===e.id&&refreshed.some(x=>x.id===e.id&&x.submission)){try{flyAway()}catch{jet.style.visibility=""}}toast.textContent=e.kind==="creator"?"سؤال ثبت شد؛ می‌تونی سؤال بعدی رو وارد کنی.":"پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);
+      }catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}calendarForm.querySelector(".feedback").textContent=errorMessage(error);restore();}finally{savingAnswer=false;}
     });
     const form=app.querySelector("#answer-form");
     if(form)form.addEventListener("submit",async event=>{
-      event.preventDefault();event.submitter.disabled=true;
-      try{const result=await leagueAction("player","submit",{id:selectedStation,answer:new FormData(form).get("answer")});data=result.data;renderPlayer();toast.textContent="پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);}
-      catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}form.querySelector("#answer-error").textContent=errorMessage(error);event.submitter.disabled=false;}
+      event.preventDefault();if(savingAnswer)return;const answer=new FormData(form).get("answer"), restore=beginSave(form);
+      try{const result=await leagueAction("player","submit",{id:selectedStation,answer});data=result.data;renderPlayer();toast.textContent="پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);}
+      catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}form.querySelector("#answer-error").textContent=errorMessage(error);restore();}finally{savingAnswer=false;}
     });
 }
 app.addEventListener("click",async event => {
     const button = event.target.closest("button[data-action]");
-    if (!button) return;
+    if (!button || savingAnswer) return;
     switch (button.dataset.action) {
         case "replay": unlockJet();flyAway();break;
         case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}

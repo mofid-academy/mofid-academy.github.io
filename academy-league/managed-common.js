@@ -87,8 +87,8 @@ function dateTimeField(value) {
     return parts.year + "-" + parts.month + "-" + parts.day + "T" + parts.hour + ":" + parts.minute;
 }
 
-async function supabaseRequest(path, { method = "POST", body, bearer, timeout = 16000 } = {}) {
-    const finishLoading = typeof runwayBegin === "function" ? runwayBegin() : () => {};
+async function supabaseRequest(path, { method = "POST", body, bearer, inline = false, timeout = 16000 } = {}) {
+    const finishLoading = !inline && typeof runwayBegin === "function" ? runwayBegin() : () => {};
     try {
     const headers = { apikey: SUPABASE_KEY };
     if (bearer) headers.Authorization = "Bearer " + bearer;
@@ -152,12 +152,12 @@ async function enterWithEmail(email, password) {
     rememberSession(data);
 }
 
-async function currentAccessToken() {
+async function currentAccessToken(inline=false) {
     if (!authSession) throw Error("session_expired");
     if (authSession.expires_at > Date.now() / 1000 + 60) return authSession.access_token;
     if (!refreshRequest) {
         refreshRequest = supabaseRequest("/auth/v1/token?grant_type=refresh_token", {
-            body: { refresh_token: authSession.refresh_token }
+            inline, body: { refresh_token: authSession.refresh_token }
         }).then(rememberSession).catch(() => {
             forgetSession();
             throw Error("session_expired");
@@ -177,9 +177,10 @@ async function leaveSession() {
 }
 
 async function leagueAction(role, action, payload = {}) {
-    const bearer = await currentAccessToken();
+    const inline = role==="player" && ["submit","calendar_submit"].includes(action);
+    const bearer = await currentAccessToken(inline);
     const result = await supabaseRequest("/rest/v1/rpc/academy_league_" + role, {
-        bearer, body: { p_action: action, p_payload: payload }
+        inline, bearer, body: { p_action: action, p_payload: payload }
     });
     if (!result.ok) throw Error(result.error || "request_failed");
     return result;
