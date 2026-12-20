@@ -51,11 +51,52 @@ function calendarWeeks(dates){
  return [...new Set([...dates].sort().map(start))].map(w=>dates.filter(d=>start(d)===w).sort());
 }
 function previewDates(dates){return dates.filter(d=>data.events.some(e=>e.date===d))}
-function lockedDay(d){return `<button class="quiet" disabled aria-disabled="true" style="opacity:.45;cursor:not-allowed" title="این روز هنوز باز نشده">${calendarDayLabel(d)} 🔒</button>`;}
+const routeSymbols={
+    memory:'<path d="m12 2 10 6-10 6L2 8zM2 12l10 6 10-6M2 16l10 6 10-6"/>',
+    mistake:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M8 8l4 4m0-4-4 4"/>',
+    creator:'<path d="m15 5 4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1zM13 21h8"/>',
+    golden:'<path d="m12 2 3 6.3 7 1-5 5 1.2 7L12 18l-6.2 3.3L7 14.3l-5-5 7-1z" fill="currentColor"/>',
+    exam:'<rect x="5" y="4" width="14" height="18" rx="3"/><path d="M9 2h6v4H9zM8 14l3 3 5-6"/>',
+    flowchart:'<rect x="9" y="2" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
+    check:'<path d="m4 12 5 5L20 6"/>'
+};
+function routeSymbol(kind){
+    return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${routeSymbols[kind]||routeSymbols.exam}</svg>`;
+}
 function weekPicker(dates){
- const groups=calendarWeeks(dates);
- const current=groups.find(g=>g.includes(calendarDate))||groups[0];
- return '<div class="day-tabs weeks">'+groups.map((g,i)=>!previewDates(g).length?`<button class="quiet" disabled aria-disabled="true" title="این هفته هنوز باز نشده" style="opacity:.45;cursor:not-allowed;filter:grayscale(1)">هفته ${i+1} <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`:`<button class="quiet" data-action="calendar-day" data-date="${g===current?calendarDate:previewDates(g)[0]}" aria-current="${g===current}">هفته ${i+1}</button>`).join("")+'</div><div class="day-tabs">'+current.map(d=>!previewDates(dates).includes(d)?lockedDay(d):`<button class="quiet" data-action="calendar-day" data-date="${d}" aria-current="${d===calendarDate}">${calendarDayLabel(d)}</button>`).join("")+'</div>';
+    if(!dates.length)return "";
+    const groups=calendarWeeks(dates),current=groups.find(g=>g.includes(calendarDate))||groups[0];
+    const tab=(label,date,isCurrent)=>`<button type="button" class="quiet" ${date?`data-action="calendar-day" data-date="${date}" aria-current="${isCurrent}"`:'disabled aria-disabled="true" title="هنوز باز نشده"'}>${label}${date?"":routeSymbol("lock")}</button>`;
+
+    return `<div class="day-tabs weeks" role="group" aria-label="هفته‌های دوره">${groups.map((g,i)=>tab("هفته "+(i+1),g.includes(calendarDate)?calendarDate:previewDates(g)[0],g.includes(calendarDate))).join("")}</div>
+    <div class="day-tabs dates" role="group" aria-label="روزهای آموزشی">${current.map(d=>tab(calendarDayLabel(d),previewDates([d])[0],d===calendarDate)).join("")}</div>`;
+}
+function routeShell(title,summary,steps,content){
+    return `<div class="journey"><aside><div class="journey-head"><h3>${title}</h3>${summary}</div>
+      <button class="quiet expand-route" data-action="expand-route" aria-controls="stops" aria-expanded="false">نمایش فهرست ↓</button>
+      <div id="stops" class="journey-list" role="group" aria-label="${title}">${steps}</div></aside>
+      <div class="event-body">${content}</div></div>`;
+}
+
+let cardView=false;
+function dayPanel(items,dates,selected,done,demo){
+    const steps=items.map((e,i)=>{
+        const completed=finishedEvent(e),status=eventStatus(e);
+        return `<button class="journey-stop challenge-card ${completed?"checked done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}" title="${html(e.topic)} · ${status}">
+         <span class="stop-symbol challenge-icon ${e.kind}">${routeSymbol(e.kind)}${completed?`<i>${routeSymbol("check")}</i>`:""}</span>
+         <span class="stop-info"><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${challengeLabels[e.kind]}</b>
+         <small class="topic">${html(e.topic)}</small><small><bdi>${shortClock(e.opens_at)}</bdi> · ${status}</small></span></button>`;
+    }).join("");
+    const summary=`<bdi title="پیشرفت امروز" dir="ltr">${done} / ${items.length}</bdi><div class="progress"><span style="width:${100*done/items.length}%"></span></div>`;
+    return `<div class="panel routebox daily ${cardView?"cards":""}"><div class="team-title"><h1>چالش‌های روز</h1>
+      <button class="quiet layout-toggle" data-action="layout" aria-pressed="${cardView}">${layoutLabel()}</button></div>
+      ${demo?'<p class="demo-hint">نسخه آزمایشی · سؤال‌ها نمونه‌اند و مهلت پاسخ‌دهی موقتاً باز است.</p>':""}
+      ${weekPicker(dates)}${routeShell("مسیر روز",summary,steps,eventBody(selected))}</div>`;
+}
+function layoutLabel(){
+    const shape=cardView?'<path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/>':'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>';
+    return `<svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${shape}</svg>${cardView?"مسیر روز":"نمای کارتی"}`;
 }
 function winners(teams){
  const ranks=[...new Set(teams.filter(t=>+t.total>0).map(t=>+t.total))].sort((a,b)=>b-a).slice(0,3);
@@ -70,7 +111,7 @@ let selectedStation;
 const playerTabs = [["home","خانه"],["questions","چالش‌ها"],["league","لیگ"],["score","امتیاز من"]];
 let calendarDate, selectedEvent, calendarRefreshTimer;
 const challengeLabels={mistake:"غلطشو پیدا کن",golden:"سؤال طلایی روز",creator:"این بار شما سؤال طرح کنین",memory:"حافظه بازار سرمایه",flowchart:"ارائه فلوچارت",exam:"آزمون‌ها"};
-const challengeIcons={mistake:"⌕",golden:"★",creator:"✎",memory:"◈",flowchart:"⌘",exam:"▤"};
+
 
 function playerLogin(message = "") {
     clearTimeout(calendarRefreshTimer);
@@ -169,7 +210,7 @@ function home() {
          <div class="tile"><small>منتظر تصحیح</small><strong>${number(profile.pending)}</strong></div>
        </div>
        <button class="primary" data-action="tab" data-view="questions">ورود به مسیر سؤال‌ها</button>
-       <button class="secondary" data-action="tab" data-view="score">همکاری تیم من</button><div id="notifications" aria-live="polite">${inbox()}</div>
+       <button class="secondary" data-action="tab" data-view="score" data-section="team">همکاری تیم من</button><div id="notifications" aria-live="polite">${inbox()}</div>
     </div>`;
 }
 
@@ -233,13 +274,14 @@ function eventBody(e){
     if(e.kind==="exam")return body+`<p>${eventStatus(e)}</p>`;if(e.kind==="flowchart")return body+`<p>${e.mark!==null&&e.mark!==undefined?"نمره ثبت شده: "+number(e.mark):"نمرهٔ این بخش رو مدیر آکادمی بعد از آزمون یا ارائه ثبت می‌کنه."}</p>`;
     if(e.kind==="creator"){
       const submitted=e.submissions||[], count=submitted.length;
-      body+=`<p class="muted">از جزوهٔ امروزت سؤال تستی طراحی کن. ثبت سؤال‌ها فردیه و از 16:15 تا 17:00 بازه.</p>`;
+      body+=`<p class="muted">از جزوهٔ امروزت یک سؤال چهارگزینه‌ای طرح کن و گزینهٔ صحیح را مشخص کن. ثبت سؤال‌ها فردیه و از 16:15 تا 17:00 بازه.</p>`;
       if(count)body+=`<h3>سؤال‌های ثبت‌شده (${number(count)})</h3><div class="grade-list">${submitted.map((s,i)=>`<div><span class="prompt">${i+1}. ${html(s.answer.prompt)}</span><bdi>${s.gradestatus?"تأیید شده":s.score===null?"در انتظار بررسی":"نمره "+number(s.score)}</bdi></div>`).join("")}</div>`;
       if(!e.available)return body+`<p class="empty">${new Date(e.opens_at)>leagueNow()?"از ساعت 16:15 امکان ثبت سؤال داری.":"مهلت ثبت سؤال پایان یافته."}</p>`;
       if(count>=10)return body+'<p class="empty">سقف 10 سؤال امروز ثبت شده.</p>';
-      return body+`<form id="calendar-answer"><h3>${count?"ثبت سؤال بعدی":"ثبت سؤال"}</h3>
+      return body+`<form id="calendar-answer" class="creator-form"><h3>${count?"ثبت سؤال بعدی":"ثبت سؤال"}</h3>
       <label>نام درس<input name="topic" required maxlength="100"></label><label>متن سؤال<textarea name="prompt" required minlength="3" maxlength="1600"></textarea></label>
-      ${[1,2,3,4].map(i=>`<label>گزینه ${i}<input name="option${i}" required maxlength="500"></label>`).join("")}
+      <fieldset class="option-box"><legend>چهار گزینهٔ سؤال</legend>
+      ${[1,2,3,4].map(i=>`<label><span>گزینه ${i}</span><input name="option${i}" required maxlength="500"></label>`).join("")}</fieldset>
       <label>گزینه صحیح<select name="correct_index">${[0,1,2,3].map(i=>`<option value="${i}">${i+1}</option>`).join("")}</select></label>
       <label>دلیل پاسخ درست<textarea name="reason" required minlength="3" maxlength="1600"></textarea></label><button class="primary" type="submit">ثبت سؤال و افزودن سؤال دیگر</button><p class="feedback" aria-live="polite"></p></form>`;
     }
@@ -252,14 +294,11 @@ function challenges(){
     if(!(data.events||[]).length){
         if(data.questions?.length)return questions();
         if(data.access)return '<div class="panel"><h1>چالش‌های روز</h1>'+(data.access.dates?.length?weekPicker(data.access.dates):'')+'<p class="empty">فعلاً چالشی برای شما باز نیست.</p></div>';
-        return `<div class="panel"><h1>چالش‌های لیگ</h1><div class="challenge-grid">${Object.keys(challengeLabels).map((k,i)=>`<div class="challenge-card locked"><span class="challenge-icon">${challengeIcons[k]}</span><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${challengeLabels[k]}</b><small>طبق برنامه کلاس</small></div>`).join("")}</div><p class="empty">برنامه هفتگی هنوز ثبت نشده.</p></div>`;
+        return `<div class="panel"><h1>چالش‌های لیگ</h1><div class="challenge-grid">${Object.keys(challengeLabels).map((k,i)=>`<div class="challenge-card locked"><span class="challenge-icon">${routeSymbol(k)}</span><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${challengeLabels[k]}</b><small>طبق برنامه کلاس</small></div>`).join("")}</div><p class="empty">برنامه هفتگی هنوز ثبت نشده.</p></div>`;
     }
     const items=routeEvents(),dates=data.access?.dates||[...new Set(data.events.map(e=>e.date))],selected=items.find(e=>e.id===selectedEvent),done=items.filter(finishedEvent).length;
     const demo=data.events.some(e=>e.topic?.startsWith("آزمایشی | "));
-    return `<div class="panel"><h1>چالش‌های روز</h1>${demo?'<p class="status-tag neutral">نسخه آزمایشی · سؤال‌ها نمونه‌اند و مهلت پاسخ‌دهی موقتاً باز است.</p>':""}${weekPicker(dates)}
-       <div class="route-status"><span>پیشرفت امروز</span><strong dir="ltr">${done} / ${items.length}</strong></div><div class="progress"><span style="width:${items.length?100*done/items.length:0}%"></span></div>
-       <div class="challenge-grid">${items.map((e,i)=>`<button class="challenge-card ${finishedEvent(e)?"done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}"><span class="challenge-icon">${challengeIcons[e.kind]}</span><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${challengeLabels[e.kind]}</b><small>${html(e.topic)}</small><small>${shortClock(e.opens_at)} · ${eventStatus(e)}</small></button>`).join("")}</div>
-       <div class="event-body">${eventBody(selected)}</div></div>`;
+    return dayPanel(items,dates,selected,done,demo);
 }
 function rankMedal(teams,t){
  const n=[...new Set(teams.map(x=>+x.total))].sort((a,b)=>b-a).indexOf(+t.total)+1;
@@ -290,9 +329,40 @@ function cooperationScore(){
       ${r?`<div class="grade-list">${COOP_CRITERIA.map(([key,label,max])=>`<div><span>${label}</span><bdi>${number(r[key])} / ${max}</bdi></div>`).join("")}</div>${r.note?`<p class="muted">بازخورد: ${html(r.note)}</p>`:""}`:`<small class="muted">${w.available?"در انتظار ثبت نمره":"هنوز زمان ارزیابی نرسیده"}</small>`}</div>`;}).join("")}
     </section>`;
 }
-function score() {
+let scoreTab="individual", reviewWeek;
+function weekFocus(){
+    const {weeks=[],reviews=[]}=data.cooperation||{};
+    const total=reviews.reduce((sum,r)=>sum+Number(r.total),0);
+    const latest=weeks.filter(w=>reviews.some(r=>r.week_no===w.week_no)).at(-1);
+    const w=weeks.find(x=>x.week_no===reviewWeek)||latest||weeks[0];
+    if(!w)return '<p class="empty">هفته‌ای برای ارزیابی ثبت نشده است.</p>';
+    const r=reviews.find(x=>x.week_no===w.week_no);
+    const steps=weeks.map(x=>{
+        const entry=reviews.find(item=>item.week_no===x.week_no);
+        return `<button class="journey-stop ${entry?"checked":""}" data-action="review-week" data-id="${x.week_no}" aria-current="${w===x}">
+         <span class="stop-symbol">${String(x.week_no).padStart(2,'0')}</span><span class="stop-info"><b>هفته ${x.week_no}</b><small>${html(cooperationDate(x))}</small></span>
+         <bdi dir="ltr">${entry?number(entry.total)+" / 10":"—"}</bdi></button>`
+    }).join("");
+    const summary=`<bdi dir="ltr">${number(total)} / 50</bdi><div class="progress"><span style="width:${total*2}%"></span></div>`;
+    const detail=`<div class="team-title"><h2>ارزیابی هفته ${w.week_no}</h2><bdi class="trial" dir="ltr">${r?number(r.total)+" / 10":"—"}</bdi></div>
+        ${r?"":`<p class="muted">${w.available?"در انتظار ثبت نمره":"هنوز زمان ارزیابی نرسیده"}</p>`}
+        ${COOP_CRITERIA.map(([key,label,max])=>`<div class="criterion"><div class="team-title"><span>${label}</span><bdi dir="ltr">${r?number(r[key]):"—"} / ${max}</bdi></div>
+        <div class="progress"><span style="width:${r?100*Number(r[key])/max:0}%"></span></div></div>`).join("")}
+        ${r?.note?`<div class="coach"><h3>بازخورد مربی</h3>${html(r.note)}</div>`:""}`;
+    return routeShell("همکاری تیم من",summary,steps,detail);
+}
+function score(){
+    const tabs=[["individual","امتیاز فردی"],["team","همکاری تیم"],["badges","دستاوردها"],["all","همه"]];
+    const controls=`<div class="score-switch" role="group" aria-label="نوع امتیاز">
+       ${tabs.map(([id,label])=>`<button class="quiet" data-action="score-tab" data-view="${id}" aria-pressed="${scoreTab===id}">${label}</button>`).join("")}
+    </div>`;
+    if(scoreTab==="all")return fullScore(controls);
+    if(scoreTab==="individual")return fullScore(controls,true);
+    return `<div class="panel routebox"><h1>امتیاز من</h1>${controls}${scoreTab==="team"?weekFocus():achievements()}</div>`;
+}
+function fullScore(controls,individualOnly=false) {
     const profile = data.profile;
-    return `<div class="panel"><p class="eyebrow">امتیاز</p><h1>امتیاز من</h1>
+    return `<div class="panel"><p class="eyebrow">امتیاز</p><h1>امتیاز من</h1>${controls}
       <div class="stats">
         <div class="tile"><small>آزمون‌های برگزارشده</small><strong>${(data.events||[]).filter(e=>e.kind==="exam"&&eventStatus(e)==="برگزار شد").length}</strong></div>
         <div class="tile"><small>غلطشو پیدا کن از 60</small><strong>${number(profile.mistake_points)}</strong></div>
@@ -302,7 +372,7 @@ function score() {
       <div class="grade-list">${[["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100],["presentation4","فلوچارت چهارم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
       <p>جمع فردی بدون آزمون <bdi>${number(profile.visible_points)} / 300</bdi></p>
       ${data.rank ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
-      <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${achievements()}${cooperationScore()}`;
+      <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${individualOnly?"":achievements()+cooperationScore()}`;
 }
 
 function scheduleCalendarRefresh(){
@@ -374,6 +444,14 @@ function showSaved(form,entry,creator=false){
  }
  window.scrollTo({top:y,behavior:"instant"});
 }
+function centerStop(){
+    const list=app.querySelector(".routebox:not(.cards) .journey-list");
+    const active=list?.querySelector('[aria-current=true]');
+    if(active){
+        const position=active.offsetTop-(list.clientHeight-active.offsetHeight)/2;
+        list.scrollTop=position<active.offsetHeight?0:position;
+    }
+}
 function renderPlayer() {
     const content={home,questions:challenges,league,score}[view]();
     const items=routeEvents(), completed=items.filter(finishedEvent).length;
@@ -391,6 +469,7 @@ function renderPlayer() {
     window.showRoute(app.querySelector(".route-gates"),items.map(e=>({name:challengeLabels[e.kind],timestamp:shortClock(e.opens_at)+" · "+eventStatus(e),current:e.id===selectedEvent,isCompleted:finishedEvent(e)})));
     app.querySelector(".flight-content").innerHTML=content;
     app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" title="${label}" aria-label="${label}" data-view="${key}" ${key===view?'aria-current="page"':""}>${navIcon(key)}</button>`).join("");
+    centerStop();
     updateBell();
     if(simulation){
        app.querySelectorAll("form button,form input,form textarea,form select,[data-action=reload],[data-action=logout]").forEach(b=>b.disabled=true);
@@ -421,7 +500,24 @@ app.addEventListener("click",async event => {
         case "notice": {const e=data.events.find(x=>x.id===button.dataset.id);if(e){calendarDate=e.date;selectedEvent=e.id;view="questions";renderPlayer()}break;}
         case "replay": unlockJet();flyAway();break;
         case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}
-        case "tab": view = button.dataset.view; renderPlayer(); break;
+        case "layout": {
+            cardView=!cardView;
+            button.closest(".routebox").classList.toggle("cards",cardView);
+            button.setAttribute("aria-pressed",String(cardView));
+            button.innerHTML=layoutLabel();
+            centerStop();
+            break;
+        }
+        case "expand-route": {
+            const open=app.querySelector("#stops").classList.toggle("open");
+            button.setAttribute("aria-expanded",String(open));
+            button.textContent=open?"بستن فهرست ↑":"نمایش فهرست ↓";
+            centerStop();
+            break;
+        }
+        case "review-week": reviewWeek=Number(button.dataset.id); renderPlayer(); break;
+        case "score-tab": scoreTab=button.dataset.view;renderPlayer();break;
+        case "tab": view = button.dataset.view; if(button.dataset.section)scoreTab=button.dataset.section;renderPlayer();break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
         case "calendar-day": if(!previewDates([...new Set((data.events||[]).map(e=>e.date))]).includes(button.dataset.date))break; calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
         case "calendar-event": selectedEvent=button.dataset.id;renderPlayer();break;
