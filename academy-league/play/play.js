@@ -3,7 +3,37 @@
 const app = document.getElementById("app");
 const toast = document.getElementById("toast");
 const PARTICIPANT_DOMAIN = "@league-participant.example.com";
-let data;
+let data, simulationTime;
+const simulation=window.parent!==window&&new URLSearchParams(location.search).get("preview")==="1";
+function leagueNow(){return new Date(simulationTime||Date.now())}
+function achievements(){
+ const a=data.awards||{};
+ return '<section class="panel"><h2>دستاوردهای من</h2><div class="stats">'+[
+ [a.streak>=3,"استمرار","3 روز آموزشی متوالی · رکورد "+(a.streak||0)+" روز","bronze"],
+ [a.author,"طراح برتر","بیشترین سؤال تأییدشده","gold"],
+ [a.growth,"بیشترین پیشرفت","بیشترین رشد مثبت از آزمون اول تا سوم","silver"]
+ ].map(([won,title,sub,color])=>`<div class="tile"><img width="42" src="../icons/medal-${color}.webp" style="filter:${won?'drop-shadow(0 0 9px #f7c55399)':'grayscale(1) opacity(.32)'}" alt="${won?'کسب شد':'هنوز کسب نشده'}"><b>${title}</b><small>${sub}</small></div>`).join("")+'</div></section>'
+}
+function liveNotices(){
+ const now=leagueNow().getTime();
+ const lines=data.events.filter(e=>e.ready&&!finishedEvent(e)&&!["exam","flowchart"].includes(e.kind)&&Date.parse(e.closes_at)>now&&(e.available||Date.parse(e.opens_at)-now<=900000)).sort((a,b)=>Date.parse(a.closes_at)-Date.parse(b.closes_at));
+ return lines;
+}
+function updateBell(){
+ const bell=app.querySelector('[data-action="inbox"]');
+ if(!data||!bell)return;
+ const count=liveNotices().length;
+ bell.querySelector("span").textContent=count||"";
+ bell.title=count+" اعلان فعال";
+}
+function inbox(){
+ const lines=liveNotices(),now=leagueNow().getTime();
+ return '<h2>مرکز اعلان‌ها</h2>'+(lines.map(e=>{
+ const left=Math.ceil((Date.parse(e.closes_at)-now)/60000);
+ return `<button style="width:100%;margin-bottom:6px;white-space:normal;height:auto" class="quiet" data-action="notice" data-id="${e.id}">${challengeLabels[e.kind]} · ${html(e.topic)} · ${calendarDayLabel(e.date)} · ${!e.available?"شروع "+shortClock(e.opens_at):left<=15?left+" دقیقه تا پایان":"باز تا "+shortClock(e.closes_at)}</button>`
+ }).join("")||'<p class="muted">فعلاً اعلان تازه‌ای نداری.</p>')
+}
+
 function setTone(light){
  document.documentElement.classList.toggle("daylight",light);
  const b=document.querySelector('[data-action="tone"]');
@@ -139,7 +169,7 @@ function home() {
          <div class="tile"><small>منتظر تصحیح</small><strong>${number(profile.pending)}</strong></div>
        </div>
        <button class="primary" data-action="tab" data-view="questions">ورود به مسیر سؤال‌ها</button>
-       <button class="secondary" data-action="tab" data-view="score">همکاری تیم من</button>
+       <button class="secondary" data-action="tab" data-view="score">همکاری تیم من</button><div id="notifications" aria-live="polite">${inbox()}</div>
     </div>`;
 }
 
@@ -152,7 +182,7 @@ function questions() {
         selectedStation = (stations.find(question => question.available && !question.submission) || stations[0]).id;
     }
     const question = stations.find(item => item.id === selectedStation);
-    const when = question.opens_at && new Date(question.opens_at) > new Date();
+    const when = question.opens_at && new Date(question.opens_at) > leagueNow();
     const reason = when ? "زمان باز شدن " + formatDate(question.opens_at) : "مرحله‌های قبلی همان روز رو تکمیل کن.";
     let content = `<h2>${question.kind === "golden" ? "سؤال طلایی" : "غلطشو پیدا کن"} · ${html(question.class_name)}</h2>`;
     if (question.submission) {
@@ -181,7 +211,7 @@ function questions() {
 }
 
 function todayTehran(){
-    return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(leagueNow());
 }
 function calendarDayLabel(d){
     if(!d)return "";
@@ -189,7 +219,7 @@ function calendarDayLabel(d){
 }
 function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
 function finishedEvent(e){return Boolean(e.submission)||Boolean(e.submissions?.length)||e.held===true||e.mark!==null&&e.mark!==undefined;}
-function eventStatus(e){if(e.kind==="exam")return e.held||new Date(e.closes_at)<=new Date()?"برگزار شد":new Date(e.opens_at)>new Date()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>new Date())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=new Date())return "پایان مهلت";return "آماده";}
+function eventStatus(e){if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
 function routeEvents(){
     const all=data?.events||[],dates=previewDates([...new Set(all.map(e=>e.date))]);
     if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>dates.includes(e.date)&&e.available&&!finishedEvent(e))?.date||dates.at(-1);}
@@ -205,7 +235,7 @@ function eventBody(e){
       const submitted=e.submissions||[], count=submitted.length;
       body+=`<p class="muted">از جزوهٔ امروزت سؤال تستی طراحی کن. ثبت سؤال‌ها فردیه و از 16:15 تا 17:00 بازه.</p>`;
       if(count)body+=`<h3>سؤال‌های ثبت‌شده (${number(count)})</h3><div class="grade-list">${submitted.map((s,i)=>`<div><span class="prompt">${i+1}. ${html(s.answer.prompt)}</span><bdi>${s.gradestatus?"تأیید شده":s.score===null?"در انتظار بررسی":"نمره "+number(s.score)}</bdi></div>`).join("")}</div>`;
-      if(!e.available)return body+`<p class="empty">${new Date(e.opens_at)>new Date()?"از ساعت 16:15 امکان ثبت سؤال داری.":"مهلت ثبت سؤال پایان یافته."}</p>`;
+      if(!e.available)return body+`<p class="empty">${new Date(e.opens_at)>leagueNow()?"از ساعت 16:15 امکان ثبت سؤال داری.":"مهلت ثبت سؤال پایان یافته."}</p>`;
       if(count>=10)return body+'<p class="empty">سقف 10 سؤال امروز ثبت شده.</p>';
       return body+`<form id="calendar-answer"><h3>${count?"ثبت سؤال بعدی":"ثبت سؤال"}</h3>
       <label>نام درس<input name="topic" required maxlength="100"></label><label>متن سؤال<textarea name="prompt" required minlength="3" maxlength="1600"></textarea></label>
@@ -272,7 +302,7 @@ function score() {
       <div class="grade-list">${[["presentation1","فلوچارت اول",100],["presentation2","فلوچارت دوم",100],["presentation3","فلوچارت سوم",100],["presentation4","فلوچارت چهارم",100]].map(([key,title,max])=>`<div><span>${title}</span><bdi>${profile.marks?.[key]===undefined?"—":number(profile.marks[key])} / ${max}</bdi></div>`).join("")}</div>
       <p>جمع فردی بدون آزمون <bdi>${number(profile.visible_points)} / 300</bdi></p>
       ${data.rank ? `<p>رتبهٔ فردی ${number(data.rank)}</p>` : ""}
-      <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${cooperationScore()}`;
+      <small class="muted">نمره‌های تشریحی بعد از تصحیح مدیر محاسبه می‌شن.</small></div>${achievements()}${cooperationScore()}`;
 }
 
 function scheduleCalendarRefresh(){
@@ -352,7 +382,7 @@ function renderPlayer() {
     app.className="flight-screen";
     if(!app.querySelector(".flight-scene")){
       app.innerHTML=`<div class="flight-scene" aria-hidden="true"><div class="runway-markings"></div><div class="route-gates"></div><div class="flight-jet"><img src="../assets/runway-3b3989cb.webp" alt=""><i></i><i></i><i></i></div></div>
-          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow"><span class="brand" role="img" aria-label="کارگزاری مفید"></span><span class="league-name" lang="en" dir="ltr">Mofid Academy League</span></p><div class="header-actions"><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
+          <div class="flight-interface"><header class="workspace-header"><p class="eyebrow"><span class="brand" role="img" aria-label="کارگزاری مفید"></span><span class="league-name" lang="en" dir="ltr">Mofid Academy League</span></p><div class="header-actions"><button class="quiet" data-action="inbox" aria-label="مرکز اعلان‌ها"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0"/></svg><span></span></button><button class="quiet tone" data-action="tone"></button><button class="quiet" data-action="reload">به‌روزرسانی</button><button class="quiet" data-action="logout">خروج</button></div></header>
           <div class="flight-content"></div><nav class="flight-tabs" aria-label="منوی لیگ"></nav></div>`;
     }
     setTone(document.documentElement.classList.contains("daylight"));const jet=app.querySelector(".flight-jet");
@@ -361,6 +391,11 @@ function renderPlayer() {
     window.showRoute(app.querySelector(".route-gates"),items.map(e=>({name:challengeLabels[e.kind],timestamp:shortClock(e.opens_at)+" · "+eventStatus(e),current:e.id===selectedEvent,isCompleted:finishedEvent(e)})));
     app.querySelector(".flight-content").innerHTML=content;
     app.querySelector(".flight-tabs").innerHTML=playerTabs.map(([key,label])=>`<button data-action="tab" title="${label}" aria-label="${label}" data-view="${key}" ${key===view?'aria-current="page"':""}>${navIcon(key)}</button>`).join("");
+    updateBell();
+    if(simulation){
+       app.querySelectorAll("form button,form input,form textarea,form select,[data-action=reload],[data-action=logout]").forEach(b=>b.disabled=true);
+       return;
+    }
     scheduleCalendarRefresh();
     const calendarForm=app.querySelector("#calendar-answer");
     if(calendarForm)calendarForm.addEventListener("submit",async event=>{
@@ -382,6 +417,8 @@ app.addEventListener("click",async event => {
     const button = event.target.closest("button[data-action]");
     if (!button || savingAnswer) return;
     switch (button.dataset.action) {
+        case "inbox": view="home";renderPlayer();document.querySelector("#notifications")?.scrollIntoView({block:"center"});break;
+        case "notice": {const e=data.events.find(x=>x.id===button.dataset.id);if(e){calendarDate=e.date;selectedEvent=e.id;view="questions";renderPlayer()}break;}
         case "replay": unlockJet();flyAway();break;
         case "tone": {const light=!document.documentElement.classList.contains("daylight");setTone(light);try{localStorage.setItem("leagueTone",light?"light":"dark")}catch{}break;}
         case "tab": view = button.dataset.view; renderPlayer(); break;
@@ -394,7 +431,14 @@ app.addEventListener("click",async event => {
 
     }
 });
-(async () => {
+if(simulation){
+ document.addEventListener("submit",e=>e.preventDefault(),true);
+ window.addEventListener("message",e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="league-preview")return;
+ simulationTime=e.data.at;data=e.data.data;view="questions";renderPlayer()
+ })
+}else setInterval(()=>{updateBell();const n=document.querySelector("#notifications");if(n&&data&&view==="home")n.innerHTML=inbox()},30000);
+if(!simulation)(async () => {
     try {
         if (await restoreSession()) await openPlayer();
         else playerLogin();
@@ -402,4 +446,5 @@ app.addEventListener("click",async event => {
 })();
 
 function leagueBanner(){return `<img src="../assets/mofid-banner.webp" alt="کارگزاری مفید، پیشتاز مداوم" style="display:block;width:100%;height:auto;border-radius:16px;margin-bottom:18px">`}
+
 

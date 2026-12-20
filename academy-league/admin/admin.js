@@ -5,6 +5,7 @@ const dialog = document.getElementById("editor");
 const editorContent = document.getElementById("editor-content");
 const toast = document.getElementById("toast");
 const nav = [
+    {id:"tools",label:"ابزارها",symbol:"◈",title:"ابزارهای دوره"},
     {id:"courses",label:"دوره‌ها",symbol:"▤",title:"مدیریت دوره‌ها"},
     { id: "overview", label: "داشبورد", symbol: "⌂", title: "نمای کلی لیگ" },
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
@@ -537,7 +538,7 @@ async function courseButton(button,action,id){
 function render() {
     if (!state) return;
     const title = nav.find(item => item.id === screen).title;
-    const content = { courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
+    const content = { tools:toolbox, courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
     app.innerHTML = `<div class="shell">
       <div class="body-column">
@@ -792,4 +793,5 @@ dialog.addEventListener("cancel",event => { if (saving) event.preventDefault(); 
         else showLogin();
     } catch (error) { showLogin(adminError(error)); }
 })();
+
 
