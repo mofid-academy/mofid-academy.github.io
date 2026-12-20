@@ -1,0 +1,78 @@
+header [data-action=inbox]{position:relative;overflow:visible}
+header [data-action=inbox] span:not(:empty){position:absolute;top:-7px;right:-7px;background:#d32749;color:white;border-radius:20px;min-width:19px;padding:1px 5px;font-size:12px;line-height:18px}
+body[data-page=admin] .workspace-header .header-actions button:is(.tone,[data-action=inbox]){
+ position:relative;display:grid;place-items:center;isolation:isolate;width:68px;height:36px;padding:0;
+ border:1px solid #ffffff73;border-radius:22px;background:linear-gradient(160deg,#2284ea,#88deff);
+ box-shadow:inset 0 2px 4px #00183d5e,inset 0 -2px 3px #ffffff42,0 3px 8px #001e4429;
+}
+body[data-page=admin] .workspace-header button.tone{overflow:hidden;direction:ltr}
+.sky-night,body[data-page=admin] header button[data-action=inbox]::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at 54% 26%,#fff 1px,transparent 1.5px),radial-gradient(circle at 80% 47%,#fff 1px,transparent 1.5px),radial-gradient(circle at 60% 75%,#9ee3ff 1px,transparent 1.5px),radial-gradient(circle at 19% 34%,white 1px,transparent 1.5px),linear-gradient(150deg,#07122d,#254480);
+ transition:opacity .85s ease
+}
+.daylight .sky-night,.daylight body[data-page=admin] header button[data-action=inbox]::before{opacity:0}
+.orb{position:absolute;width:23px;height:23px;border-radius:50%;transition:transform 1s cubic-bezier(.68,-.21,.26,1.22)}
+.orb.moon{left:6px;background:radial-gradient(circle at 30% 54%,#b1c8ec 2px,transparent 2.5px),radial-gradient(circle at 57% 23%,#cadbf7 1.6px,transparent 2px),radial-gradient(circle at 64% 77%,#b1c8ec 2px,transparent 2.6px),linear-gradient(135deg,#fff,#cfdeff);box-shadow:0 0 11px #cce5ffb3}
+.orb.sun{right:6px;background:linear-gradient(#fff186,#ffb51c);box-shadow:0 0 0 3px #ffe16d55,0 0 14px #ffe16e;transform:translate(24px,40px) rotate(110deg)}
+.daylight .orb.moon{transform:translate(-23px,40px) rotate(-112deg)}
+.daylight .orb.sun{transform:none}
+body[data-page=admin] .workspace-header button.tone::after,.daylight body[data-page=admin] header button[data-action=inbox]::after{content:"";position:absolute;left:-6px;bottom:-6px;width:24px;height:16px;border-radius:50%;background:white;box-shadow:11px -4px 0 #fffffff2,23px 1px 0 #fffe;opacity:0;transition:opacity .85s;z-index:-1}
+.daylight body[data-page=admin] .workspace-header button.tone::after,.daylight body[data-page=admin] header button[data-action=inbox]::after{opacity:.9}
+body[data-page=admin] .workspace-header .header-actions button[data-action=inbox]{width:49px;overflow:visible}
+body[data-page=admin] header button[data-action=inbox] svg{color:#ffe187;fill:#ffbe38;filter:drop-shadow(0 2px 3px #6640115c);transform-origin:50% 10%;transition:transform .35s}
+body[data-page=admin] header button[data-action=inbox]:hover svg{transform:rotate(-18deg)}
+body[data-page=admin] header button[data-action=inbox] span:not(:empty){border:1px solid #ffffffba;right:-4px;top:-7px}
+@media(max-width:540px){body[data-page=admin] .workspace-header .header-actions{gap:4px}body[data-page=admin] .workspace-header .header-actions button[data-action=inbox]{width:39px}body[data-page=admin] .workspace-header .header-actions button.quiet{font-size:11px;padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){body[data-page=admin] .workspace-header :is(.orb,.sky-night,button::after,button::before,svg){transition:none!important}body[data-page=admin] header button[data-action=inbox]:hover svg{transform:none}}
+.daylight body[data-page=admin] header button[data-action=inbox]::after{display:none}
+body[data-page=admin] .workspace-header .header-actions button.sky-action{
+ position:relative;display:grid;place-items:center;isolation:isolate;width:49px;height:36px;padding:0;overflow:hidden;
+ border:1px solid #ffffff73;border-radius:22px;background:linear-gradient(160deg,#2284ea,#88deff);
+ box-shadow:inset 0 2px 4px #00183d5e,inset 0 -2px 3px #ffffff42,0 3px 8px #001e4429;
+ color:white
+}
+.sky-action svg{filter:drop-shadow(0 1px 2px #074477);transition:transform .65s ease}
+.sky-action .arrow{stroke:#ffb48c;transition:transform .35s ease}
+.daylight .sky-action .arrow{stroke:#ffe499}
+@media(prefers-reduced-motion:no-preference){
+ .sky-action[data-action=reload]:hover svg,.sky-action[data-action=reload]:disabled svg{transform:rotate(320deg)}
+ .sky-action:hover .arrow{transform:translateX(2px)}
+ .sky-action:active svg{scale:.86}
+}
+@media(max-width:540px){body[data-page=admin] .workspace-header .header-actions button.sky-action{width:39px}}
+body[data-page=admin] #app.workspace{padding-top:18px;width:min(1440px,97%)}
+body[data-page=admin] #app.workspace .shell{grid-template-columns:minmax(0,1fr) 165px;min-height:90vh}
+body:has(.workspace) .academy-mark{display:none}
+.rail{position:sticky;top:10px;align-self:start;max-height:96vh;overflow:auto}
+.rail-mark{width:100%;height:72px;font-size:0;background:white url(../academy-mark.svg) center/106px auto no-repeat}
+.rail-button{display:flex;align-items:center;gap:12px;padding:13px 10px;font-size:14px}
+.rail-footer{font-size:14px;padding:10px}
+.airstrip{width:24%;background:repeating-linear-gradient(90deg,#fff8 0 12px,transparent 12px 24px) center/100% 2px no-repeat;border-block:1px dashed #73d6ff88}
+.airstrip div{width:58px;position:relative;margin:auto;transform:rotate(90deg)}
+.airstrip img{display:block;width:100%}
+.airstrip i{position:absolute;top:64%;left:1%;width:4px;height:4px;background:red;box-shadow:0 0 7px red;border-radius:50%}
+.airstrip i+i{left:98%;background:#61ffb2;box-shadow:0 0 7px cyan}.airstrip i+i+i{left:49%;top:48%;background:red}
+@media(prefers-reduced-motion:no-preference){.airstrip i{animation:flash 1.5s infinite}.place:hover img{transform:translateY(-6px) scale(1.07)}}
+@keyframes flash{40%,80%{opacity:0}}
+.team-medal{display:flex;gap:6px;align-items:center}.team-medal img{width:24px!important}
+.task-row,.section-picks,.fast{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.task-row{width:100%;justify-content:space-between;padding:15px;border:1px solid #649adf66;border-radius:14px;background:#158af415;color:inherit}
+.fast h3{width:100%}.fast button{flex:1 1 43%}
+.section-picks button,.lab-tabs button{flex:auto;padding:10px}
+.section-picks button[aria-pressed=true]{background:#075db5;color:white}
+.panel,.board,#screen,.lab{min-width:0}.panel{margin-bottom:8px}
+.table-scroll{max-height:62vh;margin-top:12px}th{position:sticky;top:0;background:#deeeff}
+td{white-space:normal;min-width:96px;max-width:330px;overflow-wrap:anywhere}
+.inline-button{margin-block:3px}
+.demo{font-size:13px;cursor:pointer}
+.workspace-header a{color:white;text-decoration:none}
+body[data-page=admin] .panel .quiet{border-color:#6d9cd655;background:#429df613}
+@media screen{
+html:not(.daylight) body[data-page=admin]{background:radial-gradient(circle at 75% 15%,#194473,#061324);--ink:#f1f7ff;--muted:#bad2ed;--line:#345074;--text:#eef6ff;color:#eef6ff}
+html:not(.daylight) body[data-page=admin] :is(.shell,.panel,.tile,.auth-card,.glass-dialog,th,td,.readout,.secondary,.inline-button,input,select,textarea){background:#112641;color:#eef6ff;border-color:#395575;box-shadow:none}
+html:not(.daylight) body[data-page=admin] :is(h1,h2,h3,label,.muted,.tile small,.empty,.back-link,.feedback,.step-no){color:#dbedff}
+}
+@media(max-width:1050px){.airstrip{display:none}.workspace-header{flex-wrap:wrap}}
+@media(max-width:850px){.shell{display:flex;flex-direction:column}.rail{order:-1;position:static;display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:3px}.rail-mark,.rail-footer{display:none}.rail-button{flex-direction:column;gap:2px;font-size:11px;padding:5px 0}.header-actions{gap:4px}.workspace-header a{padding:5px}.airstrip{display:none}.panel{overflow-wrap:anywhere}}
+@media screen{html:not(.daylight) body[data-page=admin] .team-standing{background:#173655!important;color:#fff}html:not(.daylight) body[data-page=admin] .team-standing *{color:#eef6ff}html:not(.daylight) body[data-page=admin] .section-picks button[aria-pressed=true]{background:#1266ab}}

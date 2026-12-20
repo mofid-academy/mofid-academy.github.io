@@ -5,14 +5,14 @@ const dialog = document.getElementById("editor");
 const editorContent = document.getElementById("editor-content");
 const toast = document.getElementById("toast");
 const nav = [
-    {id:"tools",label:"ابزارها",symbol:"◈",title:"ابزارهای دوره"},
-    {id:"courses",label:"دوره‌ها",symbol:"▤",title:"مدیریت دوره‌ها"},
     { id: "overview", label: "داشبورد", symbol: "⌂", title: "نمای کلی لیگ" },
+    {id:"courses",label:"دوره‌ها",symbol:"▤",title:"مدیریت دوره‌ها"},
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
     { id: "calendar", label: "برنامه هفتگی", symbol: "▦", title: "برنامه کلاس‌ها و چالش‌ها" },
     { id: "cooperation", label: "همکاری تیمی", symbol: "♧", title: "ارزیابی همکاری تیمی" },
     { id: "rounds", label: "مرحله‌های دستی", symbol: "◇", title: "مرحله‌های دستی" },
-    { id: "reports", label: "گزارش‌ها", symbol: "▥", title: "گزارش‌های لیگ" }
+    { id: "reports", label: "گزارش‌ها", symbol: "▥", title: "گزارش‌های لیگ" },
+    {id:"tools",label:"ابزارها",symbol:"◈",title:"ابزارهای دوره"},
 ];
 const kinds = { mistake: "غلطشو پیدا کن", golden: "سؤال طلایی" };
 
@@ -168,8 +168,9 @@ function tile(label, value) {
 }
 function standings(teams) {
     if (!teams.length) return '<p class="empty">تیمی ثبت نشده.</p>';
+    const ranks=[...new Set(teams.filter(t=>t.members>0&&t.total>0).map(t=>t.total))].slice(0,3);
     return teams.map(team => `<div class="team-standing">
-        <div class="team-title"><b>${html(team.name)}</b><strong dir="ltr">${number(team.total)}</strong></div>
+        <div class="team-title"><b class="team-medal">${team.members&&ranks.includes(team.total)?prize(ranks.indexOf(team.total)+1,true):""}${html(team.name)}</b><strong dir="ltr">${number(team.total)}</strong></div>
         ${progress(team.total,1000)}<small class="muted">میانگین اعضا ${number(team.member_average)} · گروهی ${number(team.team_points)} · ${number(team.members)} عضو فعال</small>
     </div>`).join("");
 }
@@ -209,6 +210,7 @@ function overview() {
           ${showExample ? '<small class="status-tag neutral">امتیازهای نمونه</small>' : ""}
           ${podium(teams)}
           <small class="muted">امتیاز هر تیم از 1000</small>
+          <div class="fast"><h3>دسترسی سریع</h3>${["preview","batch","cards","audit"].map(k=>`<button class="secondary" data-action="quick" data-view="${k}">${featureTabs[k]}</button>`).join("")}</div>
         </section>
         <section class="panel"><div class="panel-head"><h2>رده‌بندی تیم‌ها</h2></div>${standings(teams)}</section>
       </div>
@@ -217,7 +219,8 @@ function overview() {
           <button class="secondary" data-action="navigate" data-view="people">مدیریت افراد</button>
           <button class="secondary" data-action="navigate" data-view="calendar">برنامه هفتگی</button>
           <button class="secondary" data-action="navigate" data-view="cooperation">ارزیابی همکاری تیمی${cooperationPending() ? " · "+number(cooperationPending())+" ارزیابی باقی‌مانده" : ""}</button>
-          <button class="secondary" data-action="pending-report">تصحیح پاسخ‌ها${pending ? " · " + number(pending) : ""}</button>
+          <button class="secondary" data-action="pending-report">پاسخ‌های دستی · ${state.responses.filter(x=>x.score===null).length}</button>
+          <button class="secondary" data-action="calendar-pending">پاسخ‌های تقویمی · ${state.entries.filter(x=>x.score===null).length}</button>
         </div>
       </section>
     </div>`;
@@ -356,7 +359,7 @@ function eventGrades(id){
 function entryGrade(id){const r=state.entries.find(x=>x.id===id);if(!r)return;const answer=r.kind==="creator"?[r.answer.topic,r.answer.prompt,...r.answer.options.map((x,i)=>(i+1)+". "+x), "پاسخ "+(r.answer.correct_index+1),r.answer.reason].join("\n"):String(r.answer);
     editor("بررسی پاسخ",`<form><p class="readout" style="white-space:pre-wrap">${html(answer)}</p><label>نمره از 100<input name="score" type="number" min="0" max="100" step=".01" required value="${r.score??""}"></label>${saveButton}</form>`,v=>mutate("calendar_grade",{id,score:Number(v.get("score"))}));
 }
-function entryApprove(id){const r=state.entries.find(x=>x.id===id);if(!r)return;editor("تأیید برای بانک",`<form><p class="readout">${html(r.answer.prompt)}</p><label>نوع بانک<select name="kind"><option value="memory">حافظه بازار سرمایه</option><option value="mistake">غلطشو پیدا کن</option><option value="golden">سؤال طلایی</option></select></label>${saveButton}</form>`,v=>mutate("calendar_approve",{id,kind:v.get("kind")}));}
+function entryApprove(id){const r=state.entries.find(x=>x.id===id);if(!r)return;editor("تأیید برای بانک",`<form><h3>${html(r.answer.prompt)}</h3><ol>${r.answer.options.map((x,i)=>`<li>${html(x)} ${i===Number(r.answer.correct_index)?'<span class="status-tag">پاسخ صحیح</span>':""}</li>`).join("")}</ol><p class="readout">${html(r.answer.reason)}</p><label>نوع بانک<select name="kind"><option value="memory">حافظه بازار سرمایه</option><option value="mistake">غلطشو پیدا کن</option><option value="golden">سؤال طلایی</option></select></label>${saveButton}</form>`,v=>mutate("calendar_approve",{id,kind:v.get("kind")}));}
 
 function questions() {
     return `<section class="panel">
@@ -436,7 +439,7 @@ function reports() {
     });
     return `<section class="panel">
       <div class="panel-head"><h2>گزارش‌ها</h2><button class="secondary" data-action="export">دریافت CSV</button></div>
-      <div class="tabs">${options.map(([id,label]) => `<button class="inline-button" data-action="report" data-view="${id}" aria-current="${id === report}">${label}</button>`).join("")}</div>
+      <p class="muted">گزارش پاسخ‌ها و آمار سؤال‌ها مربوط به مرحله‌های دستی است. پاسخ‌های تقویمی در برنامه هفتگی هستند.</p><div class="tabs">${options.map(([id,label]) => `<button class="inline-button" data-action="report" data-view="${id}" aria-current="${id === report}">${label}</button>`).join("")}</div>
       ${table(answerReport ? [...data.headers,"مدیریت"] : data.headers,rows,"داده‌ای برای این گزارش ثبت نشده.")}
     </section>`;
 }
@@ -537,6 +540,9 @@ async function courseButton(button,action,id){
 
 function render() {
     if (!state) return;
+    if(lastCourse!==liveCourse()?.id){
+        lastCourse=liveCourse()?.id;search="";teamFilter="";showExample=false;panels={calendar:0,people:0};
+    }
     const title = nav.find(item => item.id === screen).title;
     const content = { tools:toolbox, courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
@@ -544,20 +550,18 @@ function render() {
       <div class="body-column">
         <header class="workspace-header">
           <div><p class="eyebrow">مدیریت لیگ آکادمی · ${html(liveCourse()?.name||"")}</p><h1>${title}</h1></div>
-          <div class="header-actions">
-            <button type="button" class="quiet" data-action="reload">به‌روزرسانی</button>
-            <a class="quiet" href="${LEAGUE_ROOT}play/">پنل کارآموز</a>
-            <button type="button" class="quiet" data-action="logout">خروج</button>
-          </div>
+          <div class="airstrip" aria-hidden="true"><div><img src="../assets/runway-3b3989cb.webp" alt=""><i></i><i></i><i></i></div></div>
+          <div class="header-actions"><button class="quiet" data-action="inbox" aria-label="مرکز اعلان‌ها"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0"/></svg><span></span></button><button class="quiet tone" data-action="tone"><i class="sky-night"></i><i class="orb moon"></i><i class="orb sun"></i></button><button class="quiet sky-action" data-action="reload" title="به‌روزرسانی" aria-label="به‌روزرسانی"><i class="sky-night"></i><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/></svg></button><button class="quiet sky-action" data-action="logout" title="خروج" aria-label="خروج"><i class="sky-night"></i><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5"/><path class="arrow" d="M10 12h11m-5-5 5 5-5 5"/></svg></button><a class="quiet" href="${LEAGUE_ROOT}play/">پنل کارآموز</a></div>
         </header>
-        ${(state.calendar||[]).some(s=>s.subject?.startsWith("آزمایشی | "))?'<div class="panel"><span class="status-tag neutral">دوره آزمایشی</span><p class="muted">برنامه و سؤال‌ها نمونه‌اند. مهلت پاسخ‌دهی برای تست باز است؛ قبل از شروع دوره واقعی داده‌های آزمایشی باید جدا شوند.</p></div>':""}<div id="screen">${content}</div>
+        ${(state.calendar||[]).some(s=>s.subject?.startsWith("آزمایشی | "))?'<details class="demo"><summary>دوره آزمایشی · توضیحات</summary><p class="muted">برنامه و سؤال‌ها نمونه‌اند. مهلت پاسخ‌دهی برای تست باز است؛ قبل از شروع دوره واقعی داده‌های آزمایشی باید جدا شوند.</p></details>':""}<div id="screen">${content}</div>
       </div>
       <nav class="rail" aria-label="منوی مدیریت">
-        <span class="rail-mark" aria-hidden="true">M</span>
-        ${nav.map(item => `<button type="button" class="rail-button" data-action="navigate" data-view="${item.id}" ${screen === item.id ? 'aria-current="page"' : ""}><span class="glyph" aria-hidden="true">${item.symbol}</span>${item.label}</button>`).join("")}
+        <span class="rail-mark">مدیریت لیگ</span>
+        ${nav.map(item => `<button type="button" class="rail-button" data-action="navigate" data-view="${item.id}" ${screen === item.id ? 'aria-current="page"' : ""}>${cockpitIcon(item.id)}${item.label}</button>`).join("")}
         <a class="rail-footer" href="${LEAGUE_ROOT}">سایت لیگ</a>
       </nav>
     </div>`;
+    cockpitRender();
 }
 
 function editor(title, form, callback) {
@@ -747,6 +751,12 @@ document.addEventListener("click",async event => {
     if(["new-course","week-all","week-none","start-course","past-course","save-access"].includes(action))return courseButton(button,action,id);
     switch (action) {
         case "navigate": showScreen(view); break;
+        case "tone": switchAdminTone(); break;
+        case "inbox": openTasks();break;
+        case "task": {const t=dashboardTasks()[+id];dialog.close();if(t)goTo(t[2],t[3]);break;}
+        case "part":setPanel(+id);break;
+        case "calendar-pending":goTo("calendar",3);break;
+        case "quick":feature=view;showScreen("tools");break;
         case "pending-report": report = "pending"; showScreen("reports"); break;
         case "report": report = view; render(); break;
         case "toggle-example": showExample = !showExample; render(); break;
