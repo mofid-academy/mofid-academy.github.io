@@ -297,12 +297,12 @@ function calendarScreen(){
       </section>
       <section class="panel"><div class="panel-head"><h2>بانک سؤال</h2><button class="primary" data-action="bank-import">وارد کردن سؤالات</button></div>
       <p class="muted">${number(bank.length)} سؤال ثبت شده. سؤال مناسب با نام درس و نوع چالش خودکار انتخاب می‌شه.</p>
-      ${table(["موضوع","نوع","سؤال","وضعیت"],bank.map(b=>[html(b.topic),challengeNames[b.kind],html(b.prompt.slice(0,100)),entries.some(r=>r.approved_bank_id===b.id)?"تأییدشده برای دوره بعد":events.some(e=>e.bank_id===b.id)?"اختصاص داده شده":"آماده"]),"هنوز سؤال واقعی ثبت نشده.")}
+      ${table(["موضوع","نوع","سؤال","وضعیت"],bank.map(b=>[html(b.topic),challengeNames[b.kind],`<span class="prompt">${html(b.prompt.slice(0,100))}</span>`,entries.some(r=>r.approved_bank_id===b.id)?"تأییدشده برای دوره بعد":events.some(e=>e.bank_id===b.id)?"اختصاص داده شده":"آماده"]),"هنوز سؤال واقعی ثبت نشده.")}
       </section>
       <section class="panel"><div class="panel-head"><h2>چالش‌های تولیدشده</h2></div>
       ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.map(e=>{
       const ready=e.ready, start=new Date(e.opens_at), end=new Date(e.closes_at), now=new Date();
-      return [challengeNames[e.kind],html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
+      return [`<b class="prompt"><bdi class="step-no">${String(events.filter(x=>(x.date||x.opens_at.slice(0,10))===(e.date||e.opens_at.slice(0,10))).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden")||new Date(a.opens_at)-new Date(b.opens_at)).indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeNames[e.kind]}</b>`,html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
       actionButton("زمان","event-time",e.id)+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
       }),"بعد از ورود برنامه، این جدول به صورت خودکار ساخته می‌شه.")}
       </section>
@@ -559,7 +559,7 @@ function editQuestion(id) {
         const choices = q.format === "choice" ? '<ul>' + q.options.map((option,index) =>
             `<li>${html(option)} ${index === q.correct_index ? '<span class="status-tag">کلید</span>' : ""}</li>`
         ).join("") + '</ul>' : "";
-        editor(html(q.class_name), '<p class="readout">' + html(q.prompt) + '</p>' + choices
+        editor(html(q.class_name), '<p class="readout prompt">' + html(q.prompt) + '</p>' + choices
             + '<p class="muted">برای این سؤال پاسخ ثبت شده و متن و تنظیماتش ثابت می‌مونه.</p>');
         return;
     }
@@ -607,7 +607,7 @@ function gradeEssay(id, questionId) {
     const question = state.questions.find(row => row.id === questionId);
     if (!response || !question || response.response === null) return;
     editor("تصحیح پاسخ · " + html(memberName(id)), `<form>
-      <p>${html(question.prompt)}</p><p class="readout">${html(response.response)}</p>
+      <p class="prompt">${html(question.prompt)}</p><p class="readout">${html(response.response)}</p>
       <label>نمره از 100<input name="score" type="number" required min="0" max="100" step=".01" value="${response.score ?? ""}" dir="ltr"></label>
       ${saveButton}</form>`,values => mutate("essay_grade",{member_id:id,question_id:questionId,score:Number(values.get("score"))}));
 }

@@ -66,3 +66,30 @@ body[data-page] .team-medal img{--blur:6px;--rim:2px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
 body[data-page] :is(.win,.place,.cup,.team-standing):hover :is(img[src*="cup-"],img[src*="medal-"],svg){filter:drop-shadow(0 0 var(--rim) white) drop-shadow(0 0 var(--blur) var(--aura)) drop-shadow(0 0 var(--rim) var(--halo))!important}
 }
+
+body[data-page] img.academy-mark{background:none;box-shadow:none;border-radius:0;top:6px;right:7px;width:clamp(74px,7vw,110px);filter:drop-shadow(0 1px 2px #ffffff77)}
+html:not(.daylight) body.play-body .academy-mark,body[data-page="index.html"] .academy-mark{filter:brightness(0) invert(1) drop-shadow(0 1px 3px #00285f)}
+body[data-page] :is(.challenge-card b,.prompt,.step-no,.tile>small){font-weight:750!important;font-variation-settings:"wght" 750}
+body .step-no{display:inline-block;direction:ltr;color:#75d6ff;font-size:.95em;margin-left:4px;font-variant-numeric:tabular-nums}
+.daylight body .step-no,body[data-page=admin] .step-no{color:#005ab0}
+body .flight-scene .track{position:absolute;top:22%;bottom:21%;right:2%;width:7.5%;color:white;filter:drop-shadow(0 1px 3px #00386966)}
+.track .stop{flex:1;min-height:0;align-items:flex-start;gap:7px;line-height:22px}
+.track .stop:last-child{flex:0 0 0px}
+.track .stop>*{flex:none;transform:translateY(-50%)}
+.track .stop:not(:last-child)::after{content:"";position:absolute;left:10px;width:2px;top:11px;bottom:11px;background:currentColor;opacity:.38}
+.track .stop.linked::after{color:#23ccae;opacity:1}
+body .track bdi{font-size:clamp(17px,1.65vw,26px);font-weight:700!important}
+.daylight body .track{color:#163d67;filter:none}
+body .track .complete{color:#69ffce}
+.daylight body .track .complete{color:#00634e}
+body .track .now svg{border-radius:50%;box-shadow:0 0 0 4px #46baff60,0 0 14px #2faaff;background:#0061bc;color:white}
+@media(max-width:760px){
+body .flight-scene .track{flex-direction:row;left:6%;right:6%;width:auto;top:184px;bottom:auto;height:44px}
+.track .stop{display:block}
+.track .stop>*{display:block;transform:translateX(-50%);width:22px;text-align:center}
+.track .stop:last-child{width:0}
+.track .stop:not(:last-child)::after{left:11px;right:11px;top:10px;bottom:auto;width:auto;height:2px}
+body .track bdi{font-size:14px}
+}
+@media(max-width:760px){body.play-body .flight-interface .flight-content{margin-top:195px}}
+body .track .complete.now svg{background:#007655}
