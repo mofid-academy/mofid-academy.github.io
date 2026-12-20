@@ -18,7 +18,7 @@ function liveNotices(){
  const now=leagueNow().getTime(),today=todayTehran();
  return (data.events||[]).flatMap(e=>{
    const start=Date.parse(e.opens_at)-now,end=Date.parse(e.closes_at)-now;
-   if(!e.ready||finishedEvent(e)||["exam","flowchart"].includes(e.kind)||!(end>0)||start>900000)return [];
+   if(timedOut(e)||!e.ready||finishedEvent(e)||["exam","flowchart"].includes(e.kind)||!(end>0)||start>900000)return [];
    const group=start>0?2:end<=900000?0:1;
    return [{e,group,minutes:Math.ceil((group===2?start:end)/60000),priority:group===1&&e.date!==today?3:group}];
  }).sort((a,b)=>a.priority-b.priority||a.minutes-b.minutes);
@@ -241,16 +241,18 @@ function home() {
 function questions() {
     const allDays = [...new Set(data.questions.map(question => question.day_no))];
     if (!allDays.length) return '<div class="panel"><h2>مرحله‌های لیگ</h2><p class="empty">مدیر هنوز مرحله‌ای برای این دوره منتشر نکرده.</p></div>';
-    if (!allDays.includes(day)) day = data.questions.find(question => question.available && !question.submission)?.day_no || allDays[0];
+    if (!allDays.includes(day)) day = data.questions.find(question => question.available && !timedOut(question) && !question.submission)?.day_no || allDays[0];
     const stations = data.questions.filter(question => question.day_no === day);
     if (!stations.some(question => question.id === selectedStation)) {
-        selectedStation = (stations.find(question => question.available && !question.submission) || stations[0]).id;
+        selectedStation = (stations.find(question => question.available && !timedOut(question) && !question.submission) || stations[0]).id;
     }
     const question = stations.find(item => item.id === selectedStation);
     const when = question.opens_at && new Date(question.opens_at) > leagueNow();
     const reason = when ? "زمان باز شدن " + formatDate(question.opens_at) : "مرحله‌های قبلی همان روز رو تکمیل کن.";
     let content = `<h2>${question.kind === "golden" ? "سؤال طلایی" : "غلطشو پیدا کن"} · ${html(question.class_name)}</h2>`;
-    if (question.submission) {
+    const timer=clockMarkup(question);
+    content+=timer;
+    if(timer&&(!question.deadline||timedOut(question))) { /* Keep navigation visible while locked. */ } else     if (question.submission) {
         const attempt = question.submission;
         const answer = attempt.response ?? question.options?.[attempt.option_index];
         const expected = question.options?.[attempt.correct_index];
@@ -284,17 +286,20 @@ function calendarDayLabel(d){
 }
 function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
 function finishedEvent(e){return Boolean(e.submission)||Boolean(e.submissions?.length)||e.held===true||e.mark!==null&&e.mark!==undefined;}
-function eventStatus(e){if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
+function eventStatus(e){if(timedOut(e)&&!finishedEvent(e))return "پایان فرصت";if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
 function routeEvents(){
     const all=data?.events||[],dates=previewDates([...new Set(all.map(e=>e.date))]);
-    if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>dates.includes(e.date)&&e.available&&!finishedEvent(e))?.date||dates.at(-1);}
+    if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>dates.includes(e.date)&&e.available&&!timedOut(e)&&!finishedEvent(e))?.date||dates.at(-1);}
     const list=all.filter(e=>e.date===calendarDate).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden"));
-    if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
+    if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!timedOut(e)&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
     return list;
 }
 function eventBody(e){
     if(!e)return '<p class="empty">فعلاً مرحله‌ای برای این روز فعال نیست.</p>';
     let body=`<h2><bdi class="step-no">${String(routeEvents().indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeLabels[e.kind]}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
+    const timer=clockMarkup(e);
+    body+=timer;
+    if(timer&&(!e.deadline||timedOut(e)))return body;
     if(e.kind==="exam")return body+`<p>${eventStatus(e)}</p>`;if(e.kind==="flowchart")return body+`<p>${e.mark!==null&&e.mark!==undefined?"نمره ثبت شده: "+number(e.mark):"نمرهٔ این بخش رو مدیر آکادمی بعد از آزمون یا ارائه ثبت می‌کنه."}</p>`;
     if(e.kind==="creator"){
       const submitted=e.submissions||[], count=submitted.length;
@@ -477,7 +482,49 @@ function centerStop(){
     }
 }
 let lastTab;
+let offset=0,clockData,clockTick;
+function timedOut(x){return x?.deadline&&Date.parse(x.deadline)<=Date.now()+offset}
+function clockMarkup(x){
+ if(simulation||(!x.timer_seconds&&!x.deadline)||x.submission&&x.kind!=="creator")return "";
+ if(timedOut(x))return '<p class="countdown">فرصت پاسخ‌گویی تمام شد.</p>';
+ if(!x.available)return "";
+ return '<div class="countdown" data-clock="'+x.id+'" role="timer">در حال دریافت زمان…</div>';
+}
+async function runClock(){
+ clearInterval(clockTick);
+ const box=app.querySelector('[data-clock]');
+ if(!box||simulation)return;
+ const isEvent=!!data.events?.length;
+ const x=(isEvent?data.events:data.questions).find(row=>row.id===box.dataset.clock);
+ if(!x)return;
+ if(!x.deadline){
+   try{
+    const r=await leagueAction("player","timer_start",{id:x.id,type:isEvent?"event":"manual"});
+    if(!box.isConnected)return;
+    data=r.data;renderPlayer();
+   }catch{
+    if(box.isConnected)box.innerHTML='زمان دریافت نشد. <button class="quiet" data-action="reload">تلاش دوباره</button>';
+   }
+   return;
+ }
+ const tick=()=>{
+   if(!box.isConnected){clearInterval(clockTick);return}
+   const remaining=Math.ceil((Date.parse(x.deadline)-Date.now()-offset)/1000);
+   if(remaining<=0){
+     if(savingAnswer)return;
+     clearInterval(clockTick);
+     if(!isEvent){openPlayer();return}
+     renderPlayer();return;
+   }
+   box.classList.toggle("urgent",remaining<=10);
+   box.textContent="زمان باقی‌مانده  "+remaining+" ثانیه";
+ };
+ clockTick=setInterval(tick,250);tick();
+}
+
 function renderPlayer() {
+ if(clockData!==data){clockData=data;offset=data.server_time?Date.parse(data.server_time)-Date.now():0}
+
     const pos=playerTabs.findIndex(([key])=>key===view);
     const previous=lastTab;
     lastTab=pos;
@@ -518,7 +565,7 @@ function renderPlayer() {
        app.querySelectorAll("form button,form input,form textarea,form select,[data-action=reload],[data-action=logout]").forEach(b=>b.disabled=true);
        return;
     }
-    scheduleCalendarRefresh();
+    scheduleCalendarRefresh();runClock();
     const calendarForm=app.querySelector("#calendar-answer");
     if(calendarForm)calendarForm.addEventListener("submit",async event=>{
       event.preventDefault();if(savingAnswer)return;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);

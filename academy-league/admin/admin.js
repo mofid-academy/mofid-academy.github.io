@@ -308,7 +308,7 @@ function calendarScreen(){
       ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.map(e=>{
       const ready=e.ready, start=new Date(e.opens_at), end=new Date(e.closes_at), now=new Date();
       return [`<b class="prompt"><bdi class="step-no">${String(events.filter(x=>(x.date||x.opens_at.slice(0,10))===(e.date||e.opens_at.slice(0,10))).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden")||new Date(a.opens_at)-new Date(b.opens_at)).indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeNames[e.kind]}</b>`,html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
-      actionButton("زمان","event-time",e.id)+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
+      actionButton("زمان","event-time",e.id)+(["exam","flowchart"].includes(e.kind)?"":timerButton(e,"event"))+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
       }),"بعد از ورود برنامه، این جدول به صورت خودکار ساخته می‌شه.")}
       </section>
       <section class="panel"><div class="panel-head"><h2>پاسخ‌ها و سؤال‌های پیشنهادی (${number(entries.filter(r=>r.kind==="creator"&&!r.approved_bank_id).length)} سؤال تأییدنشده)</h2></div>
@@ -348,6 +348,16 @@ function importBank(){
       return mutate("calendar_bank",{rows},"بانک ذخیره و سؤال‌های مناسب به چالش‌ها متصل شدند.");
     });
 }
+function timerButton(item,type){
+ return actionButton("تایمر · "+(item.timer_seconds?item.timer_seconds+" ثانیه":"خاموش"),"timer-"+type,item.id)
+}
+function editTimer(id,type){
+ const item=(type==="event"?state.events:state.questions).find(x=>x.id===id);
+ editor("زمان پاسخ‌گویی",`<form><h3>${html(item.topic||item.class_name)}</h3>
+ <label>مهلت هر نفر به ثانیه<input required type="number" min="0" max="86400" step="1" name="seconds" value="${item.timer_seconds||0}"></label>
+ <p>0 یعنی بدون تایمر فردی. شمارش از اولین نمایش مرحله شروع می‌شود و با خروج متوقف نمی‌شود. مهلت عمومی هم برقرار است.</p>
+ <p>تغییر زمان برای کسانی است که هنوز تایمرشان شروع نشده است.</p>${saveButton}</form>`,v=>mutate("set_timer",{id,type,seconds:Number(v.get("seconds"))},"زمان پاسخ‌گویی ذخیره شد."));
+}
 function eventTime(id){
     const e=state.events.find(x=>x.id===id);if(!e)return;
     editor("زمان چالش",`<form><label>شروع<input type="datetime-local" name="opens_at" required value="${dateTimeField(e.opens_at)}"></label><label>پایان<input type="datetime-local" name="closes_at" required value="${dateTimeField(e.closes_at)}"></label>${saveButton}</form>`,v=>mutate("calendar_time",{id,opens_at:v.get("opens_at")+":00+03:30",closes_at:v.get("closes_at")+":00+03:30"}));
@@ -371,7 +381,7 @@ function questions() {
               `<bdi>${question.day_no} / ${question.station}</bdi>`,kinds[question.kind],html(question.class_name),
               question.format === "choice" ? "تستی" : "تشریحی",formatDate(question.opens_at),
               `<span class="status-tag ${question.is_published ? (future ? "neutral" : "") : "off"}">${question.is_published ? (future ? "زمان‌بندی شده" : "منتشر شده") : "پیش‌نویس"}</span>`,
-              number(answers.length),actionButton(answers.length ? "مشاهده" : "ویرایش","question",question.id)
+              number(answers.length),timerButton(question,"manual")+actionButton(answers.length ? "مشاهده" : "ویرایش","question",question.id)
           ];
       }),"سؤالی ثبت نشده. از «افزودن سؤال» می‌تونی اولین مرحله رو آماده کنی.")}
     </section>`;
@@ -770,6 +780,7 @@ document.addEventListener("click",async event => {
         case "question": editQuestion(id); break;
         case "schedule-import": importSchedule(); break;
         case "bank-import": importBank(); break;
+        case "timer-event": case "timer-manual": editTimer(id,action.slice(6));break;
         case "event-time": eventTime(id); break;
         case "event-grades": eventGrades(id); break;
         case "entry-grade": entryGrade(id); break;

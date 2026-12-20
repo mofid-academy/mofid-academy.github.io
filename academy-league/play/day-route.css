@@ -233,3 +233,4 @@ body.play-body .notice-row:hover{border-color:var(--flag);background:#78acf225}
  .pass .spark{animation:passLight 4s ease-in-out infinite alternate}
 }
 .flight-tabs button{position:relative;overflow:visible}.tab-glide{position:absolute;inset:0;pointer-events:none;border-radius:40px;background:#76dfff55;box-shadow:inset 0 0 10px #ffffffbb;border:1px solid #90e7ff}
+.countdown{position:sticky;top:8px;z-index:3;font-size:16px;background:#075398;color:white;padding:10px 15px;border-radius:12px;margin:12px 0;text-align:center}.countdown.urgent{background:#a2233b}
