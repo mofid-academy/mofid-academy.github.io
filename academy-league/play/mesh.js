@@ -303,7 +303,7 @@ const UNIFORMS = {
   oklab: 0.0,
   timeScale: -0.575,
 }
-const canvas=document.createElement("canvas");canvas.id="mesh";canvas.setAttribute("aria-hidden","true");document.body.prepend(canvas);const gl=canvas.getContext("webgl",{antialias:false});if(!gl)return;
+const canvas=document.createElement("canvas");canvas.id="mesh";canvas.setAttribute("aria-hidden","true");document.body.prepend(canvas);const gl=canvas.getContext("webgl",{antialias:false});if(!gl){canvas.remove();return;}
     const compile = (type, src) => {
       const s = gl.createShader(type)
       gl.shaderSource(s, src)
@@ -379,22 +379,29 @@ const canvas=document.createElement("canvas");canvas.id="mesh";canvas.setAttribu
     )
 if(!gl.getProgramParameter(program,gl.LINK_STATUS)){canvas.remove();return}
 const motion=matchMedia("(prefers-reduced-motion:reduce)");
+let speed=UNIFORMS.timeScale;
 let frame,last=-100;
 function draw(t){
  if(t-last>48){
  last=t;
- gl.uniform4f(uni.scene,canvas.width,canvas.height,t*.001*UNIFORMS.timeScale,4);
+ gl.uniform4f(uni.scene,canvas.width,canvas.height,t*.001*speed,4);
  gl.drawArrays(gl.TRIANGLES,0,3);
  }
- if(!motion.matches)frame=requestAnimationFrame(draw)
+ if(!motion.matches && !(document.body.dataset.page==="admin"&&!document.documentElement.classList.contains("daylight")))frame=requestAnimationFrame(draw)
 }
 function update(){
  cancelAnimationFrame(frame);
  const light=document.documentElement.classList.contains('daylight');
  const colors=UNIFORMS.colors.slice();
- if(light)colors.splice(0,4,[.025,.26,.61],[1,1,1],[.73,.91,1],[.18,.61,.92]);
+ if(light)colors.splice(0,4,[1,1,1],[245/255,245/255,245/255],[27/255,106/255,167/255],[87/255,210/255,244/255]);
+ speed=light?-.16:UNIFORMS.timeScale;
+ const u=light?{...UNIFORMS,scale:1.26,intensity:.56,paramA:.67,warp:.32,detail:1.824,contrast:1.195,vignette:.15,blur:.0072,grain:.042,seed:5069,rotate:156*Math.PI/180,drift:.148}:UNIFORMS;
+ gl.uniform4f(uni.shape,u.scale,u.intensity,u.paramA,u.warp);
+ gl.uniform4f(uni.surface,u.detail,u.contrast,u.brightness,u.saturation);
+ gl.uniform4f(uni.finish,u.hue,u.vignette,u.blur,u.grain);
+ gl.uniform4f(uni.transform,u.seed,u.rotate,u.drift,u.oklab);
  gl.uniform3fv(uni.colors,new Float32Array(colors.flat()));
- gl.uniform4f(uni.space,.21,-.22,0,0);
+ gl.uniform4f(uni.space,light?.09:.21,light?.15:-.22,0,0);
  const ratio=Math.min(1,1100/Math.max(innerWidth,innerHeight));
  canvas.width=Math.round(innerWidth*ratio);canvas.height=Math.round(innerHeight*ratio);
  gl.viewport(0,0,canvas.width,canvas.height);last=-100;draw(performance.now())

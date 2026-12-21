@@ -23,3 +23,18 @@ body[data-page] .winners .w1 img.classic-cup{width:min(91%,110px)}
 .daylight body[data-page] .team-standing .progress span{background:#22659a!important}
 .daylight body[data-page] .team-standing small{color:#48627a!important}
 @media(max-width:500px){body[data-page] .workspace-header .header-actions button.quiet{width:34px!important;height:34px!important}}
+.daylight body[data-page] #mesh{display:block!important;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+html:not(.daylight) body[data-page=admin] #mesh{display:none}
+body[data-page] .winners .win{--halo:#a6c5ea;position:relative;isolation:isolate}
+body[data-page] .winners .w1{--halo:#ffc341}
+body[data-page] .winners .w3{--halo:#ff9865}
+body[data-page] .winners .win::before{content:"";position:absolute;top:-9%;left:0;width:100%;height:80%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,var(--halo),transparent);opacity:.75;filter:blur(6px)}
+body[data-page] .winners .win img.classic-cup{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--halo) 60%,transparent))!important}
+body.play-body .routebox [class*="kind-"]{font-weight:750!important;font-variation-settings:"wght" 750!important}
+body.play-body nav.flight-tabs{grid-template-columns:repeat(5,1fr)!important;max-width:min(392px,94vw)!important}
+body.play-body nav.flight-tabs button{min-width:0!important;padding-inline:2px!important}
+
+.daylight body[data-page]{isolation:isolate;background:linear-gradient(145deg,#fff,#57d2f4 38%,#1b6aa7 66%,#f5f5f5) fixed!important}
+.daylight body[data-page]:not(:has(#mesh))::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 65% 27% at 35% 41%,#f5f5f5,transparent),radial-gradient(ellipse 60% 32% at 60% 70%,#57d2f4,transparent);transform:rotate(-24deg)}
+@media(prefers-reduced-motion:no-preference){.daylight body[data-page]:not(:has(#mesh))::before{animation:blueDrift 34s ease-in-out infinite alternate}}
+@keyframes blueDrift{to{transform:rotate(-14deg) translate(7%,9%) scale(1.18)}}
