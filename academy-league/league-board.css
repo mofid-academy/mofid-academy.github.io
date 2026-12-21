@@ -1,0 +1,6 @@
+.winners{display:flex;align-items:end;gap:8px;margin:22px 0}.win{flex:1;min-width:0;text-align:center;color:#cbd9ea}.win svg{width:65%;max-width:102px;filter:drop-shadow(0 4px 10px #0004)}.win>div{border:1px solid currentColor;border-radius:16px;padding:10px 3px;background:linear-gradient(145deg,#fff3,#0002);box-shadow:inset 0 2px 6px #fff3;overflow-wrap:anywhere}.win strong{display:block;font-size:13px}.w1{color:#ffda79}.w1 svg{width:85%;max-width:135px}.w1>div{padding-block:19px;background:linear-gradient(145deg,#ffdf8545,#c8911912)}.w3{color:#ffb586}.team-medal{display:flex;align-items:center;gap:7px}.team-medal svg{width:34px;height:40px}
+
+.daylight .win{color:#52657e}.daylight .w1{color:#89600c}.daylight .w3{color:#994617}
+body[data-page] .winners .win>div{background:linear-gradient(150deg,color-mix(in srgb,currentColor 16%,transparent),transparent),var(--card,transparent);box-shadow:inset 0 1px 2px #fff5,0 6px 16px #001c4410}
+body[data-page] .team-standing .team-medal img{width:clamp(28px,3vw,40px)!important}
+@media(prefers-reduced-motion:no-preference){body[data-page] .winners .win img{transition:transform .35s,filter .35s}body[data-page] .winners .win:hover img{transform:translateY(-5px) scale(1.05)}}

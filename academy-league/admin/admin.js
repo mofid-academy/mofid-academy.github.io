@@ -168,23 +168,11 @@ function tile(label, value) {
 }
 function standings(teams) {
     if (!teams.length) return '<p class="empty">تیمی ثبت نشده.</p>';
-    const ranks=[...new Set(teams.filter(t=>t.members>0&&t.total>0).map(t=>t.total))].slice(0,3);
+    const {ranked}=leagueBoard(teams);
     return teams.map(team => `<div class="team-standing">
-        <div class="team-title"><b class="team-medal">${team.members&&ranks.includes(team.total)?prize(ranks.indexOf(team.total)+1,true):""}${html(team.name)}</b><strong dir="ltr">${number(team.total)}</strong></div>
+        <div class="team-title"><b class="team-medal">${+team.members>0&&+team.total>0?rankMedal(ranked,team):""}${html(team.name)}</b><strong dir="ltr">${number(team.total)}</strong></div>
         ${progress(team.total,1000)}<small class="muted">میانگین اعضا ${number(team.member_average)} · گروهی ${number(team.team_points)} · ${number(team.members)} عضو فعال</small>
     </div>`).join("");
-}
-
-function podium(teams) {
-    const ranked = teams.filter(team => team.members > 0 && team.total > 0);
-    const topScores = [...new Set(ranked.map(team => team.total))].slice(0,3);
-    return '<div class="podium">' + [2,1,3].map(rank => {
-        const matched = ranked.filter(team => team.total === topScores[rank - 1]);
-        const label = matched.length ? matched.map(team => team.name).join("، ") : "—";
-        return `<div class="place ${rank === 1 ? "champion" : ""}">${prize(rank)}
-            <div class="place-plinth" dir="rtl">${html(label)}<strong dir="ltr">${matched.length ? number(matched[0].total) : "—"}</strong></div>
-        </div>`;
-    }).join("") + '</div>';
 }
 
 function overview() {
@@ -195,24 +183,25 @@ function overview() {
         { name: "پیشتاز", total: 744, members: 3, member_average: 454, team_points: 290 },
         { name: "توسعه", total: 687, members: 3, member_average: 402, team_points: 285 }
     ];
-    const teams = showExample ? example : state.teams;
+    const real=leagueBoard(state.teams).board;
+    const {board:teams,ranked}=leagueBoard(showExample ? example : real);
     const pending = state.responses.filter(response => response.score === null).length + (state.entries || []).filter(r=>r.score===null).length;
     return `<div class="board">
       <div class="stats">
-        ${tile("تیم‌ها",teams.length)}
-        ${tile("کارآموزان فعال",showExample ? 18 : state.members.filter(member => member.active).length)}
-        ${tile("بالاترین امتیاز تیم",teams[0]?.total || 0)}
-        ${tile("پاسخ در انتظار تصحیح",showExample ? 3 : pending)}
+        ${tile("تیم‌ها",real.length)}
+        ${tile("کارآموزان فعال",state.members.filter(member => member.active).length)}
+        ${tile("بالاترین امتیاز تیم",real[0]?.total || 0)}
+        ${tile("پاسخ در انتظار تصحیح",pending)}
       </div>
       <div class="double">
         <section class="panel">
           <div class="panel-head"><h2>سکوی قهرمانی</h2><button class="inline-button" data-action="toggle-example">${showExample ? "داده‌های لیگ" : "پیش‌نمایش سکو"}</button></div>
-          ${showExample ? '<small class="status-tag neutral">امتیازهای نمونه</small>' : ""}
-          ${podium(teams)}
+          ${showExample ? '<small class="status-tag neutral">امتیازهای نمونه · فقط در این پنل</small>' : ""}
+          ${winners(ranked)}
           <small class="muted">امتیاز هر تیم از 1000</small>
           <div class="fast"><h3>دسترسی سریع</h3>${["preview","batch","cards","audit"].map(k=>`<button class="secondary" data-action="quick" data-view="${k}">${featureTabs[k]}</button>`).join("")}</div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>رده‌بندی تیم‌ها</h2></div>${standings(teams)}</section>
+        <section class="panel"><div class="panel-head"><h2>رده‌بندی تیم‌ها${showExample?" (نمونه)":""}</h2></div>${standings(teams)}</section>
       </div>
       <section class="panel"><div class="panel-head"><h2>پیگیری‌های دوره</h2></div>
         <div class="toolbar">

@@ -127,13 +127,6 @@ function layoutLabel(){
     const shape=cardView?'<path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/>':'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>';
     return `<svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${shape}</svg>${cardView?"مسیر روز":"نمای کارتی"}`;
 }
-function winners(teams){
- const ranks=[...new Set(teams.filter(t=>+t.total>0).map(t=>+t.total))].sort((a,b)=>b-a).slice(0,3);
- return '<div class="winners" dir="ltr">'+[2,1,3].map(n=>{
- const names=teams.filter(t=>+t.total===ranks[n-1]).map(t=>html(t.name)).join("، ");
- return `<div class="win w${n}">${prize(n)}<div dir="rtl">${names||"—"}<strong>${names?number(ranks[n-1]):"جایگاه آزاد"}</strong></div></div>`;
- }).join("")+'</div>';
-}
 let view = "home";
 let day;
 let selectedStation;
@@ -334,23 +327,16 @@ function challenges(){
     const demo=data.events.some(e=>e.topic?.startsWith("آزمایشی | "));
     return dayPanel(items,dates,selected,done,demo);
 }
-function rankMedal(teams,t){
- const n=[...new Set(teams.map(x=>+x.total))].sort((a,b)=>b-a).indexOf(+t.total)+1;
- return n>0&&n<=3?prize(n,true).replaceAll("ice"+n+"m","ice"+n+"m"+t.id+"a"):"";
-}
 function league() {
     const activeTeams=(data.teams||[]).filter(t=>Number(t.members)>0);
-    const demo=data.events?.some(e=>e.topic?.startsWith("آزمایشی | "));
-    const samples={2:550,3:512,4:465,5:420};
-    const board=data.teams.map(t=>demo&&!+t.members&&!+t.total&&samples[t.id]?{...t,total:samples[t.id],sample:true}:t).sort((a,b)=>b.total-a.total);
-    const ranked=board.filter(t=>t.sample||+t.members);
+    const {board,ranked}=leagueBoard(data.teams);
     const allReady=activeTeams.length>0&&activeTeams.every(t=>t.progress!==null&&t.progress!==undefined);
     const improved=activeTeams.filter(t=>Number(t.progress)>0).sort((a,b)=>Number(b.progress)-Number(a.progress));
     const leaders=allReady&&improved.length?improved.filter(t=>Number(t.progress)===Number(improved[0].progress)):[];
-    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>${board.some(t=>t.sample)?"<small>امتیاز تیم‌های بدون عضو برای تست سکو فرضی است.</small>":""}${winners(ranked)}
+    return `<div class="panel"><p class="eyebrow" >لیگ</p><h1>رده‌بندی تیم‌ها</h1>${winners(ranked)}
        <div class="challenge-card"><span class="challenge-icon">↗</span><b>بازگشت به لیگ</b><small>${leaders.length?html(leaders.map(t=>t.name).join("، "))+" · "+number(leaders[0].progress)+" امتیاز پیشرفت":allReady?"پیشرفت مثبت ثبت نشده.":"پس از ثبت نمره آزمون اول و سوم همه اعضای تیم‌ها اعلام می‌شه."}</small></div>
-       ${board.map(team => `<div class="team-standing"><div class="team-title"><b class="team-medal">${(team.sample||+team.members)&&+team.total>0?rankMedal(ranked,team):""}${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
-        <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${team.sample?"امتیاز فرضی":number(team.members)+" عضو فعال"}${team.progress!==null&&team.progress!==undefined?" · پیشرفت "+number(team.progress):""}</small></div>`).join("")}</div>`;
+       ${board.map(team => `<div class="team-standing"><div class="team-title"><b class="team-medal">${+team.members&&+team.total>0?rankMedal(ranked,team):""}${html(team.name)}</b><strong>${number(team.total)} / 1000</strong></div>
+        <div class="progress"><span style="width:${team.total / 10}%"></span></div><small>${number(team.members)+" عضو فعال"}${team.progress!==null&&team.progress!==undefined?" · پیشرفت "+number(team.progress):""}</small></div>`).join("")}</div>`;
 }
 
 function cooperationScore(){
