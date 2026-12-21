@@ -481,6 +481,24 @@ function clockMarkup(x){
  if(!x.available)return "";
  return '<div class="countdown" data-clock="'+x.id+'" role="timer">در حال دریافت زمان…</div>';
 }
+let scoresDirty=false, updatingScores=false;
+function mergeEvent(r,id){
+ if(r.data)return r.data;
+ if(r.event?.id!==id)throw Error("request_failed");
+ return {...data,server_time:r.server_time,events:data.events.map(x=>x.id===id?r.event:x)};
+}
+async function refreshScores(){
+ if(!scoresDirty||updatingScores||simulation||view==="questions")return;
+ const initial=data;
+ updatingScores=true;
+ try{
+   const r=await leagueAction("player","snapshot",{afterAnswer:true});
+   if(initial===data && view!=="questions" && !savingAnswer){
+     data=r.data;scoresDirty=false;renderPlayer();
+   }
+ }catch{if(initial===data){toast.textContent="برای دریافت آخرین امتیازها به‌روزرسانی کن.";toast.hidden=false}}
+ finally{updatingScores=false}
+}
 async function runClock(){
  clearInterval(clockTick);
  const box=app.querySelector('[data-clock]');
@@ -490,9 +508,9 @@ async function runClock(){
  if(!x)return;
  if(!x.deadline){
    try{
-    const r=await leagueAction("player","timer_start",{id:x.id,type:isEvent?"event":"manual"});
+    const r=await leagueAction("player","timer_start",{id:x.id,type:isEvent?"event":"manual",compact:1});
     if(!box.isConnected)return;
-    data=r.data;renderPlayer(isEvent);
+    data=mergeEvent(r,x.id);renderPlayer(isEvent);
    }catch{
     if(box.isConnected)box.innerHTML='زمان دریافت نشد. <button class="quiet" data-action="reload">تلاش دوباره</button>';
    }
@@ -587,7 +605,7 @@ function renderPlayer(keepRoute=false) {
       event.preventDefault();if(savingAnswer)return;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);
       if(e.kind==="golden")unlockJet();const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
       const restore=beginSave(calendarForm);
-      try{const response=await leagueAction("player","calendar_submit",{id:e.id,answer});data=response.data;
+      try{const response=await leagueAction("player","calendar_submit",{id:e.id,answer,compact:1});data=mergeEvent(response,e.id);scoresDirty=!!response.event;
         const refreshed=routeEvents();showSaved(calendarForm,refreshed.find(x=>x.id===e.id)?.submission,e.kind==="creator");if(e.kind==="golden"&&selectedEvent===e.id&&refreshed.some(x=>x.id===e.id&&x.submission)){try{flyAway()}catch{jet.style.visibility=""}}toast.textContent=e.kind==="creator"?"سؤال ثبت شد؛ می‌تونی سؤال بعدی رو وارد کنی.":"پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);
       }catch(error){if(["player_relogin_required","player_password_change_required","session_expired","account_busy","not_a_member"].includes(error.message)){await openPlayer();return;}calendarForm.querySelector(".feedback").textContent=errorMessage(error);restore();}finally{savingAnswer=false;}
     });
@@ -624,7 +642,7 @@ app.addEventListener("click",async event => {
         }
         case "review-week": reviewWeek=Number(button.dataset.id); renderPlayer(); break;
         case "score-tab": scoreTab=button.dataset.view;renderPlayer();break;
-        case "tab": view = button.dataset.view; if(button.dataset.section)scoreTab=button.dataset.section;renderPlayer();break;
+        case "tab": view = button.dataset.view; if(button.dataset.section)scoreTab=button.dataset.section;renderPlayer();refreshScores();break;
         case "day": day = Number(button.dataset.day); selectedStation = undefined; renderPlayer(); break;
         case "calendar-day": if(!previewDates([...new Set((data.events||[]).map(e=>e.date))]).includes(button.dataset.date))break; calendarDate=button.dataset.date;selectedEvent=undefined;renderPlayer();break;
         case "calendar-event":
