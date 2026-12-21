@@ -114,8 +114,8 @@ function dayPanel(items,dates,selected,done,demo){
         const completed=finishedEvent(e),status=eventStatus(e);
         return `<button class="journey-stop challenge-card ${completed?"checked done":e.available?"available":"locked"}" data-action="calendar-event" data-id="${e.id}" aria-current="${e.id===selectedEvent}" title="${html(e.topic)} · ${status}">
          <span class="stop-symbol challenge-icon ${e.kind}">${routeSymbol(e.kind)}${completed?`<i>${routeSymbol("check")}</i>`:""}</span>
-         <span class="stop-info"><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${eventLabel(e)}</b>
-         <small class="topic">${html(e.topic)}</small><small><bdi>${shortClock(e.opens_at)}</bdi> · ${status}</small></span></button>`;
+         <span class="stop-info"><b><bdi class="step-no">${String(i+1).padStart(2,"0")}</bdi> ${html(e.topic.replace(/^آزمایشی\s*\|\s*/,""))}</b>
+         <small class="topic kind-${e.kind}">${eventLabel(e)}</small><small><bdi>${shortClock(e.opens_at)}</bdi> · ${status}</small></span></button>`;
     }).join("");
     const summary=`<bdi title="پیشرفت امروز" dir="ltr">${done} / ${items.length}</bdi><div class="progress"><span style="width:${100*done/items.length}%"></span></div>`;
     return `<div class="panel routebox daily ${cardView?"cards":""}"><div class="team-title"><h1>چالش‌های روز</h1>
@@ -305,7 +305,7 @@ function routeEvents(){
 }
 function eventBody(e){
     if(!e)return '<p class="empty">فعلاً مرحله‌ای برای این روز فعال نیست.</p>';
-    let body=`<h2><bdi class="step-no">${String(routeEvents().findIndex(x=>x.id===e.id)+1).padStart(2,"0")}</bdi> ${eventLabel(e)}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
+    let body=`<h2><bdi class="step-no">${String(routeEvents().findIndex(x=>x.id===e.id)+1).padStart(2,"0")}</bdi> ${html(e.topic.replace(/^آزمایشی\s*\|\s*/,""))}</h2><p class="muted"><span class="kind-${e.kind}">${eventLabel(e)}</span> · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
     if(e.kind==="memory"){
       const parts=e.parts||[e];
       body+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-block:12px">'+parts.map((x,i)=>'<button type="button" class="'+(x.id===e.id?'primary':'quiet')+'" style="width:auto;padding:6px 12px" data-action="calendar-event" data-id="'+x.id+'" aria-current="'+(x.id===e.id)+'">سؤال '+(i+1)+(x.submission?' ✓':timedOut(x)?' · پایان':'')+'</button>').join("")+'</div>';
@@ -319,7 +319,7 @@ function eventBody(e){
     if(e.kind==="creator"){
       const submitted=e.submissions||[], count=submitted.length;
       body+=`<p class="muted">از جزوهٔ امروزت یک سؤال چهارگزینه‌ای طرح کن و گزینهٔ صحیح را مشخص کن. ثبت سؤال‌ها فردیه و از 16:15 تا 17:00 بازه.</p>`;
-      if(count)body+=`<h3>سؤال‌های ثبت‌شده (${number(count)})</h3><div class="grade-list">${submitted.map((s,i)=>`<div><span class="prompt">${i+1}. ${html(s.answer.prompt)}</span><bdi>${s.gradestatus?"تأیید شده":s.score===null?"در انتظار بررسی":"نمره "+number(s.score)}</bdi></div>`).join("")}</div>`;
+      if(count)body+=`<h3>سؤال‌های ثبت‌شده (${number(count)})</h3><div class="grade-list">${submitted.map((s,i)=>`<div><span class="prompt">${i+1}. ${html(s.answer.prompt)} · ${html(s.answer.difficulty||"—")}</span><bdi>${s.gradestatus?"تأیید شده":s.score===null?"در انتظار بررسی":"نمره "+number(s.score)}</bdi></div>`).join("")}</div>`;
       if(!e.available)return body+`<p class="empty">${new Date(e.opens_at)>leagueNow()?"از ساعت 16:15 امکان ثبت سؤال داری.":"مهلت ثبت سؤال پایان یافته."}</p>`;
       if(count>=10)return body+'<p class="empty">سقف 10 سؤال امروز ثبت شده.</p>';
       return body+`<form id="calendar-answer" class="creator-form"><h3>${count?"ثبت سؤال بعدی":"ثبت سؤال"}</h3>
@@ -327,7 +327,7 @@ function eventBody(e){
       <fieldset class="option-box"><legend>چهار گزینهٔ سؤال</legend>
       ${[1,2,3,4].map(i=>`<label><span>گزینه ${i}</span><input name="option${i}" required maxlength="500"></label>`).join("")}</fieldset>
       <label>گزینه صحیح<select name="correct_index">${[0,1,2,3].map(i=>`<option value="${i}">${i+1}</option>`).join("")}</select></label>
-      <label>دلیل پاسخ درست<textarea name="reason" required minlength="3" maxlength="1600"></textarea></label><button class="primary" type="submit">ثبت سؤال و افزودن سؤال دیگر</button><p class="feedback" aria-live="polite"></p></form>`;
+      <label>سطح سؤال<select name="difficulty" required><option value="">انتخاب سطح</option><option>آسان</option><option>متوسط</option><option>سخت</option></select></label><label>دلیل پاسخ درست<textarea name="reason" required minlength="3" maxlength="1600"></textarea></label><button class="primary" type="submit">ثبت سؤال و افزودن سؤال دیگر</button><p class="feedback" aria-live="polite"></p></form>`;
     }
     if(e.submission){const s=e.submission;return body+(e.kind==="golden"?'<button class="quiet" data-action="replay">پخش دوباره پرواز</button>':"")+'<p class="readout">'+(s.score===null?"پاسخ ثبت شده و منتظر تصحیحه.":"امتیاز پاسخ "+number(s.score)+" / 100")+'</p>';}
     if(!e.available)return body+`<p class="empty">${eventStatus(e)}${!e.ready?"؛ منتظر وارد شدن سؤال مربوط به درس هستیم.":""}</p>`;
@@ -620,7 +620,7 @@ function renderPlayer(keepRoute=false) {
     const calendarForm=app.querySelector("#calendar-answer");
     if(calendarForm)calendarForm.addEventListener("submit",async event=>{
       event.preventDefault();if(savingAnswer)return;const values=new FormData(calendarForm), e=items.find(x=>x.id===selectedEvent);
-      if(e.kind==="golden")unlockJet();const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
+      if(e.kind==="golden")unlockJet();const answer=e.kind==="creator"?{topic:values.get("topic"),prompt:values.get("prompt"),options:[1,2,3,4].map(i=>values.get("option"+i)),correct_index:Number(values.get("correct_index")),difficulty:values.get("difficulty"),reason:values.get("reason")}:e.format==="choice"?Number(values.get("answer")):values.get("answer");
       const restore=beginSave(calendarForm);
       try{const response=await leagueAction("player","calendar_submit",{id:e.id,answer,compact:1});data=mergeEvent(response,e.id);scoresDirty=!!response.event;
         const refreshed=routeEvents();showSaved(calendarForm,refreshed.find(x=>x.id===e.id)?.submission,e.kind==="creator");if(e.kind==="golden"&&selectedEvent===e.id&&refreshed.some(x=>x.id===e.id&&x.submission)){try{flyAway()}catch{jet.style.visibility=""}}toast.textContent=e.kind==="creator"?"سؤال ثبت شد؛ می‌تونی سؤال بعدی رو وارد کنی.":"پاسخ ثبت شد.";toast.hidden=false;setTimeout(()=>{toast.hidden=true;},3500);

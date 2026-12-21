@@ -9,6 +9,8 @@ const nav = [
     {id:"courses",label:"دوره‌ها",symbol:"▤",title:"مدیریت دوره‌ها"},
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
     { id: "calendar", label: "برنامه هفتگی", symbol: "▦", title: "برنامه کلاس‌ها و چالش‌ها" },
+    {id:"grades",label:"نمره‌ها",title:"مدیریت نمره‌ها"},
+    {id:"bank",label:"بانک سؤالات",title:"بانک سؤالات"},
     { id: "cooperation", label: "همکاری تیمی", symbol: "♧", title: "ارزیابی همکاری تیمی" },
     { id: "rounds", label: "مرحله‌های دستی", symbol: "◇", title: "مرحله‌های دستی" },
     { id: "reports", label: "گزارش‌ها", symbol: "▥", title: "گزارش‌های لیگ" },
@@ -334,7 +336,7 @@ function calendarScreen(){
       ${table(["چالش","فرد / تیم","پاسخ","نمره","مدیریت"],entries.map(r=>{
       const e=events.find(e=>e.id===r.event_id),answer=r.kind==="creator"?r.answer.prompt:typeof r.answer==="number"?"گزینه "+(r.answer+1):String(r.answer);
       return [challengeNames[r.kind],html(memberName(r.member_id))+(r.kind==="creator"?" · "+html(teamName(r.team_id)):""),html(answer.slice(0,120)),r.score===null?"منتظر تصحیح":number(r.score),
-      (r.kind==="creator"||e?.bank_id&&bank.find(b=>b.id===e.bank_id)?.format==="essay"?actionButton("بررسی و نمره","entry-grade",r.id):"")+(r.kind==="creator"&&!r.approved_bank_id?actionButton("تأیید برای بانک","entry-approve",r.id):r.approved_bank_id?"تأیید شده":"")];
+      actionButton("بررسی و نمره","entry-grade",r.id)+(r.kind==="creator"&&!r.approved_bank_id?actionButton("تأیید برای بانک","entry-approve",r.id):r.approved_bank_id?"تأیید شده":"")];
       }),"هنوز پاسخی ثبت نشده.")}
       </section></div>`;
 }
@@ -385,10 +387,10 @@ function eventGrades(id){
     const e=state.events.find(x=>x.id===id),mark=state.mark_types.find(x=>x.code===e?.mark_code&&x.scope==="member");if(!mark)return;
     editor(html(mark.title),`<form><p>سقف نمره ${mark.max_points}</p><div class="form-grid">${state.members.filter(m=>m.active).map(m=>`<label>${html(m.name)}<input type="number" step=".01" min="0" max="${mark.max_points}" name="${m.id}" value="${m.marks[mark.code]??""}" dir="ltr"></label>`).join("")}</div>${saveButton}</form>`,v=>mutate("calendar_marks",{code:mark.code,rows:[...v].filter(([,n])=>n!=="").map(([id,n])=>({id,points:Number(n)}))}));
 }
-function entryGrade(id){const r=state.entries.find(x=>x.id===id);if(!r)return;const answer=r.kind==="creator"?[r.answer.topic,r.answer.prompt,...r.answer.options.map((x,i)=>(i+1)+". "+x), "پاسخ "+(r.answer.correct_index+1),r.answer.reason].join("\n"):String(r.answer);
+function entryGrade(id){const r=state.entries.find(x=>x.id===id);if(!r)return;const b=state.bank.find(b=>b.id===state.events.find(e=>e.id===r.event_id)?.bank_id);const answer=r.kind==="creator"?[r.answer.difficulty||"—",r.answer.topic,r.answer.prompt,...r.answer.options.map((x,i)=>(i+1)+". "+x), "پاسخ "+(r.answer.correct_index+1),r.answer.reason].join("\n"):[b?.prompt,typeof r.answer==="number"?"گزینه "+(r.answer+1)+" · "+b?.options?.[r.answer]:r.answer].join("\n");
     editor("بررسی پاسخ",`<form><p class="readout" style="white-space:pre-wrap">${html(answer)}</p><label>نمره از 100<input name="score" type="number" min="0" max="100" step=".01" required value="${r.score??""}"></label>${saveButton}</form>`,v=>mutate("calendar_grade",{id,score:Number(v.get("score"))}));
 }
-function entryApprove(id){const r=state.entries.find(x=>x.id===id);if(!r)return;editor("تأیید برای بانک",`<form><h3>${html(r.answer.prompt)}</h3><ol>${r.answer.options.map((x,i)=>`<li>${html(x)} ${i===Number(r.answer.correct_index)?'<span class="status-tag">پاسخ صحیح</span>':""}</li>`).join("")}</ol><p class="readout">${html(r.answer.reason)}</p><label>نوع بانک<select name="kind"><option value="memory">حافظه بازار سرمایه</option><option value="mistake">غلطشو پیدا کن</option><option value="golden">سؤال طلایی</option></select></label>${saveButton}</form>`,v=>mutate("calendar_approve",{id,kind:v.get("kind")}));}
+function entryApprove(id){const r=state.entries.find(x=>x.id===id);if(!r)return;editor("تأیید برای بانک",`<form><small>سطح · ${html(r.answer.difficulty||"—")}</small><h3>${html(r.answer.prompt)}</h3><ol>${r.answer.options.map((x,i)=>`<li>${html(x)} ${i===Number(r.answer.correct_index)?'<span class="status-tag">پاسخ صحیح</span>':""}</li>`).join("")}</ol><p class="readout">${html(r.answer.reason)}</p><label>نوع بانک<select name="kind"><option value="memory">حافظه بازار سرمایه</option><option value="mistake">غلطشو پیدا کن</option><option value="golden">سؤال طلایی</option></select></label>${saveButton}</form>`,v=>mutate("calendar_approve",{id,kind:v.get("kind")}));}
 
 function questions() {
     return `<section class="panel">
@@ -573,7 +575,7 @@ function render() {
         lastCourse=liveCourse()?.id;search="";teamFilter="";showExample=false;panels={calendar:0,people:0};
     }
     const title = nav.find(item => item.id === screen).title;
-    const content = { tools:toolbox, courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
+    const content = { grades:gradeBook,bank:questionBank,tools:toolbox, courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
     app.innerHTML = `<div class="shell">
       <div class="body-column">
@@ -586,11 +588,11 @@ function render() {
       </div>
       <nav class="rail" aria-label="منوی مدیریت">
         <span class="rail-mark">مدیریت لیگ</span>
-        ${nav.map(item => `<button type="button" class="rail-button" data-action="navigate" data-view="${item.id}" ${screen === item.id ? 'aria-current="page"' : ""}>${cockpitIcon(item.id)}${item.label}</button>`).join("")}
+        ${nav.map(item => `<button type="button" class="rail-button" data-action="navigate" data-view="${item.id}" ${screen === item.id ? 'aria-current="page"' : ""}>${cockpitIcon(({grades:"reports",bank:"courses"})[item.id]||item.id)}${item.label}</button>`).join("")}
         <a class="rail-footer" href="${LEAGUE_ROOT}">سایت لیگ</a>
       </nav>
     </div>`;
-    cockpitRender();
+    cockpitRender();screenFilters();
 }
 
 function editor(title, form, callback) {
@@ -704,9 +706,9 @@ function editQuestion(id) {
 function gradeEssay(id, questionId) {
     const response = state.responses.find(row => row.member_id === id && row.question_id === questionId);
     const question = state.questions.find(row => row.id === questionId);
-    if (!response || !question || response.response === null) return;
+    if (!response || !question ) return;
     editor("تصحیح پاسخ · " + html(memberName(id)), `<form>
-      <p class="prompt">${html(question.prompt)}</p><p class="readout">${html(response.response)}</p>
+      <p class="prompt">${html(question.prompt)}</p><p class="readout">${html(response.response??("گزینه "+(response.option_index+1)))}</p>
       <label>نمره از 100<input name="score" type="number" required min="0" max="100" step=".01" value="${response.score ?? ""}" dir="ltr"></label>
       ${saveButton}</form>`,values => mutate("essay_grade",{member_id:id,question_id:questionId,score:Number(values.get("score"))}));
 }
@@ -805,6 +807,7 @@ document.addEventListener("click",async event => {
         case "event-time": eventTime(id); break;
         case "event-grades": eventGrades(id); break;
         case "entry-grade": entryGrade(id); break;
+        case "bank-detail":bankDetail(id);break;
         case "entry-approve": entryApprove(id); break;
         case "grade": gradeEssay(id,question); break;
         case "export": exportCSV(); break;
@@ -837,3 +840,60 @@ dialog.addEventListener("cancel",event => { if (saving) event.preventDefault(); 
 })();
 
 
+
+function gradeBook(){
+ const types=state.mark_types.filter(x=>x.scope==="member");
+ const people=state.members.map(m=>[html(m.name),html(state.teams.find(t=>t.id===m.team_id)?.name||"—"),...types.map(t=>m.marks?.[t.code]??"—"),actionButton("ثبت یا ویرایش","member-marks",m.id)]);
+ const rows=state.entries.map(r=>{
+ const e=state.events.find(x=>x.id===r.event_id);
+ return [html(memberName(r.member_id)),html(e?.session_date||"—"),html(e?.topic||r.answer?.topic||"—"),challengeNames[r.kind],r.score??"منتظر تصحیح",actionButton("بررسی و ویرایش","entry-grade",r.id)]
+ });
+ for(const r of state.responses){
+ const q=state.questions.find(x=>x.id===r.question_id);
+ if(q)rows.push([html(memberName(r.member_id)),"روز "+q.day_no,html(q.class_name||q.prompt),kinds[q.kind]||"دستی",r.score??"منتظر تصحیح",r.response==null?"تستی · خودکار":'<button class="inline-button" data-action="grade" data-id="'+r.member_id+'" data-question="'+q.id+'">ویرایش</button>'])
+ }
+ return '<div class="board"><section class="panel"><h2>آزمون‌ها و فلوچارت‌ها</h2>'+table(["کارآموز","تیم",...types.map(t=>html(t.title)),"نمره‌ها"],people,"کارآموزی ثبت نشده.")+'</section><section class="panel"><h2>نمرهٔ پاسخ‌ها</h2><p class="muted">نمره از ۱۰۰ است. امتیاز تیم در حافظه با مشارکت محاسبه می‌شود.</p>'+table(["کارآموز","تاریخ","کلاس","چالش","نمره","مدیریت"],rows,"هنوز پاسخی ثبت نشده.")+'</section></div>'
+}
+function questionBank(){
+ const proposals=state.entries.filter(r=>r.kind==="creator");
+ const origin=new Map(proposals.filter(r=>r.approved_bank_id).map(r=>[r.approved_bank_id,r]));
+ const rows=state.bank.map(b=>{
+ const r=origin.get(b.id);
+ return [r?"کارآموز":"آکادمی",r?html(memberName(r.member_id)):"آکادمی",html(b.topic),challengeNames[b.kind],html(r?.answer?.difficulty||"—"),html(b.prompt),actionButton("مشاهده","bank-detail",b.id)]
+ });
+ return '<div class="board"><section class="panel"><div class="panel-head"><h2>بانک سؤالات</h2><button class="primary" data-action="bank-import">افزودن سؤال آکادمی</button></div>'+table(["منبع","طراح","درس","نوع","سطح","سؤال","جزئیات"],rows,"بانک هنوز خالی است.")+'</section><section class="panel"><h2>سؤال‌های طراحی‌شده توسط کارآموزان</h2>'+table(["طراح","درس","سطح","سؤال","وضعیت","بررسی"],proposals.map(r=>[html(memberName(r.member_id)),html(r.answer.topic),html(r.answer.difficulty||"—"),html(r.answer.prompt),r.approved_bank_id?"تأیید شده":"در انتظار بررسی",r.approved_bank_id?actionButton("مشاهده","bank-detail",r.approved_bank_id):actionButton("بررسی و تأیید","entry-approve",r.id)]),"هنوز پیشنهادی ثبت نشده.")+'</section></div>'
+}
+function bankDetail(id){
+ const b=state.bank.find(x=>x.id===id);
+ if(b)editor("جزئیات سؤال",'<p>'+html(b.prompt)+'</p><ol>'+b.options.map((v,i)=>'<li>'+html(v)+(i===b.correct_index?" ✓":"")+'</li>').join("")+'</ol>')
+}
+function screenFilters(){
+ const root=app.querySelector("#screen");
+ if(!root)return;
+ const targets=[...root.querySelectorAll('tbody tr,.team-standing,.tile,.lab-tabs button,.lab-bar,#course-access~section>div,.fast button,.win,.grade-list>div,.challenge-card')];
+ const panels=[...root.querySelectorAll("section.panel")];
+ if(screen==="courses")targets.length=0;
+ const pool=targets.length?targets:panels;
+ const wrap=document.createElement("div");wrap.className="toolbar";wrap.style.marginBottom="14px";
+ wrap.innerHTML='<input type="search" placeholder="فیلتر این بخش…" aria-label="فیلتر این بخش" style="flex:1;min-width:140px"><select aria-label="ستون فیلتر" style="width:auto;max-width:45%"><option value="">همه ستون‌ها</option></select><button class="inline-button" type="button">پاک کردن</button>';
+ const [input,select,clear]=wrap.children;
+ const headers=new Set([...root.querySelectorAll("th")].map(x=>x.textContent.trim()).filter(Boolean));
+ for(const name of headers)select.add(new Option(name,name));
+ select.hidden=!headers.size;
+ const category=document.createElement("select");
+ category.style.cssText="width:auto;max-width:50%";
+ category.setAttribute("aria-label","فیلتر سریع");
+ const categories=screen==="bank"?["آسان","متوسط","سخت","آکادمی","در انتظار بررسی","تأیید شده"]:screen==="grades"?["منتظر تصحیح",...Object.values(challengeNames)]:screen==="calendar"?Object.values(challengeNames):[];
+ category.add(new Option("همه موارد",""));for(const v of categories)category.add(new Option(v,v));
+ if(categories.length)wrap.insertBefore(category,clear);
+ const norm=v=>latinDigits(v).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]/g,"").toLowerCase();
+ const apply=()=>{
+ for(const row of (targets.length?root.querySelectorAll("tbody tr,.team-standing,.tile,.lab-tabs button,.lab-bar,#course-access~section>div,.fast button,.win,.grade-list>div,.challenge-card"):pool)){
+ const col=select.value&&row.cells?[...row.closest("table").querySelectorAll("th")].findIndex(x=>x.textContent.trim()===select.value):-1;
+ const txt=select.value?row.cells?.[col]?.textContent||"":row.textContent;
+ row.style.display=norm(row.textContent).includes(norm(category.value))&&norm(txt).includes(norm(input.value))?"":"none";
+ }
+ };
+ input.oninput=select.onchange=category.onchange=apply;clear.onclick=()=>{input.value=select.value=category.value="";apply()};
+ root.prepend(wrap)
+}
