@@ -1,0 +1,25 @@
+body[data-page] .workspace-header .header-actions button.quiet{position:relative;display:grid!important;place-items:center;padding:0!important;min-width:34px!important;width:38px!important;height:38px!important;min-height:34px!important;border-radius:10px!important;background:#102b49!important;color:#f6dfac!important;border:1px solid #ffffff38!important;box-shadow:none!important;filter:none!important}
+.daylight body.play-body .workspace-header .header-actions button.quiet{background:#fff!important;color:#153553!important;border-color:#bccfe1!important}
+body[data-page] .workspace-header .header-actions button.quiet:is(:hover,:focus-visible){outline:2px solid #c29a54;outline-offset:1px}
+body[data-page] .header-actions button.quiet i,body[data-page] .header-actions button.quiet::before,body[data-page] .header-actions button.quiet::after{display:none!important}
+body[data-page] .header-actions button.quiet svg{color:inherit!important;stroke:currentColor!important;stroke-width:1.75!important;fill:none!important;filter:none!important;transform:none!important;width:19px!important;height:19px!important}
+body[data-page] .header-actions button .arrow{stroke:currentColor!important}
+body[data-page] .header-actions button.tone i:first-child{display:block!important;position:static!important;opacity:1!important;width:19px!important;height:19px!important;transform:none!important;background:currentColor!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 3a9 9 0 0 0 0 18Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.daylight .tone i:first-child{rotate:180deg}
+body.play-body .flight-interface nav.flight-tabs{background:#0c2543!important;border:1px solid #465970!important;box-shadow:0 6px 20px #051c3930!important;border-radius:32px!important}
+body.play-body .flight-tabs::before,body.play-body .flight-tabs button::after{display:none!important}
+body.play-body .flight-tabs button[data-action=tab]{color:#e7c78c!important;background:none!important;box-shadow:none!important;border:0!important}
+body.play-body .flight-tabs button[aria-current=page]{color:#ffedc7!important;background:#ffffff18!important;box-shadow:inset 0 -3px #dfb870!important;border-radius:16px!important}
+body.play-body .flight-tabs button svg{display:block!important;filter:none!important}
+body[data-page] .winners .win img.classic-cup{display:block;margin:0 auto 6px;width:min(78%,84px);filter:drop-shadow(0 4px 4px #07172829)!important}
+body[data-page] .winners .w1 img.classic-cup{width:min(91%,110px)}
+.daylight body[data-page] .winners .win{--edge:#93a6ba;color:#193759}
+.daylight body[data-page] .winners .w1{--edge:#c99739}
+.daylight body[data-page] .winners .w3{--edge:#b97b54}
+.daylight body[data-page] .winners .win>div{background:white!important;border:1px solid #d6e1ec!important;border-top:3px solid var(--edge)!important;border-radius:10px!important;box-shadow:0 3px 9px #13305b09!important}
+.daylight body[data-page] .winners .w1>div{background:#fffbf1!important}
+.daylight body[data-page] .winners strong{color:#304a68;font-size:15px}
+.daylight body[data-page] .team-standing{background:white!important;border:1px solid #d7e2ec!important;border-radius:12px!important;box-shadow:none!important;color:#102f52!important;padding:13px 16px!important;margin-block:9px}
+.daylight body[data-page] .team-standing .progress span{background:#22659a!important}
+.daylight body[data-page] .team-standing small{color:#48627a!important}
+@media(max-width:500px){body[data-page] .workspace-header .header-actions button.quiet{width:34px!important;height:34px!important}}

@@ -6,7 +6,7 @@ function winners(teams){
  const ranks=[...new Set(teams.filter(t=>+t.total>0).map(t=>+t.total))].sort((a,b)=>b-a).slice(0,3);
  return '<div class="winners" dir="ltr">'+[2,1,3].map(n=>{
  const names=teams.filter(t=>+t.total===ranks[n-1]).map(t=>html(t.name)).join("، ");
- return `<div class="win w${n}">${prize(n)}<div dir="rtl">${names||"—"}<strong>${names?number(ranks[n-1]):"جایگاه آزاد"}</strong></div></div>`;
+ return `<div class="win w${n}"><img class="classic-cup" alt="رتبه ${n}" src="../icons/classic-${["gold","silver","bronze"][n-1]}.svg"><div dir="rtl">${names||"—"}<strong>${names?number(ranks[n-1]):"جایگاه آزاد"}</strong></div></div>`;
  }).join("")+'</div>';
 }
 function rankMedal(teams,t){

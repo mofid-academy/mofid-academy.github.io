@@ -69,8 +69,8 @@ function setTone(light){
  b.setAttribute("aria-pressed",String(light));b.title=light?"حالت تیره":"حالت روشن";b.setAttribute("aria-label",b.title)}
 }
 function navIcon(k){
- const asset={home:"home",questions:"checklist",league:"trophy",score:"ranking"}[k];
- if(asset)return `<img alt="" width="39" height="39" src="../icons/${asset}.webp">`;
+ const solid={home:"M1 11L12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1Z",league:"M5 2h14v2h4c0 6-2 9-6 9l-4 3v3h4v3H7v-3h4v-3l-4-3C3 13 1 10 1 4h4zm0 4H3q0 4 3 5zm14 0-1 5q3-1 3-5Z",score:"M2 13h5v9H2zM10 8h5v14h-5zM18 2h5v20h-5z",questions:"M8 4a4 4 0 0 1 8 0h5v19H3V4zm2 0h4a2 2 0 0 0-4 0zM5 6v15h14V6h-3v2H8V6zm2 8 1.5-1.5 2.5 2.4 5-5 1.5 1.5L11 18Z"};
+ if(solid[k])return '<svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" fill-rule="evenodd" d="'+solid[k]+'"/></svg>';
  const d={home:"M3 10 12 3 21 10V21H15V14H9V21H3Z",questions:"M5 4H19V20H5Z M8 9L10 11 15 6 M8 15H16",league:"M6 3H18V9A6 6 0 0 1 6 9Z M6 5H2Q2 12 7 12 M18 5H22Q22 12 17 12 M12 15V20 M7 21H17",score:"M3 21V13H7V21ZM10 21V4H14V21ZM17 21V9H21V21Z",moon:"M20 15A9 9 0 0 1 9 3A9.5 9.5 0 1 0 20 15Z",sun:"M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"};
  return '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d[k]+'"/></svg>';
 }
