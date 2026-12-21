@@ -16,7 +16,7 @@ function achievements(){
 }
 function liveNotices(){
  const now=leagueNow().getTime(),today=todayTehran();
- return (data.events||[]).flatMap(e=>{
+ return groupLessons(data.events||[]).flatMap(e=>{
    const start=Date.parse(e.opens_at)-now,end=Date.parse(e.closes_at)-now;
    if(timedOut(e)||!e.ready||finishedEvent(e)||["exam","flowchart"].includes(e.kind)||!(end>0)||start>900000)return [];
    const group=start>0?2:end<=900000?0:1;
@@ -278,20 +278,37 @@ function calendarDayLabel(d){
     return new Intl.DateTimeFormat("fa-IR-u-nu-latn",{timeZone:"Asia/Tehran",weekday:"long",month:"long",day:"numeric"}).format(new Date(d+"T12:00:00+03:30"));
 }
 function shortClock(value){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
-function finishedEvent(e){return Boolean(e.submission)||Boolean(e.submissions?.length)||e.held===true||e.mark!==null&&e.mark!==undefined;}
-function eventLabel(e){return e.kind==="memory"&&e.pre_no?"حافظه · پیش‌آزمون "+e.pre_no+" از ۳":challengeLabels[e.kind]}
-function eventStatus(e){if(e.kind==="memory"&&e.submission)return "انجام شده";if(timedOut(e)&&!finishedEvent(e))return "پایان فرصت";if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
+function finishedEvent(e){if(e.parts)return e.parts.every(finishedEvent);return Boolean(e.submission)||Boolean(e.submissions?.length)||e.held===true||e.mark!==null&&e.mark!==undefined;}
+function eventLabel(e){return challengeLabels[e.kind]}
+function groupLessons(rows,selected){
+ const groups=new Map(),out=[];
+ for(const e of rows){
+   if(e.kind!=="memory"){out.push(e);continue}
+   const key=e.session_key||[e.date,e.topic,e.opens_at].join("|");
+   if(!groups.has(key)){const group=[];groups.set(key,group);out.push(group)}
+   groups.get(key).push(e);
+ }
+ return out.map(g=>{
+   if(!Array.isArray(g))return g;
+   g.sort((a,b)=>a.pre_no-b.pre_no);
+   const active=g.find(x=>x.id===selected)||g.find(x=>x.available&&!finishedEvent(x)&&!timedOut(x))||g.find(x=>!finishedEvent(x)&&!timedOut(x))||g[0];
+   return {...active,parts:g};
+ })
+}
+function eventStatus(e){if(e.parts)return e.parts.filter(finishedEvent).length+" از "+e.parts.length+" پاسخ";if(e.kind==="memory"&&e.submission)return "انجام شده";if(timedOut(e)&&!finishedEvent(e))return "پایان فرصت";if(e.kind==="exam")return e.held||new Date(e.closes_at)<=leagueNow()?"برگزار شد":new Date(e.opens_at)>leagueNow()?"در انتظار برگزاری":"در حال برگزاری";if(e.kind==="creator"&&(e.submissions||[]).length)return number(e.submissions.length)+" سؤال ثبت شده";if(finishedEvent(e))return e.submission&&e.submission.score===null?"در انتظار تصحیح":"انجام شده";if(!e.ready)return "منتظر سؤال";if(new Date(e.opens_at)>leagueNow())return "هنوز باز نشده";if(e.kind==="exam"||e.kind==="flowchart")return "در انتظار ثبت نمره";if(new Date(e.closes_at)<=leagueNow())return "پایان مهلت";return "آماده";}
 function routeEvents(){
     const all=data?.events||[],dates=previewDates([...new Set(all.map(e=>e.date))]);
     if(!dates.includes(calendarDate)){const today=todayTehran();calendarDate=dates.includes(today)?today:dates.find(x=>x>=today)||all.find(e=>dates.includes(e.date)&&e.available&&!timedOut(e)&&!finishedEvent(e))?.date||dates.at(-1);}
-    const list=all.filter(e=>e.date===calendarDate).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden"));
+    const list=groupLessons(all.filter(e=>e.date===calendarDate),selectedEvent).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden"));
     if(!list.some(e=>e.id===selectedEvent))selectedEvent=(list.find(e=>e.available&&!timedOut(e)&&!finishedEvent(e))||list.find(e=>!finishedEvent(e))||list[0])?.id;
     return list;
 }
 function eventBody(e){
     if(!e)return '<p class="empty">فعلاً مرحله‌ای برای این روز فعال نیست.</p>';
-    let body=`<h2><bdi class="step-no">${String(routeEvents().indexOf(e)+1).padStart(2,"0")}</bdi> ${eventLabel(e)}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
+    let body=`<h2><bdi class="step-no">${String(routeEvents().findIndex(x=>x.id===e.id)+1).padStart(2,"0")}</bdi> ${eventLabel(e)}</h2><p class="muted">${html(e.topic)} · ${shortClock(e.opens_at)} – ${shortClock(e.closes_at)}</p>`;
     if(e.kind==="memory"){
+      const parts=e.parts||[e];
+      body+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-block:12px">'+parts.map((x,i)=>'<button type="button" class="'+(x.id===e.id?'primary':'quiet')+'" style="width:auto;padding:6px 12px" data-action="calendar-event" data-id="'+x.id+'" aria-current="'+(x.id===e.id)+'">سؤال '+(i+1)+(x.submission?' ✓':timedOut(x)?' · پایان':'')+'</button>').join("")+'</div>';
       if(e.submission)return body+'<p class="readout">پاسخت ثبت شد و در امتیاز مشارکت تیم حساب می‌شه.</p>';
       body+='<p class="muted">پیش‌آزمون همین کلاس · امتیاز تیم با ثبت پاسخ محاسبه می‌شه، حتی اگر گزینه‌ات اشتباه باشه.</p>';
     }
@@ -554,14 +571,14 @@ function renderPlayer(keepRoute=false) {
     const list=app.querySelector(".daily .journey-list");
     const area=app.querySelector(".daily .event-body");
     const partial=keepRoute===true && view==="questions" && area && list && items.length &&
-      list.children.length===items.length && items.every((e,i)=>list.children[i].dataset.id===e.id);
+      list.children.length===items.length && items.every((e,i)=>(list.children[i].dataset.id===e.id||e.parts?.some(x=>x.id===list.children[i].dataset.id)));
     if(partial){
       const next=document.createElement("template");
       next.innerHTML=content;
       const root=next.content;
       const scroll=list.scrollTop;
       root.querySelectorAll(".journey-stop").forEach((fresh,i)=>{
-        const stop=list.children[i];
+        const stop=list.children[i];stop.dataset.id=fresh.dataset.id;
         stop.setAttribute("aria-current",fresh.getAttribute("aria-current"));
         if(stop.title!==fresh.title || stop.className!==fresh.className){
           stop.title=fresh.title;

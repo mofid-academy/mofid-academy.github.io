@@ -283,24 +283,24 @@ function scheduleDate(raw) {
 function scheduleTime(raw) {const s=latinDigits(raw.trim()),m=s.match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)throw Error("invalid_schedule");return m[1].padStart(2,"0")+":"+m[2];}
 function separatedRows(value){return value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>(line.includes("\t")?line.split("\t"):line.split("|")).map(x=>x.trim()));}
 function preSlots(s){
- return state.events.filter(e=>e.kind==="memory"&&e.event_key?.split(":")[0]===s.id).sort((a,b)=>a.event_key.localeCompare(b.event_key));
+ return state.events.filter(e=>e.kind==="memory"&&e.event_key?.split(":")[0]===s.id).sort((a,b)=>a.event_key.localeCompare(b.event_key,"en",{numeric:true}));
 }
 function preCells(s){
  if(s.kind!=="class")return ["—","—"];
  const slots=preSlots(s), n=slots.filter(e=>e.bank_id).length;
- const controls=(s.pre_enabled?"فعال":"خاموش")+" · "+n+" از ۳ "+actionButton(s.pre_enabled?"خاموش کن":"فعال کن","pre-toggle",s.id)+actionButton(n===3?"مرور سؤال‌ها":"تکمیل سؤال‌ها","pre-fill",s.id);
+ const controls=(s.pre_enabled?"فعال":"خاموش")+" · "+n+" سؤال "+actionButton(s.pre_enabled?"خاموش کن":"فعال کن","pre-toggle",s.id)+actionButton("مرور و افزودن سؤال","pre-fill",s.id);
  const end=state.events.find(e=>e.event_key===s.id+":mistake");
  const scores=e=>new Map(state.entries.filter(r=>r.event_id===e?.id&&r.score!=null).map(r=>[r.member_id,Number(r.score)]));
- const before=slots.map(scores), after=scores(end);
- const paired=[...after.keys()].filter(id=>before.length===3&&before.every(m=>m.has(id)));
+ const before=slots.filter(e=>e.bank_id).map(scores), after=scores(end);
+ const paired=[...after.keys()].filter(id=>before.length>0&&before.every(m=>m.has(id)));
  if(!paired.length)return [controls,"هنوز پاسخ کامل نداریم"];
- const pre=paired.reduce((sum,id)=>sum+before.reduce((v,m)=>v+m.get(id),0),0)/(3*paired.length);
+ const pre=paired.reduce((sum,id)=>sum+before.reduce((v,m)=>v+m.get(id),0),0)/(before.length*paired.length);
  const post=paired.reduce((sum,id)=>sum+after.get(id),0)/paired.length;
  return [controls,"قبل "+number(pre.toFixed(1))+"٪ · بعد "+number(post.toFixed(1))+"٪<br>تغییر <bdi>"+(post>pre?"+":"")+number((post-pre).toFixed(1))+"</bdi> واحد درصد · "+paired.length+" نفر"];
 }
 function preFill(id){
- const s=state.calendar.find(x=>x.id===id), slots=preSlots(s), missing=slots.filter(e=>!e.bank_id);
- let form="<form><p>"+html(s.subject)+" · "+html(s.session_date)+"</p>";
+ const s=state.calendar.find(x=>x.id===id), existing=preSlots(s), missing=[existing.find(e=>!e.bank_id)||{topic:s.subject}], slots=[...existing.filter(e=>e.bank_id),...missing];
+ let form="<form><p>"+html(s.subject)+" · "+html(s.session_date)+"</p><p>برای هر سؤال جدید، فرم پایین رو پر کن و ذخیره کن. برای افزودن سؤال بعدی دوباره همین پنجره رو باز کن.</p>";
  slots.forEach((e,i)=>{
  const b=state.bank.find(x=>x.id===e.bank_id);
  form+="<h3>سؤال "+(i+1)+"</h3>";
@@ -316,7 +316,7 @@ function calendarScreen(){
     const events=state.events||[], bank=state.bank||[], sessions=state.calendar||[], entries=state.entries||[];
     return `<div class="board">
       <section class="panel"><div class="panel-head"><h2>برنامهٔ هفتگی</h2><button class="primary" data-action="schedule-import">وارد کردن برنامه</button></div>
-      <p class="muted">برنامهٔ کلاس‌ها رو یک‌بار ثبت کن. پیش‌آزمون حافظه در ۱۰ دقیقه اول هر کلاس به وقت تهران با ۳ سؤال چهارگزینه‌ای فعال می‌شه. برای هر سؤال ۶۰ ثانیه فرصت هست. زمان رو از بخش چالش‌ها تغییر بده. امتیاز تیم بر اساس مشارکته.</p><p class="muted">مقایسه فقط برای کسانیه که به هر ۳ سؤال و «غلطشو پیدا کن» همین جلسه پاسخ دادن و تصحیح شدن. اختلاف درصدها به سختی سؤال‌ها هم بستگی داره.</p>
+      <p class="muted">برنامهٔ کلاس‌ها رو یک‌بار ثبت کن. پیش‌آزمون حافظه در ۱۰ دقیقه اول هر کلاس به وقت تهران با یک یا چند سؤال چهارگزینه‌ای فعال می‌شه. برای هر سؤال ۶۰ ثانیه فرصت هست. زمان رو از بخش چالش‌ها تغییر بده. امتیاز تیم بر اساس مشارکته.</p><p class="muted">مقایسه فقط برای کسانیه که به همهٔ سؤال‌ها و «غلطشو پیدا کن» همین جلسه پاسخ دادن و تصحیح شدن. اختلاف درصدها به سختی سؤال‌ها هم بستگی داره.</p>
       ${table(["تاریخ","ساعت","موضوع","نوع","پیش‌آزمون حافظه","مقایسه یادگیری"],sessions.map(s=>[html(s.session_date),html(s.start_time.slice(0,5)+" – "+s.end_time.slice(0,5)),html(s.subject),({class:"کلاس",exam:"آزمون دوره‌ای",final:"آزمون نهایی"})[s.kind],...preCells(s)]),"هنوز برنامه‌ای وارد نشده.")}
       </section>
       <section class="panel"><div class="panel-head"><h2>بانک سؤال</h2><button class="primary" data-action="bank-import">وارد کردن سؤالات</button></div>
@@ -324,7 +324,7 @@ function calendarScreen(){
       ${table(["موضوع","نوع","سؤال","وضعیت"],bank.map(b=>[html(b.topic),challengeNames[b.kind],`<span class="prompt">${html(b.prompt.slice(0,100))}</span>`,entries.some(r=>r.approved_bank_id===b.id)?"تأییدشده برای دوره بعد":events.some(e=>e.bank_id===b.id)?"اختصاص داده شده":"آماده"]),"هنوز سؤال واقعی ثبت نشده.")}
       </section>
       <section class="panel"><div class="panel-head"><h2>چالش‌های تولیدشده</h2></div>
-      ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.map(e=>{
+      ${table(["چالش","درس","شروع / پایان","وضعیت","مدیریت"],events.filter(e=>e.kind!=="memory"||e.bank_id).map(e=>{
       const ready=e.ready, start=new Date(e.opens_at), end=new Date(e.closes_at), now=new Date();
       return [`<b class="prompt"><bdi class="step-no">${String(events.filter(x=>(x.date||x.opens_at.slice(0,10))===(e.date||e.opens_at.slice(0,10))).sort((a,b)=>Number(a.kind==="golden")-Number(b.kind==="golden")||new Date(a.opens_at)-new Date(b.opens_at)).indexOf(e)+1).padStart(2,"0")}</bdi> ${challengeNames[e.kind]} ${e.kind==="memory"?(e.event_key.split(":")[2]||1):""}</b>`,html(e.topic),html(formatDate(e.opens_at)+" – "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).format(end)),e.kind==="memory"&&!e.pre_live?"غیرفعال یا ناقص":!ready?"منتظر بانک سؤال":end<=now?"پایان‌یافته":start>now?"زمان‌بندی شده":"باز",
       actionButton("زمان","event-time",e.id)+(["exam","flowchart"].includes(e.kind)?"":timerButton(e,"event"))+(e.mark_code?actionButton("ثبت نمرات فردی","event-grades",e.id):"")];
