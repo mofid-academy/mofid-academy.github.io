@@ -35,3 +35,25 @@
 #qLive .qCups img[src*=gold]{width:100%;max-width:156px;filter:drop-shadow(0 0 20px #ffc545aa)}
 @keyframes qRise{from{opacity:0;transform:translateY(40px) scale(.7)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#qLive .qCups>div{animation:none}}
+#qLive :is(.rank,.chip,.qGold,h2,h3,summary,label,.answers button,header b,footer button,#recent button,.qCups b){font-weight:800!important}
+#qLive .rank{font-size:1.12em;background:linear-gradient(100deg,#12304e,#1a4466)}
+#qLive .chip{background:#193e60!important;border-color:#76d3f050;cursor:default}
+#qLive #qTune{font:inherit;font-weight:bold;color:white;background:#103453;border:1px solid #82cfee80;border-radius:12px;width:auto;max-width:100%;padding:5px 10px}
+#qLive header button{font-weight:700;font-size:14px}
+#qLive [data-q=tv]{background:#e5faff!important;color:#083352!important}
+#qLive .qEarn{position:relative;overflow:hidden;background:linear-gradient(110deg,#07594e,#0b8070);border-radius:16px;border:1px solid #70ebce;color:white;font-weight:800;padding:10px;margin:10px auto;box-shadow:0 6px 24px #31edb82b;animation:qRise .42s ease-out}
+#qLive .qEarn b{color:#ffebac;display:inline-block;font:900 1.65em system-ui;margin:0 8px}
+#qLive .qEarn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff5,transparent 65%);animation:qFlash 1s both}
+@keyframes qFlash{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#qLive.qTV{position:fixed!important;inset:0!important;z-index:2147483647;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:auto!important;border-radius:0;padding:2vh 4vw!important;font-size:clamp(18px,1.45vw,36px);background:radial-gradient(ellipse at 70% 0%,#155782,transparent 65%),#06162d!important}
+#qLive.qTV header{position:sticky;top:0;z-index:4;background:#0b2947;padding:8px 16px;border-radius:16px}
+#qLive.qTV article{width:min(100%,82em);margin:auto}
+#qLive.qTV :is(h2,h3){font-size:1.65em;line-height:1.5;margin:.5em 0}
+#qLive.qTV .rank{height:2.6em;padding-inline:1.4em}
+#qLive.qTV .answers button{font-size:1.2em;min-height:12vh}
+#qLive.qTV strong{font-size:3em;color:#ffdd91}
+#qLive.qTV footer{position:sticky;bottom:0;background:linear-gradient(transparent,#071a30 60%);z-index:3}
+#qLive.qTV .teacherOnly,#qLive.qTV [data-q=back]{display:none}
+#qLive.qTV .qCups img{max-width:16vh}
+#qLive.qTV .qCups img[src*=gold]{max-width:21vh}
+@media(prefers-reduced-motion:reduce){#qLive .qEarn,#qLive .qEarn:after{animation:none}}
