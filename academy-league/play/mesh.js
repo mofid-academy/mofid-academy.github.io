@@ -393,7 +393,7 @@ function update(){
  cancelAnimationFrame(frame);
  const light=document.documentElement.classList.contains('daylight');
  const colors=UNIFORMS.colors.slice();
- if(light)colors.splice(0,4,[1,1,1],[245/255,245/255,245/255],[27/255,106/255,167/255],[87/255,210/255,244/255]);
+ if(light)colors.splice(0,4,[21/255,63/255,104/255],[1,1,1],[4/255,31/255,67/255],[56/255,127/255,177/255]);
  speed=light?-.16:UNIFORMS.timeScale;
  const u=light?{...UNIFORMS,scale:1.26,intensity:.56,paramA:.67,warp:.32,detail:1.824,contrast:1.195,vignette:.15,blur:.0072,grain:.042,seed:5069,rotate:156*Math.PI/180,drift:.148}:UNIFORMS;
  gl.uniform4f(uni.shape,u.scale,u.intensity,u.paramA,u.warp);
@@ -406,6 +406,13 @@ function update(){
  canvas.width=Math.round(innerWidth*ratio);canvas.height=Math.round(innerHeight*ratio);
  gl.viewport(0,0,canvas.width,canvas.height);last=-100;draw(performance.now())
 }
-new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+const loader=document.getElementById("runway-loader");
+function placeMesh(){
+ const target=loader?.open && document.documentElement.classList.contains("daylight")?loader:document.body;
+ if(canvas.isConnected&&canvas.parentNode!==target)target.prepend(canvas);
+}
+if(loader)new MutationObserver(placeMesh).observe(loader,{attributes:true,attributeFilter:["open"]});
+placeMesh();
+new MutationObserver(()=>{placeMesh();update()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.addEventListener('resize',update);motion.addEventListener('change',update);update()
 })();
