@@ -22,7 +22,8 @@ function startQuiz(root,host){
  }
  function home(){
  seq++;busy=false;d=null;track();stamp='';msg.textContent=''
- box.innerHTML=host?'<h2>ساخت مسابقه</h2><label>نام مسابقه<input id="qt" maxlength="100"></label><label>زمان پیش‌فرض هر سؤال (۱ تا ۶۰ ثانیه)<input id="qs" type="number" value="30" min="1" max="60"></label><p>هر سؤال را در یک خط بنویسید. ستون‌ها را با | یا تب اکسل جدا کنید.</p><small>سؤال | گزینه ۱ | گزینه ۲ | گزینه ۳ | گزینه ۴ | شماره پاسخ درست | ثانیه | توضیح پاسخ</small><textarea rows="7" placeholder="دو به توان سه چند است؟ | ۴ | ۶ | ۸ | ۹ | ۳ | ۲۰ | دو را سه بار در خودش ضرب می‌کنیم."></textarea><p>تا ۱۵ سؤال · زمان و توضیح هر ردیف اختیاری است.</p>'+btn('create','ساخت و دریافت کد')+'<h3>مسابقه‌های اخیر</h3><div id="recent"></div>':'<h2>ورود به مسابقه</h2><p>کد شش‌رقمی برگزارکننده را وارد کنید.</p><input id="pin" inputmode="numeric" maxlength="6" aria-label="کد مسابقه" placeholder="۰۰۰۰۰۰">'+btn('join','ورود به اتاق')+'<p>پاسخ درست ۷۰۰ امتیاز دارد. با سرعت بیشتر تا ۳۰۰ امتیاز اضافه می‌گیرید.</p>'
+ box.innerHTML=host?'<h2>ساخت مسابقه</h2><label>شماره سؤال طلایی (اختیاری)<input id="gold" type="number" min="1" max="15"></label><label>نام مسابقه<input id="qt" maxlength="100"></label><label>زمان پیش‌فرض هر سؤال (۱ تا ۶۰ ثانیه)<input id="qs" type="number" value="30" min="1" max="60"></label><p>هر سؤال را در یک خط بنویسید. ستون‌ها را با | یا تب اکسل جدا کنید.</p><small>سؤال | گزینه ۱ | گزینه ۲ | گزینه ۳ | گزینه ۴ | شماره پاسخ درست | ثانیه | توضیح پاسخ</small><textarea rows="7" placeholder="دو به توان سه چند است؟ | ۴ | ۶ | ۸ | ۹ | ۳ | ۲۰ | دو را سه بار در خودش ضرب می‌کنیم."></textarea><p>تا ۱۵ سؤال · زمان و توضیح هر ردیف اختیاری است.</p>'+btn('create','ساخت و دریافت کد')+'<h3>مسابقه‌های اخیر</h3><div id="recent"></div>':'<h2>ورود به مسابقه</h2><p>کد شش‌رقمی برگزارکننده را وارد کنید.</p><input id="pin" inputmode="numeric" maxlength="6" aria-label="کد مسابقه" placeholder="۰۰۰۰۰۰">'+btn('join','ورود به اتاق')+'<p>پاسخ درست ۷۰۰ امتیاز دارد. با سرعت بیشتر تا ۳۰۰ امتیاز اضافه می‌گیرید.</p>'
+ box.insertAdjacentHTML('beforeend','<small>هر سه پاسخ درست پیاپی ۱۵۰ امتیاز اضافه دارد. سؤال طلایی امتیاز پاسخ و سرعت را دو برابر می‌کند.</small>')
  if(host)send('list')
  }
  async function send(a,p={}){
@@ -46,10 +47,12 @@ function startQuiz(root,host){
  const tag=[s,n,mine,s==='wait'?size:''].join('/')
  if(s==='open')deadline=Date.now()+1000*d.left
  if(stamp===tag){if($('#count'))$('#count').textContent=count;return}
- stamp=tag;track();tone(s==='result'?880:s==='board'?660:480)
+ stamp=tag;track();if(s==="end") [520,660,780,1040].forEach((v,i)=>setTimeout(()=>{if(root.isConnected&&d?.stage==="end")tone(v)},i*180));tone(s==='result'?880:s==='board'?660:480)
  let out='<small>'+esc(d.title)+'　·　کد '+d.pin+'　·　'+size+' نفر</small>'
  if(s==='wait')out+='<h2>اتاق انتظار</h2><strong>'+d.pin+'</strong><p>منتظر شروع برگزارکننده هستیم</p>'+people.map(r=>'<span class="chip">'+esc(r.name)+'</span>').join('')
  else out+='<progress max="'+total+'" value="'+(n+1)+'"></progress>سؤال '+(n+1)+' از '+total
+ if(d.gold&&['read','open','result'].includes(s))out+='<div class="qGold">★ سؤال طلایی · امتیاز دوبرابر</div>'
+ if(s==='result'&&d.streak)out+='<p>'+d.streak+' پاسخ درست پیاپی'+(d.streak%3===0?' · ۱۵۰ امتیاز تشویقی در امتیاز این دور لحاظ شد':'')+'</p>'
  if(['read','open','result'].includes(s))out+='<h2>'+esc(d.text)+'</h2>'
  if(s==='read')out+='<p>برای پاسخ '+d.sec+' ثانیه فرصت دارید. زمان با نمایش گزینه‌ها شروع می‌شود.</p>'
  if(s==='open')out+='<strong id="tick">'+Math.ceil(d.left)+'</strong><p><b id="count">'+count+'</b> پاسخ از '+size+' نفر'+(mine!=null?' · پاسخ شما ثبت شد':'')+'</p>'
@@ -57,11 +60,24 @@ function startQuiz(root,host){
  if(d.opts)out+='<div class="answers">'+d.opts.map((v,i)=>'<button type="button" data-q="opt'+i+'" '+(host||mine!=null||s!=='open'?'disabled':'')+' class="'+(i===d.key?'right ':'')+(mine===i?'picked':'')+'">'+(i===d.key?'✓ ':'')+esc(v)+(mine===i?' · انتخاب شما':'')+(d.votes?'<br>'+d.votes[i]+' نفر<progress max="'+size+'" value="'+d.votes[i]+'"></progress>':'')+'</button>').join('')+'</div>'
  if(s==='result')out+='<p>بی‌پاسخ '+(size-count)+' نفر'+(host?'':'　·　امتیاز شما '+(d.points||0))+'</p>'
  if(s==='board'||s==='end'){
+ const rank=(r,key)=>1+people.filter(x=>x[key]>r[key]).length
+ const rise=r=>n?rank(r,'prev')-rank(r,'score'):0
+ const jump=Math.max(0,...people.map(rise))
+ if(s==='end'){
+ out+='<div class="qCups" dir="ltr">'+[2,1,3].map(i=>{
+ const group=people.filter(r=>r.score>0&&rank(r,'score')===i)
+ return group.length?'<div dir="rtl"><img alt="رتبه '+i+'" src="../icons/classic-'+['gold','silver','bronze'][i-1]+'.svg"><b>'+group.map(r=>esc(r.name)).join('، ')+'</b><br>'+group[0].score+'</div>':''
+ }).join('')+'</div>'
+ }
+ if(jump)out+='<div class="qGold">بیشترین صعود این دور · '+people.filter(r=>rise(r)===jump).map(r=>esc(r.name)).join('، ')+' · '+jump+' پله</div>'
  let old=people.slice().sort((a,b)=>b.prev-a.prev||a.name.localeCompare(b.name,'en'))
  out+='<h2>'+(s==='end'?'نتیجه نهایی':'جدول زنده')+'</h2>'+people.map((r,i)=>{
- const delta=old.indexOf(r)-i
- return '<div class="rank '+(r.me?'self':'')+'" data-shift="'+delta+'"><b>'+(i+1)+'</b><span>'+esc(r.name)+(r.me?' (شما)':'')+'</span><small dir="ltr">'+(delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'—')+'</small><b>'+r.score+'</b></div>'
+ const delta=rise(r)
+ return '<div class="rank '+(r.me?'self':'')+'" data-shift="'+(old.indexOf(r)-i)+'"><b>'+rank(r,'score')+'</b><span>'+esc(r.name)+(r.me?' (شما)':'')+'</span><small dir="ltr">'+(delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'—')+'</small><b>'+r.score+'</b></div>'
  }).join('')
+ }
+ if(host&&s==='end'&&d.report){
+ out+='<h2>گزارش مدرس</h2>'+btn('again','اجرای مجدد با کد تازه')+d.report.map(({q,answers,correct,answered},i)=>'<details><summary>سؤال '+(i+1)+' · '+Math.round(correct*100/size)+'٪ درست · '+(answered-correct)+' اشتباه · '+(size-answered)+' بی‌پاسخ</summary><b>'+esc(q.text)+'</b>'+q.opts.map((v,j)=>'<div>'+(j===q.key?'✓ ':'')+esc(v)+' · '+answers[j]+' نفر</div>').join('')+'<p>'+esc(q.why)+'</p></details>').join('')
  }
  if(host&&s!=='end'&&s!=='open')out+='<footer>'+btn('next',({wait:'شروع مسابقه',read:'نمایش گزینه‌ها و شروع زمان',result:'نمایش رتبه‌ها',board:n+1===total?'پایان مسابقه':'سؤال بعدی'})[s])+'</footer>'
  box.innerHTML=out
@@ -76,6 +92,10 @@ function startQuiz(root,host){
  if(window.quizTrack)music.src=window.quizTrack}}
  track();return}
  if(k==='back')return home()
+ if(k==='again'&&host&&d?.report)return send('create',{title:d.title,qs:d.report.map(({q})=>{
+ const opts=q.opts.slice();for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+ return {...q,opts,key:opts.indexOf(q.opts[q.key])}
+ })})
  if(k==='create'){
  if(busy)return
  const title=$('#qt').value.trim(),qs=[]
@@ -84,8 +104,9 @@ function startQuiz(root,host){
  let [text,...a]=row.split(/[|\t]/).map(s=>s.trim()),opts=a.slice(0,4),key=Number(digits(a[4]||''))-1,sec=Number(digits(a[5]||$('#qs').value))
  if(!text||opts.some(v=>!v)||new Set(opts).size!==4||!Number.isInteger(key)||key<0||key>3||!Number.isInteger(sec)||sec<1||sec>60||a.length>7||qs.length>=15){msg.textContent='ردیف '+(qs.length+1)+' را بررسی کنید.';return}
  let correct=opts[key];for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
- qs.push({text,opts,key:opts.indexOf(correct),sec,why:a[6]||''})
+ qs.push({gold:Number($("#gold").value)===qs.length+1,text,opts,key:opts.indexOf(correct),sec,why:a[6]||''})
  }
+ if($('#gold').value&&!qs.some(q=>q.gold)){msg.textContent='شماره سؤال طلایی را بررسی کنید.';return}
  return send(k,{title,qs})
  }
  if(k==='join')return send(k,{pin:digits($('#pin').value.trim())})
@@ -104,3 +125,4 @@ function startQuiz(root,host){
  if(Date.now()>poll)send('state')
  },150)
 }
+

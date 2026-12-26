@@ -26,3 +26,12 @@
 #qLive .self{outline:1px solid #65e1fa}
 #qLive [role=status]{color:#ffdc9b}
 @media(max-width:520px){#qLive .answers{grid-template-columns:1fr}#qLive .answers button{min-height:52px}#qLive header{justify-content:center}}
+#qLive .qGold{color:#ffdc86;background:#e8bc4215;padding:9px;border-radius:12px;margin:12px 0}
+#qLive details{background:#ffffff0b;padding:12px;margin:8px 0;border-radius:12px;text-align:right}
+#qLive summary{color:#a7eaff;cursor:pointer}
+#qLive .qCups{display:flex;justify-content:center;align-items:end;gap:12px;margin:24px auto;color:#ffdd97}
+#qLive .qCups>div{width:30%;animation:qRise 1.4s both}
+#qLive .qCups img{display:block;width:85%;max-width:118px;margin:auto;filter:drop-shadow(0 0 15px #daeaff66)}
+#qLive .qCups img[src*=gold]{width:100%;max-width:156px;filter:drop-shadow(0 0 20px #ffc545aa)}
+@keyframes qRise{from{opacity:0;transform:translateY(40px) scale(.7)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#qLive .qCups>div{animation:none}}
