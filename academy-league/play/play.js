@@ -127,7 +127,7 @@ function layoutLabel(){
     const shape=cardView?'<path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/>':'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>';
     return `<svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${shape}</svg>${cardView?"مسیر روز":"نمای کارتی"}`;
 }
-let view = "home";
+let view = /^[0-9]{6}$/.test(new URLSearchParams(location.search).get("quiz")) ? "contest" : "home";
 let day;
 let selectedStation;
 const playerTabs = [["home","خانه"],["questions","چالش‌ها"],["contest","مسابقه"],["league","لیگ"],["score","امتیاز من"]];

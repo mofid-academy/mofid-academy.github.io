@@ -57,3 +57,9 @@
 #qLive.qTV .qCups img{max-width:16vh}
 #qLive.qTV .qCups img[src*=gold]{max-width:21vh}
 @media(prefers-reduced-motion:reduce){#qLive .qEarn,#qLive .qEarn:after{animation:none}}
+#qLive .qScan{width:clamp(145px,24vh,300px);border-radius:14px;display:block;margin:10px auto}
+#qLive #qStart{font-size:min(38vh,42vw);line-height:1.45;text-shadow:0 0 60px #efba515e}
+#qLive #qMode{background:#102e47;color:white;padding:8px;font:inherit;border-radius:10px}
+#qLive .chip button{min-height:24px;padding:0 7px;color:#ffccaf!important}
+#qLive [hidden]{display:none!important}
+#qLive .qCups [data-medal="1"]{filter:drop-shadow(0 0 18px #f7c75855)}
