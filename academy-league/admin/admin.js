@@ -6,6 +6,7 @@ const editorContent = document.getElementById("editor-content");
 const toast = document.getElementById("toast");
 const nav = [
     { id: "overview", label: "داشبورد", symbol: "⌂", title: "نمای کلی لیگ" },
+    { id:"contest", label:"مسابقه", title:"مسابقه زنده" },
     {id:"courses",label:"دوره‌ها",symbol:"▤",title:"مدیریت دوره‌ها"},
     { id: "people", label: "افراد", symbol: "◎", title: "افراد و تیم‌ها" },
     { id: "calendar", label: "برنامه هفتگی", symbol: "▦", title: "برنامه کلاس‌ها و چالش‌ها" },
@@ -575,7 +576,7 @@ function render() {
         lastCourse=liveCourse()?.id;search="";teamFilter="";showExample=false;panels={calendar:0,people:0};
     }
     const title = nav.find(item => item.id === screen).title;
-    const content = { grades:gradeBook,bank:questionBank,tools:toolbox, courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
+    const content = { contest:()=>quizPanel(true), grades:gradeBook,bank:questionBank,tools:toolbox, courses, overview, people, calendar: calendarScreen, cooperation: cooperationScreen, rounds: questions, reports }[screen]();
     app.className = "workspace";
     app.innerHTML = `<div class="shell">
       <div class="body-column">
@@ -588,11 +589,11 @@ function render() {
       </div>
       <nav class="rail" aria-label="منوی مدیریت">
         <span class="rail-mark">مدیریت لیگ</span>
-        ${nav.map(item => `<button type="button" class="rail-button" data-action="navigate" data-view="${item.id}" ${screen === item.id ? 'aria-current="page"' : ""}>${cockpitIcon(({grades:"reports",bank:"courses"})[item.id]||item.id)}${item.label}</button>`).join("")}
+        ${nav.map(item => `<button type="button" class="rail-button" data-action="navigate" data-view="${item.id}" ${screen === item.id ? 'aria-current="page"' : ""}>${cockpitIcon(({contest:"reports",grades:"reports",bank:"courses"})[item.id]||item.id)}${item.label}</button>`).join("")}
         <a class="rail-footer" href="${LEAGUE_ROOT}">سایت لیگ</a>
       </nav>
     </div>`;
-    cockpitRender();screenFilters();
+    cockpitRender();if(screen!=="contest")screenFilters();
 }
 
 function editor(title, form, callback) {
@@ -897,3 +898,4 @@ function screenFilters(){
  input.oninput=select.onchange=category.onchange=apply;clear.onclick=()=>{input.value=select.value=category.value="";apply()};
  root.prepend(wrap)
 }
+

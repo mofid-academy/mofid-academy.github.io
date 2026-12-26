@@ -420,7 +420,7 @@ function scheduleCalendarRefresh(){
         if(!next||midnight<next){calendarRefreshTimer=setTimeout(()=>openPlayer(),Math.max(1000,midnight-now+500));return;}
     }
     if(!next)return;
-    const wake=()=>{if(!data)return;if(savingAnswer||document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
+    const wake=()=>{if(!data)return;if(view==="contest"||savingAnswer||document.activeElement?.closest?.("#calendar-answer,#answer-form")){calendarRefreshTimer=setTimeout(wake,15000);return;}openPlayer();};
     calendarRefreshTimer=setTimeout(wake,Math.min(2147483000,Math.max(1000,next-now+1000)));
 }
 let audioEngine;
@@ -554,7 +554,7 @@ function renderPlayer(keepRoute=false) {
     const pos=playerTabs.findIndex(([key])=>key===view);
     const previous=lastTab;
     lastTab=pos;
-    const content={home,questions:challenges,league,score,contest:()=>'<section class="panel contest"><h1>مسابقه</h1><p class="muted">به‌زودی</p></section>'}[view]();
+    const content={home,questions:challenges,league,score,contest:()=>quizPanel(false)}[view]();
     const items=routeEvents(), completed=items.filter(finishedEvent).length;
     const selectedIndex=items.findIndex(e=>e.id===selectedEvent);
     const progress=items.length?Math.min(1,Math.max(0,selectedIndex<0?completed/items.length:selectedIndex/Math.max(1,items.length-1))):0;

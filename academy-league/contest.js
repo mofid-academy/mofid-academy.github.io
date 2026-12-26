@@ -1,0 +1,106 @@
+function quizPanel(host){
+ queueMicrotask(()=>{const root=document.querySelector('#qLive');if(root&&!root.dataset.on)startQuiz(root,host)})
+ return '<section id="qLive" class="panel"></section>'
+}
+function startQuiz(root,host){
+ root.dataset.on=1
+ const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const digits=s=>s.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)
+ const btn=(id,label)=>'<button type="button" data-q="'+id+'">'+label+'</button>'
+ root.innerHTML='<header><b>مسابقه زنده</b>'+btn('sound','فعال کردن صدا')+btn('back',host?'مدیریت':'خروج از اتاق')+'</header><div role="status"></div><article></article>'
+ const $=s=>root.querySelector(s),box=$('article'),msg=$('[role=status]')
+ let d,busy=false,stamp='',deadline=0,poll=0,ctx,music=new Audio(),sound=false,seq=0
+ music.loop=true;music.volume=.27
+ function tone(hz){
+ if(!sound||!ctx)return
+ const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=hz;o.connect(v);v.connect(ctx.destination)
+ v.gain.setValueAtTime(.08,ctx.currentTime);v.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);o.start();o.stop(ctx.currentTime+.26)
+ }
+ function track(){
+ if(sound&&d&&['wait','open','board'].includes(d.stage))music.play().catch(()=>{})
+ else music.pause()
+ }
+ function home(){
+ seq++;busy=false;d=null;track();stamp='';msg.textContent=''
+ box.innerHTML=host?'<h2>ساخت مسابقه</h2><label>نام مسابقه<input id="qt" maxlength="100"></label><label>زمان پیش‌فرض هر سؤال (۱ تا ۶۰ ثانیه)<input id="qs" type="number" value="30" min="1" max="60"></label><p>هر سؤال را در یک خط بنویسید. ستون‌ها را با | یا تب اکسل جدا کنید.</p><small>سؤال | گزینه ۱ | گزینه ۲ | گزینه ۳ | گزینه ۴ | شماره پاسخ درست | ثانیه | توضیح پاسخ</small><textarea rows="7" placeholder="دو به توان سه چند است؟ | ۴ | ۶ | ۸ | ۹ | ۳ | ۲۰ | دو را سه بار در خودش ضرب می‌کنیم."></textarea><p>تا ۱۵ سؤال · زمان و توضیح هر ردیف اختیاری است.</p>'+btn('create','ساخت و دریافت کد')+'<h3>مسابقه‌های اخیر</h3><div id="recent"></div>':'<h2>ورود به مسابقه</h2><p>کد شش‌رقمی برگزارکننده را وارد کنید.</p><input id="pin" inputmode="numeric" maxlength="6" aria-label="کد مسابقه" placeholder="۰۰۰۰۰۰">'+btn('join','ورود به اتاق')+'<p>پاسخ درست ۷۰۰ امتیاز دارد. با سرعت بیشتر تا ۳۰۰ امتیاز اضافه می‌گیرید.</p>'
+ if(host)send('list')
+ }
+ async function send(a,p={}){
+ if(busy&&a==='state')return
+ if(busy&&a!=='state'&&(!d||d.pending))return
+ const id=++seq;busy=true
+ if(d)d.pending=a!=='state'
+ if(a!=='state')msg.textContent='در حال ثبت…'
+ try{
+ const r=await supabaseRequest('/rest/v1/rpc/academy_quiz',{inline:true,bearer:await currentAccessToken(true),body:{a,p:{pin:d?.pin,n:d?.n,stage:d?.stage,...p}}})
+ if(id!==seq||!root.isConnected)return
+ msg.textContent=''
+ if(r.err){msg.textContent=({code:'کد مسابقه معتبر نیست.',closed:'ورود به این دور بسته شده است.',empty:'هنوز کسی وارد نشده است.'})[r.err];return}
+ if(r.list){$('#recent').innerHTML=r.list.map(g=>btn(g.pin,esc(g.title)+' · '+g.pin+' · '+({wait:'انتظار',read:'مطالعه',open:'پاسخ‌ها',board:'جدول',end:'پایان'})[g.stage])).join('')||'هنوز مسابقه‌ای ثبت نشده است.';return}
+ d=r;paint()
+ }catch(e){if(id===seq)msg.textContent='ارتباط برقرار نشد. اتصال و ورود به حساب را بررسی کنید.'}
+ finally{if(seq===id){busy=false;if(d)d.pending=false;poll=Date.now()+(d?.stage==='read'?350:1200)}}
+ }
+ function paint(){
+ const {stage:s,n,total,people,size,count,mine}=d
+ const tag=[s,n,mine,s==='wait'?size:''].join('/')
+ if(s==='open')deadline=Date.now()+1000*d.left
+ if(stamp===tag){if($('#count'))$('#count').textContent=count;return}
+ stamp=tag;track();tone(s==='result'?880:s==='board'?660:480)
+ let out='<small>'+esc(d.title)+'　·　کد '+d.pin+'　·　'+size+' نفر</small>'
+ if(s==='wait')out+='<h2>اتاق انتظار</h2><strong>'+d.pin+'</strong><p>منتظر شروع برگزارکننده هستیم</p>'+people.map(r=>'<span class="chip">'+esc(r.name)+'</span>').join('')
+ else out+='<progress max="'+total+'" value="'+(n+1)+'"></progress>سؤال '+(n+1)+' از '+total
+ if(['read','open','result'].includes(s))out+='<h2>'+esc(d.text)+'</h2>'
+ if(s==='read')out+='<p>برای پاسخ '+d.sec+' ثانیه فرصت دارید. زمان با نمایش گزینه‌ها شروع می‌شود.</p>'
+ if(s==='open')out+='<strong id="tick">'+Math.ceil(d.left)+'</strong><p><b id="count">'+count+'</b> پاسخ از '+size+' نفر'+(mine!=null?' · پاسخ شما ثبت شد':'')+'</p>'
+ if(s==='result')out+='<h3>پاسخ صحیح · '+esc(d.opts[d.key])+'</h3><p>'+esc(d.why)+'</p>'
+ if(d.opts)out+='<div class="answers">'+d.opts.map((v,i)=>'<button type="button" data-q="opt'+i+'" '+(host||mine!=null||s!=='open'?'disabled':'')+' class="'+(i===d.key?'right ':'')+(mine===i?'picked':'')+'">'+(i===d.key?'✓ ':'')+esc(v)+(mine===i?' · انتخاب شما':'')+(d.votes?'<br>'+d.votes[i]+' نفر<progress max="'+size+'" value="'+d.votes[i]+'"></progress>':'')+'</button>').join('')+'</div>'
+ if(s==='result')out+='<p>بی‌پاسخ '+(size-count)+' نفر'+(host?'':'　·　امتیاز شما '+(d.points||0))+'</p>'
+ if(s==='board'||s==='end'){
+ let old=people.slice().sort((a,b)=>b.prev-a.prev||a.name.localeCompare(b.name,'en'))
+ out+='<h2>'+(s==='end'?'نتیجه نهایی':'جدول زنده')+'</h2>'+people.map((r,i)=>{
+ const delta=old.indexOf(r)-i
+ return '<div class="rank '+(r.me?'self':'')+'" data-shift="'+delta+'"><b>'+(i+1)+'</b><span>'+esc(r.name)+(r.me?' (شما)':'')+'</span><small dir="ltr">'+(delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'—')+'</small><b>'+r.score+'</b></div>'
+ }).join('')
+ }
+ if(host&&s!=='end'&&s!=='open')out+='<footer>'+btn('next',({wait:'شروع مسابقه',read:'نمایش گزینه‌ها و شروع زمان',result:'نمایش رتبه‌ها',board:n+1===total?'پایان مسابقه':'سؤال بعدی'})[s])+'</footer>'
+ box.innerHTML=out
+ if(s==='board'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)box.querySelectorAll('.rank').forEach(el=>el.animate([{transform:'translateY('+el.dataset.shift*56+'px)'},{transform:'none'}],{duration:2200,easing:'ease-in-out',delay:350,fill:'backwards'}))
+ }
+ root.onclick=async e=>{
+ const k=e.target.closest('[data-q]')?.dataset.q;if(!k)return
+ if(k==='sound'){
+ sound=!sound;$('#qLive [data-q=sound]')?.blur();e.target.textContent=sound?'قطع صدا':'فعال کردن صدا'
+ if(sound){ctx??=new AudioContext();ctx.resume();tone(600)
+ if(!music.src){if(!window.quizTrack)await new Promise(resolve=>{let script=document.createElement('script');script.src='../contest-audio.js';script.onload=resolve;script.onerror=resolve;document.head.append(script)})
+ if(window.quizTrack)music.src=window.quizTrack}}
+ track();return}
+ if(k==='back')return home()
+ if(k==='create'){
+ if(busy)return
+ const title=$('#qt').value.trim(),qs=[]
+ if(!title){msg.textContent='نام مسابقه را وارد کنید.';return}
+ for(const row of $('textarea').value.trim().split(/\n/)){
+ let [text,...a]=row.split(/[|\t]/).map(s=>s.trim()),opts=a.slice(0,4),key=Number(digits(a[4]||''))-1,sec=Number(digits(a[5]||$('#qs').value))
+ if(!text||opts.some(v=>!v)||new Set(opts).size!==4||!Number.isInteger(key)||key<0||key>3||!Number.isInteger(sec)||sec<1||sec>60||a.length>7||qs.length>=15){msg.textContent='ردیف '+(qs.length+1)+' را بررسی کنید.';return}
+ let correct=opts[key];for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+ qs.push({text,opts,key:opts.indexOf(correct),sec,why:a[6]||''})
+ }
+ return send(k,{title,qs})
+ }
+ if(k==='join')return send(k,{pin:digits($('#pin').value.trim())})
+ if(k==='next')return send(k)
+ if(k.startsWith('opt'))return send('vote',{opt:Number(k.slice(3))})
+ if(/^\d{6}$/.test(k))send('state',{pin:k})
+ }
+ home()
+ const loop=setInterval(()=>{
+ if(!root.isConnected){clearInterval(loop);music.pause();ctx?.close();return}
+ if(!d||d.stage==='end')return
+ if(d.stage==='open'){
+ const t=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+ if($('#tick').textContent!==String(t)){if(t<=5)tone(760);$('#tick').textContent=t;if(!t){poll=0;box.querySelectorAll('.answers button').forEach(b=>b.disabled=true)}}
+ }
+ if(Date.now()>poll)send('state')
+ },150)
+}
