@@ -1,7 +1,20 @@
 /* Opt-in Academy admin transport. No GitHub token belongs in this document. */
 (function(){
  'use strict';
- const nativeFetch=window.fetch.bind(window);
+ const directFetch=window.fetch.bind(window);
+ const ownerRoutes=new Map([
+  ['https://azmoon21final.app.n8n.cloud/webhook/academy-admin-api','bank'],
+  ['https://azmoon21final.app.n8n.cloud/webhook/academy-archive-v5','archive'],
+  ['https://siwmzffadbbhcyyppwzn.supabase.co/functions/v1/academy-colleague-exams','colleagues']
+ ]);
+ function nativeFetch(input,options={}){
+   const route=ownerRoutes.get(typeof input==='string'?input:input.url);
+   if(route && new Headers(options.headers).get('X-Academy-Admin-Key')==='academy-owner-session'){
+     if(window.parent===window||typeof window.parent.academyOwnerRequest!=='function')throw Error('ورود دوباره به حساب لازم است.');
+     return window.parent.academyOwnerRequest(route,options.body,options.signal);
+   }
+   return directFetch(input,options);
+ }
  const endpoint='https://azmoon21final.app.n8n.cloud/webhook/academy-admin-api';
  async function requestViaBridge({method='GET',path,body,key,accept='application/vnd.github+json',signal}={}){
    method=String(method).toUpperCase();
