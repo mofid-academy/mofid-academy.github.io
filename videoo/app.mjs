@@ -54,8 +54,8 @@ export class VideoApp {
 .vdash>div{border-radius:22px;box-shadow:0 12px 32px #06433610;min-width:0;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
 .vdash .vhero{background:#074e49;color:white}
 .vhero>div{padding:24px;min-width:0;overflow-wrap:anywhere}
-.vhero img{width:41%;align-self:stretch;object-fit:cover;mask-image:linear-gradient(to left,transparent,#000 22%)}
-.vdash .vhero h2{color:white;font-size:21px;margin:8px 0 14px;line-height:1.6}
+.vhero>.vcourseart{padding:0;width:41%;flex:none;align-self:stretch;position:relative;mask-image:linear-gradient(to left,transparent,#000 22%)}
+.vcourseart>.course-cover,.vcourseart>img{position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:cover;min-height:0}.vcourseart .cover-label{display:none}.vdash .vhero h2{color:white;font-size:21px;margin:8px 0 14px;line-height:1.6}
 .vhero small{color:#c3f6eb}
 .vhero button[data-action]{background:#c9f8e9!important;color:#064639!important;border-radius:14px}
 .vdash .vstats{background:linear-gradient(140deg,#ffffff35,#7cdac912);border:1px solid #86bcad55;padding:22px;gap:16px;flex-wrap:wrap}
@@ -63,11 +63,11 @@ export class VideoApp {
 .vstats span{display:block;font-size:14px;line-height:2}
 .vring{width:98px;height:98px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#09a48d var(--completion),#a1cfc755 0)}
 .vring b{border-radius:50%;background:#eefbf7;color:#084b44;width:82px;height:82px;display:grid;place-items:center;font-size:24px}
-@media(max-width:850px){.vdash{grid-template-columns:1fr}.vdash .vstats{justify-content:space-around;padding:12px}.vhero>div{padding:16px}.vhero img{width:32%}.vdash .vhero h2{font-size:17px}}
+@media(max-width:850px){.vdash{grid-template-columns:1fr}.vdash .vstats{justify-content:space-around;padding:12px}.vhero>div{padding:16px}.vhero>.vcourseart{width:32%}.vdash .vhero h2{font-size:17px}}
 </style><h1>ویدیوهای آموزشی</h1><section class="vdash">
 <div class="vhero"><div><small>${resume?'ادامهٔ تماشا · '+esc(resume.l.title):first?(done===all.length?'مرور دوره‌ها':'مسیر یادگیری شما'):'آکادمی مفید'}</small>
 <h2>${esc(resume?.c.title||first?.title||'ویدیوهای آموزشی')}</h2>
-${resume?watchButton('open-lesson','ادامه از '+positionLabel(this.progress[started.id].position),'play',`data-id="${esc(started.id)}"`):first?watchButton('open-course','مشاهدهٔ دوره','play',`data-id="${esc(first.id)}"`):''}</div><img src="/academy-assets/video-glass.webp" alt=""></div>
+${resume?watchButton('open-lesson','ادامه از '+positionLabel(this.progress[started.id].position),'play',`data-id="${esc(started.id)}"`):first?watchButton('open-course','مشاهدهٔ دوره','play',`data-id="${esc(first.id)}"`):''}</div><div class="vcourseart">${(resume?.c||first)?this.cover(resume?.c||first):'<img src="/academy-assets/video-glass.webp" alt="">'}</div></div>
 <div class="vstats"><div><strong>پیشرفت من</strong><span>${fa(done)} از ${fa(all.length)} قسمت</span><span>${fa(this.courses.length)} مجموعهٔ آموزشی</span><span>${seconds?durationLabel(seconds):'۰ دقیقه'} تماشا</span></div><div class="vring" style="--completion:${percent}%"><b>${fa(percent)}٪</b></div></div></section>
     <div class="library-tools"><div class="category-tabs" aria-label="دسته‌بندی">${categories.map(t=>`<button type="button" class="${this.category===t?'active':''}" data-action="category" data-category="${esc(t)}">${esc(t)}</button>`).join('')}</div><label class="search-field">${icon('search')}<span class="sr-only">جست‌وجوی مجموعه</span><input type="search" data-search placeholder="جست‌وجو در ویدیوها…" value="${esc(this.query)}"></label></div>
     <div class="section-line"><h1>${this.category==='همه'?'دوره‌های من':esc(this.category)}</h1><span>${fa(courses.length)} مجموعه</span></div><div class="course-grid" data-course-grid>${courses.map(c=>this.card(c)).join('')}</div>${!courses.length?`<div class="empty-state">${icon('book')}<h3>${this.query?'مجموعه‌ای پیدا نشد':this.readOnly?'آموزش‌های تازه در راه است':'اولین مجموعه را بسازید'}</h3><p>${this.query?'عبارت دیگری را جست‌وجو کنید.':this.readOnly?'مجموعه‌های منتشرشده اینجا نمایش داده می‌شوند.':'ویدیوها را به یک مسیر یادگیری تبدیل کنید.'}</p>${!this.query&&!this.readOnly?button('new-course','ساخت مجموعه','plus','primary'):''}</div>`:''}
