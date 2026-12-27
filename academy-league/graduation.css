@@ -1,0 +1,21 @@
+dialog.gradModal{width:min(92vw,520px);box-sizing:border-box;max-height:90dvh;padding:20px;border:1px solid #7996b8;border-radius:22px;background:#102842;color:#f5fbff;text-align:right;font:inherit}
+.gradModal::backdrop{background:#031124bb;backdrop-filter:blur(6px)}
+.gradModal>button.quiet{float:left;font-size:22px;color:white}
+.gradModal h2,.gradModal p{color:inherit}
+.gradModal section{clear:both}
+.gradModal input[type=search]{width:100%;padding:10px;border-radius:10px}
+.gradList{max-height:46dvh;overflow:auto;margin:12px 0}
+.gradList label:not([hidden]){display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #ffffff25;cursor:pointer}
+.gradList input{width:19px;height:19px;accent-color:#00b599}
+.gradList small{margin-right:auto;color:#b9daf5}
+.gradList label:has(:checked){background:#155051}
+.gradReady{cursor:pointer;outline:2px solid #deb456;box-shadow:0 0 24px #e5b34a55!important}
+.pass .gradHint{display:block;position:relative;z-index:3;font-size:13px;font-weight:800;color:#ffdd91;margin-top:8px}
+.gradGold{clear:both;text-align:center;padding:32px 10px;border-radius:18px;border:1px solid #e6bf78;background:radial-gradient(ellipse at top,#504127,transparent 58%),linear-gradient(130deg,#171c26,#060e17);color:#ffdc94;animation:openGold .85s ease-out both}
+.gradGold small{letter-spacing:2px;font:12px monospace}
+.gradGold h2{color:white;font-size:26px;margin:26px auto}
+.gradGold b{display:inline-block;font-size:24px;border:2px double;border-radius:10px;padding:6px 18px;animation:gradStamp .45s .7s both}
+.gradGold footer{border-top:1px dashed #c9ab72;margin:18px auto 0;padding-top:18px;color:white}
+@keyframes openGold{from{transform:perspective(850px) rotateY(86deg) scale(.8);opacity:0}}
+@keyframes gradStamp{from{opacity:0;transform:scale(1.7) rotate(-12deg)}to{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.gradGold,.gradGold b{animation:none}}
