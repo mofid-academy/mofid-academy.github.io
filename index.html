@@ -102,14 +102,40 @@ dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
 .ac-notice button.ac-ok:hover{filter:brightness(.92)}
 .ac-notice button.ac-ok:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){dialog.ac-notice[open]{animation:acEnter .23s ease-out}@keyframes acEnter{from{opacity:0;transform:translateY(7px)}}}
-</style><style>#factor[hidden],#login[hidden],#qr[hidden]{display:none!important}#factor:not([hidden]){display:grid;gap:12px}#factor button,#everywhere,#devicePanel button{padding:10px 15px;border:none;border-radius:12px;background:#08776c;color:white;font:inherit;cursor:pointer;margin:5px 0}#otp{font-size:20px;letter-spacing:6px;text-align:center}</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
+</style><style>#factor[hidden],#login[hidden],#qr[hidden]{display:none!important}#factor:not([hidden]){display:grid;gap:12px}#factor button,#everywhere,#devicePanel button{padding:10px 15px;border:none;border-radius:12px;background:#08776c;color:white;font:inherit;cursor:pointer;margin:5px 0}#otp{font-size:20px;letter-spacing:6px;text-align:center}</style><style>
+#access:has(#hub:not([hidden])){max-width:1080px;padding-block:22px}
+#owner{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#owner>h2,#owner>p,#owner details[open],#owner #permissions{grid-column:1/-1}
+#owner>p{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+#owner details[open]{padding:0 16px 16px;scroll-margin-top:100px}
+#owner #permissions section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#owner #permissions :is(h2,form,p){grid-column:1/-1}
+#owner #permissions input[type=search],#owner #deviceSearch{direction:rtl;margin:6px 0}
+#owner #permissions select{margin:6px 0}
+#owner #permissions form{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+#owner #permissions fieldset{margin:0!important;padding:12px;background:#67c6b00b}
+#owner #permissions legend{font-weight:800;color:var(--accent);padding:0 6px}
+#owner #permissions label{cursor:pointer;align-items:center;font-size:14px}
+#owner #permissions label:has(:checked){color:var(--accent);font-weight:750}
+#owner input[type=checkbox]{width:17px;height:17px;accent-color:#08776b}
+#owner .quick,.deviceHead,.deviceLine{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#owner .quick{padding-top:10px;border-top:1px solid var(--line);margin-top:8px}
+#owner .quick button,#owner .deviceHead button{padding:5px 10px;font-size:12px;border-radius:10px}
+#owner .deviceHead button{margin-inline-start:auto;background:#bb4b4615;color:inherit;border:1px solid #c9656255}
+#owner .deviceBox{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+#owner .deviceLine{border-top:1px solid var(--line);padding-top:9px;margin-top:9px;justify-content:space-between}
+#owner .deviceLine strong{color:var(--accent);font-size:13px}
+#owner #permissions button[type=button]{background:var(--glass);color:inherit;border:1px solid var(--line)}
+#owner #permissions p{margin:0}
+@media(max-width:720px){#owner,#owner #permissions section,#owner #permissions form{grid-template-columns:1fr}#owner #permissions section{padding:10px!important}#access:has(#hub:not([hidden])) .sheet{padding:14px}}
+</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
           <div class="academy-hub-background" aria-hidden="true"></div>
           <div class="academy-hub-logo" role="img" aria-label="آکادمی مفید">
             <svg class="academy-hub-logo-svg" viewBox="0 0 36 52"><path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/></svg>
             <span style="display:inline-grid;justify-items:center;gap:3px;line-height:1.45" dir="rtl"><strong style="font-size:29px;font-weight:900;line-height:1.35">آکادمی</strong><small style="font-size:17px;font-weight:750;letter-spacing:normal;line-height:1.25">مفید</small></span>
           </div></div></div><div class="sat s0"><div><img alt="" src="/academy-assets/studio-glass.webp" width="457" height="265"></div><strong>مفید استودیو</strong></div><div class="sat s1"><div><img alt="" src="/academy-assets/exam-glass.webp" width="457" height="265"></div><strong>آزمون‌ها</strong></div><div class="sat s2"><div><img alt="" src="/academy-assets/video-glass.webp" width="457" height="265"></div><strong>ویدیوهای آموزشی</strong></div></div><div class="motto">یک مسیر برای <em>یادگیری و سنجش</em></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form><script async src="/academy-assets/thinking-orb.js?v=1" data-orb="login" data-label="در حال بررسی ورود…"></script>
 <form id="factor" hidden><h2>ورود دومرحله‌ای</h2><p id="guide">کد شش‌رقمی Google Authenticator را وارد کنید.</p><img id="qr" hidden alt="اتصال به Google Authenticator" style="width:220px;max-width:100%;margin:auto;background:white;padding:10px"><label for="otp">کد تأیید</label><input id="otp" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="6" required><button id="verify" type="submit">تأیید و ورود</button><button type="button" id="cancelFactor">بازگشت به ورود</button></form><div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" placeholder="رمز فعلی یا رمز اولیه" aria-label="رمز فعلی" autocomplete="current-password" required><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
-<section id="owner" aria-labelledby="people-title" hidden><h2 id="people-title">کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><details id="devicePanel"><summary>نشست‌ها و دستگاه‌های فعال</summary><button id="refreshDevices">به‌روزرسانی</button><div id="sessions"></div></details><div id="permissions"></div></section><button id="everywhere">خروج از همه دستگاه‌های من</button><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
+<section id="owner" aria-labelledby="people-title" hidden><h2 id="people-title">کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><details id="devicePanel"><summary>نشست‌ها و دستگاه‌های فعال</summary><p>زمان ورود به وقت تهران است. خروج، حساب را غیرفعال نمی‌کند.</p><input type="search" id="deviceSearch" placeholder="جست‌وجوی نام کاربری" aria-label="جست‌وجوی نشست‌ها"><button id="refreshDevices">به‌روزرسانی</button><div id="sessions"></div></details><div id="permissions"></div></section><button id="everywhere">خروج از همه دستگاه‌های من</button><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
 import {safeDestination,client} from '/academy-assets/central-session.mjs?v=security1';
 const modules={studio:'مفید استودیو',exam:'آزمون آکادمی',colleagues:'آزمون همکاران',videos:'ویدیوهای آموزشی'}
 const actions={view:'مشاهده',create:'ایجاد',edit:'ویرایش',delete:'حذف',publish:'انتشار',report:'گزارش‌گیری'}
@@ -152,9 +178,23 @@ export async function mountPermissions(root,client){
  panel.style.cssText='border:1px solid #087f8055;border-radius:20px;padding:20px;background:#ffffff12;backdrop-filter:blur(18px);line-height:2'
  status.setAttribute('role','status')
  select.setAttribute('aria-label','حساب کاربری')
- data.forEach(u=>select.add(new Option(u.username,u.id)))
+ const search=el('input')
+ search.type='search';search.placeholder='جست‌وجوی نام کاربری';search.setAttribute('aria-label',search.placeholder)
+ let dirty=false,chosen=''
+ function filter(){
+ const q=search.value.toLowerCase().trim()
+ select.replaceChildren()
+ data.filter(u=>u.username.toLowerCase().includes(q)).forEach(u=>select.add(new Option(u.username+(u.enabled?'':' (غیرفعال)'),u.id)))
+ if(Array.from(select.options).some(o=>o.value===chosen))select.value=chosen
+ render()
+ }
+ search.oninput=filter
  function render(){
- const user=data[select.selectedIndex]
+ chosen=select.value
+ const user=data.find(u=>u.id===chosen)
+ if(!user){form.replaceChildren();status.textContent='کاربری پیدا نشد.';return}
+ function changed(){dirty=true;search.disabled=select.disabled=true;status.textContent='برای انتخاب کاربر دیگر، تغییرات را ذخیره یا لغو کنید.'}
+ form.onchange=changed
  status.textContent=''
  form.replaceChildren()
  function checkbox(parent,title,key,checked){
@@ -163,6 +203,7 @@ export async function mountPermissions(root,client){
  input.type='checkbox';input.value=key;input.checked=checked
  label.append(input,title);parent.append(label);return input
  }
+ form.append(el('strong',user.username+'  ·  '))
  const active=checkbox(form,'حساب فعال','active',user.enabled)
  for(const [m,title] of Object.entries(modules)){
  const group=el('fieldset')
@@ -172,30 +213,41 @@ export async function mountPermissions(root,client){
  const key=m+'.'+a
  checkbox(group,name,key,user.permissions.includes(key))
  }
+ const quick=el('div');quick.className='quick'
+ for(const [caption,kind] of [['فقط مشاهده','view'],['همه','all'],['حذف دسترسی','clear']]){
+ const option=el('button',caption);option.type='button'
+ option.onclick=()=>{for(const inp of group.querySelectorAll('input'))inp.checked=kind==='all'||(kind==='view'&&inp.value===m+'.view');changed()}
+ quick.append(option)
+ }
+ group.append(quick)
  form.append(group)
  }
  const save=el('button','ذخیره دسترسی‌ها')
  save.style.cssText='background:#066969;color:white;border:0;border-radius:16px;padding:10px 18px;font:inherit'
- form.append(save)
+ const cancel=el('button','لغو تغییرات');cancel.type='button'
+ cancel.onclick=()=>{dirty=false;search.disabled=select.disabled=false;render()}
+ form.append(save,cancel)
  form.onsubmit=async e=>{
  e.preventDefault()
  const rights=Array.from(form.querySelectorAll('fieldset input:checked'),i=>i.value)
  const enabled=active.checked
- select.disabled=form.inert=true
+ if(user.enabled&&!enabled&&!confirm('حساب '+user.username+' غیرفعال شود و همه نشست‌های آن بسته شوند؟'))return
+ search.disabled=select.disabled=form.inert=true
  status.textContent='در حال ذخیره…'
  try{
  const result=await client.rpc('academy_set_permissions',{target:user.id,active:enabled,rights})
  if(result.error)throw result.error
  Object.assign(user,{permissions:rights,enabled})
- status.textContent='دسترسی‌ها ذخیره شد.'
+ dirty=false;select.selectedOptions[0].textContent=user.username+(enabled?'':' (غیرفعال)')
+ status.textContent='دسترسی‌های '+user.username+' ذخیره شد.'
  }catch{status.textContent='ذخیره تأیید نشد. لطفاً صفحه را تازه کنید.'}
- finally{select.disabled=form.inert=false}
+ finally{form.inert=false;select.disabled=search.disabled=dirty}
  }
  }
  select.onchange=render
- panel.append(el('h2','مدیریت دسترسی‌ها'),select,form,status)
+ panel.append(el('h2','مدیریت دسترسی‌ها'),search,select,form,status)
  root.append(panel)
- render()
+ filter()
 }
 
 const $=id=>document.getElementById(id),msg=s=>$('msg').textContent=s
@@ -236,25 +288,50 @@ $('everywhere').onclick=async()=>{
  const {error}=await client.auth.signOut({scope:'global'})
  if(error)msg('خروج کامل تأیید نشد.');else location.replace('/')
 }
+function deviceName(ua){
+ const os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':''
+ const browser=/Edg/.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':''
+ return [browser,os].filter(Boolean).join(' · ')||'دستگاه نامشخص'
+}
 async function devices(){
- const box=$('sessions')
+ const box=$('sessions'),search=$('deviceSearch')
  box.textContent='در حال دریافت…'
  const {data,error}=await client.rpc('academy_devices')
- box.textContent=error?'دریافت نشست‌ها انجام نشد.':''
+ if(error){box.textContent='دریافت نشست‌ها انجام نشد.';return}
+ const users=new Map()
  for(const row of data||[]){
- const item=el('div');item.style.cssText='padding:12px 0;border-bottom:1px solid #68aeaa55;overflow-wrap:anywhere'
- item.append(el('strong',row.handle+(row.here?' · همین دستگاه':'')),el('p',new Date(row.started).toLocaleString('fa-IR')),el('small',row.device))
- if(row.handle!==$('name').textContent){
- const end=el('button','خروج این کاربر از همه دستگاه‌ها')
- end.onclick=async()=>{
- if(!confirm('همه نشست‌های '+row.handle+' بسته شوند؟'))return
- const result=await client.rpc('academy_end_staff_sessions',{handle:row.handle})
- if(result.error)msg('قطع نشست انجام نشد.');else await devices()
+ if(!users.has(row.handle))users.set(row.handle,[])
+ users.get(row.handle).push(row)
  }
- item.append(end)
+ function draw(){
+ box.replaceChildren()
+ const query=search.value.trim().toLowerCase()
+ for(const [name,rows] of users){
+ if(!name.toLowerCase().includes(query))continue
+ const item=el('section'),head=el('div'),end=el('button','خروج از همه دستگاه‌ها')
+ item.className='deviceBox';head.className='deviceHead'
+ head.append(el('strong',name),el('small',rows.length.toLocaleString('fa-IR')+' نشست فعال'),end)
+ item.append(head)
+ for(const row of rows){
+ const line=el('div');line.className='deviceLine'
+ const label=row.device.includes(' · ')?row.device:deviceName(row.device)
+ line.append(el('bdi',label),el('small',new Date(row.started).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'medium',timeStyle:'short'})))
+ if(row.here)line.append(el('strong','همین دستگاه'))
+ item.append(line)
+ }
+ end.onclick=async()=>{
+ if(rows.some(r=>r.here))return $('everywhere').click()
+ if(!confirm('همه نشست‌های '+name+' بسته شوند؟ کاربر می‌تواند دوباره وارد شود.'))return
+ end.disabled=true
+ const result=await client.rpc('academy_end_staff_sessions',{handle:name})
+ if(result.error){end.disabled=false;end.textContent='خطا، تلاش دوباره';return}
+ await devices()
  }
  box.append(item)
  }
+ if(!box.children.length)box.textContent='نشست فعالی پیدا نشد.'
+ }
+ search.oninput=draw;draw()
 }
 $('refreshDevices').onclick=devices
 $('devicePanel').ontoggle=()=>{if($('devicePanel').open)devices()}
@@ -264,6 +341,7 @@ async function openHub(){
  if(gate.data)return factor()
  const {data,error}=await client.rpc('academy_identity')
  if(!data){msg(error?'ارتباط برقرار نشد.':'حساب فعال نیست یا اعتبار ورود تمام شده است.');return}
+ await client.rpc('academy_label_device',{label:deviceName(navigator.userAgent)})
  const invite=data==='!reset'
  const destination=new URLSearchParams(location.search);
  if(!invite&&!destination.has('account')){location.replace(safeDestination(destination.get('next')));return}
@@ -274,6 +352,10 @@ async function openHub(){
  const back=el('a','بازگشت به صفحه اصلی');back.href='/home/';document.querySelector('#hub nav').replaceChildren(back)
  if((await client.rpc('academy_can',{p_module:'accounts',p_action:'manage'})).data===true){
  $('owner').hidden=false;
+ if(destination.get('account')==='sessions'){
+  $('devicePanel').open=true
+  requestAnimationFrame(()=>$('devicePanel').scrollIntoView({block:'start'}))
+ }
  if(destination.get('account')==='users')$('add-users').open=true;
  await mountPermissions($('permissions'),client)
  }
