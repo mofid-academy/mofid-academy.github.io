@@ -11,11 +11,25 @@ dialog.gradModal{width:min(92vw,520px);box-sizing:border-box;max-height:90dvh;pa
 .gradList label:has(:checked){background:#155051}
 .gradReady{cursor:pointer;outline:2px solid #deb456;box-shadow:0 0 24px #e5b34a55!important}
 .pass .gradHint{display:block;position:relative;z-index:3;font-size:13px;font-weight:800;color:#ffdd91;margin-top:8px}
-.gradGold{clear:both;text-align:center;padding:32px 10px;border-radius:18px;border:1px solid #e6bf78;background:radial-gradient(ellipse at top,#504127,transparent 58%),linear-gradient(130deg,#171c26,#060e17);color:#ffdc94;animation:openGold .85s ease-out both}
-.gradGold small{letter-spacing:2px;font:12px monospace}
-.gradGold h2{color:white;font-size:26px;margin:26px auto}
-.gradGold b{display:inline-block;font-size:24px;border:2px double;border-radius:10px;padding:6px 18px;animation:gradStamp .45s .7s both}
-.gradGold footer{border-top:1px dashed #c9ab72;margin:18px auto 0;padding-top:18px;color:white}
+dialog.gradModal.honorPass{padding:42px 3px 4px;background:transparent!important;border:none;box-shadow:none;width:min(94vw,520px)}
+dialog.honorPass>button.quiet{position:absolute;left:4px;top:0;width:34px;height:34px;min-height:0;border:1px solid #fff9;border-radius:50%;color:white!important;background:#102441ef!important;padding:0;line-height:1}
+.gradGold{container-type:inline-size;overflow:hidden;text-align:center;position:relative;border-radius:22px;border:3px solid #ecd29b;background:repeating-linear-gradient(35deg,#a8782606 0 1px,transparent 1px 4px),linear-gradient(115deg,#f9eed8,#fffcf4 50%,#f3e4c9);color:#102344;animation:openGold .85s ease-out both}
+.gradGold:after{content:"";position:absolute;inset:8px;pointer-events:none;border:2px solid #af7824;outline:1px solid #bb8b3c;outline-offset:3px;border-radius:14px;box-shadow:inset 0 0 0 2px #f7dfac,inset 0 0 0 4px #11284a}
+.gradGold small{display:block;color:#112344!important;font:bold 4.3cqw Georgia,serif;padding-top:8cqw}
+.gradFlight{display:flex;align-items:center;justify-content:center;gap:3%;color:#14274a;font:8cqw/1.5 system-ui}
+.gradFlight:before,.gradFlight:after{content:"";width:21%;height:2px;background:linear-gradient(90deg,transparent,#ae791d)}
+.gradFlight:after{transform:rotate(180deg)}
+.gradMain{display:grid;grid-template-columns:31% 1fr;direction:ltr;align-items:center;margin:2% 7% 7%}
+.gradInfo{min-width:0;direction:rtl;border-left:1px solid #ba8c38;padding-left:4cqw;overflow-wrap:anywhere}
+.honorPass .gradInfo h2{color:#102343!important;font-size:7cqw;line-height:1.55;margin:0 0 3cqw;font-weight:900}
+.gradInfo b{display:block;font-size:6.2cqw;line-height:1.85;border-block:3px double #bd8833;color:#13294c}
+.honorPass .gradInfo p{color:#192d4a!important;font-size:4.2cqw;margin:3cqw 0 0}
+.gradSeal{position:relative;width:24cqw;height:34cqw;filter:drop-shadow(0 3px 3px #44230055);animation:gradStamp .5s .65s both}
+.gradSeal i{position:absolute;inset:40% 15% 0;background:linear-gradient(90deg,#c59a4c,#0d2347 10% 47%,#bd903e 50%,#102749 55% 90%,#d1a950);clip-path:polygon(10% 0,90% 0,100% 100%,74% 81%,56% 99%,50% 56%,44% 99%,23% 81%,0 100%)}
+.gradSeal:before,.gradSeal span{position:absolute;inset:0 0 auto;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#96601a,#ffeb99 6deg,#c38d27 12deg);content:"";z-index:1}
+.gradSeal span{inset:10% 14% auto;display:grid;place-items:center;font:bold 10cqw system-ui;color:#fff4bc;text-shadow:0 2px 2px #855115;background:linear-gradient(135deg,#9a5d0c,#ffdf71 42%,#b57612 80%);box-shadow:0 0 0 2px #99651a,0 0 0 4px #ffe58f,inset 0 0 0 2px #ffe796}
+.gradGold footer{display:flex;justify-content:center;padding:4cqw 0 7cqw;background:#102344;border-top:3px double #e9bf6e}
+.gradGold footer i{width:53%;height:8cqw;background:repeating-linear-gradient(90deg,#fff5d8 0 2px,transparent 2px 5px,#fff5d8 5px 6px,transparent 6px 9px,#fff5d8 9px 13px,transparent 13px 15px,#fff5d8 15px 16px,transparent 16px 21px)}
 @keyframes openGold{from{transform:perspective(850px) rotateY(86deg) scale(.8);opacity:0}}
-@keyframes gradStamp{from{opacity:0;transform:scale(1.7) rotate(-12deg)}to{transform:rotate(-4deg)}}
-@media(prefers-reduced-motion:reduce){.gradGold,.gradGold b{animation:none}}
+@keyframes gradStamp{from{opacity:0;transform:scale(1.6) rotate(-15deg)}}
+@media(prefers-reduced-motion:reduce){.gradGold,.gradSeal{animation:none}}

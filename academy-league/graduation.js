@@ -74,7 +74,9 @@ async function sync(){
  pass.firstElementChild.append(hint);pass.classList.add('gradReady');pass.tabIndex=0;pass.setAttribute('role','button')
  pass.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pass.click()}}
  pass.onclick=()=>{
- const el=modal('<article class="gradGold"><small>MOFID ACADEMY　 /　 FIRST CLASS</small><h2></h2><b>پذیرفته شدید</b><p></p><div>✈　 ┄ ┄ ┄ ┄ ┄ ┄ ┄ ┄　 ✦</div><footer>پذیرشتان را در آکادمی مفید تبریک می‌گوییم.</footer></article>')
+ const el=modal('<article class="gradGold" aria-label="بلیت افتخار آکادمی"><small dir="ltr">MOFID ACADEMY　 /　 FIRST CLASS</small><div class="gradFlight">✈</div><div class="gradMain"><div class="gradSeal" aria-hidden="true"><i></i><span>✓</span></div><div class="gradInfo"><h2></h2><b>پذیرفته شدید</b><p></p></div></div><footer aria-hidden="true"><i></i></footer></article>')
+ el.classList.add('honorPass')
+ el.firstChild.setAttribute('aria-label','بستن بلیت')
  el.querySelector('h2').textContent=pass.querySelector('div > b').textContent
  el.querySelector('p').textContent=result.title
  }
