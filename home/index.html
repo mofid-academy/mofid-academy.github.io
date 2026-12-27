@@ -64,7 +64,19 @@
 #academyNavigation .account-corner{padding:2px 6px;border-radius:14px;border:1px solid #68a89c38;background:#ffffff12}
 @media(max-width:1020px){#academyNavigation .academy-navigation-inner{flex-wrap:wrap;gap:6px 12px;padding:8px 14px}#academyNavigation .account-corner{order:1;font-size:11px;margin-inline-start:auto}#academyNavigation .academy-navigation-controls{order:2;width:100%;justify-content:center}}
 @media(max-width:480px){#academyNavigation .account-corner{font-size:10px;gap:0;padding:0}#academyNavigation .account-corner :is(button,a){padding:5px 3px}#academyNavigation .academy-navigation-brand small{display:none}}
-</style><style>#academyHome .sc-footer{flex-wrap:wrap;row-gap:5px;padding-bottom:7px}#academyHome .sc-footer small{display:block;flex:0 0 100%;font-size:clamp(12px,1vw,14px);line-height:1.75;color:inherit;opacity:.84;text-align:right}#academyHome .sc-footer b{display:flex;align-items:center;gap:4px;width:auto;height:31px;border-radius:11px;padding:0 9px;font:700 12px "Pinar VF",Tahoma;background:#169f8914;color:inherit;transform:none}#academyHome .sc-footer b svg{width:15px;height:15px}#academyHome .academy-module:hover .sc-footer b{background:#08776c;color:white}@media(min-width:900px) and (max-width:1080px){#academyHome .sc-footer h2{font-size:15px!important}#academyHome .sc-footer{column-gap:5px}}</style></head>
+</style><style>#academyHome .sc-footer{flex-wrap:wrap;row-gap:5px;padding-bottom:7px}#academyHome .sc-footer small{display:block;flex:0 0 100%;font-size:clamp(12px,1vw,14px);line-height:1.75;color:inherit;opacity:.84;text-align:right}#academyHome .sc-footer b{display:flex;align-items:center;gap:4px;width:auto;height:31px;border-radius:11px;padding:0 9px;font:700 12px "Pinar VF",Tahoma;background:#169f8914;color:inherit;transform:none}#academyHome .sc-footer b svg{width:15px;height:15px}#academyHome .academy-module:hover .sc-footer b{background:#08776c;color:white}@media(min-width:900px) and (max-width:1080px){#academyHome .sc-footer h2{font-size:15px!important}#academyHome .sc-footer{column-gap:5px}}</style><style>
+dialog.ac-notice{--accent:#08786e;--ink:#10473f;--copy:#395e57;--tint:#d8f4ec;box-sizing:border-box;width:min(390px,calc(100vw - 32px));margin:auto;padding:26px;border:1px solid #fff;border-radius:24px;color:var(--ink);background:radial-gradient(ellipse at 92% 0%,#d6f6edaa,transparent 58%),#fbfffeef;box-shadow:0 24px 80px #072f3438,inset 0 1px #fff9;backdrop-filter:blur(20px);font:inherit;text-align:right}
+dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
+[data-academy-theme=dark] dialog.ac-notice{--ink:#eefffb;--copy:#c1dfd9;--tint:#1d4746;--accent:#72ead5;background:linear-gradient(145deg,#133f40fa,#0a2733fa);border-color:#b0ffed33}
+.ac-notice .ac-head{display:flex;align-items:center;gap:13px}
+.ac-notice .ac-icon{display:grid;place-items:center;width:48px;height:48px;background:var(--tint);border-radius:16px;color:var(--accent);box-shadow:inset 0 0 0 1px #10988326}
+.ac-notice .ac-head h2{outline:none;margin:0;color:var(--ink);font:inherit;font-weight:850;font-size:21px;line-height:1.55}
+.ac-notice p.ac-copy{margin:17px 0 21px;color:var(--copy);font:inherit;font-size:15px;line-height:2}
+.ac-notice button.ac-ok{display:block;width:100%;margin:0;border:0;border-radius:14px;padding:11px 16px;font:inherit;font-size:15px;font-weight:750;color:white;line-height:1.6;background:linear-gradient(110deg,#07645e,#087f75);box-shadow:0 5px 13px #066e6222;cursor:pointer;transition:filter .2s}
+.ac-notice button.ac-ok:hover{filter:brightness(.92)}
+.ac-notice button.ac-ok:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){dialog.ac-notice[open]{animation:acEnter .23s ease-out}@keyframes acEnter{from{opacity:0;transform:translateY(7px)}}}
+</style></head>
 <body><script async src="/academy-assets/thinking-orb.js?v=1" data-orb="home" data-label="در حال آماده‌سازی آکادمی…"></script>
   <main id="academyHome" class="academy-home">
     <div class="account-corner" role="group" aria-label="گزینه‌های حساب کاربری">
@@ -118,9 +130,19 @@ export async function allow(client,section,action='view'){
  if(data===true&&!error)return true
  const dialog=el('dialog'),close=el('button','متوجه شدم')
  dialog.dir='rtl'
- dialog.style.cssText='max-width:min(80vw,25rem);background:color-mix(in srgb, Canvas 90%, transparent);color:CanvasText;backdrop-filter:blur(20px);border:1px solid #087f8066;border-radius:20px;padding:24px;font:inherit'
- dialog.append(el('h2',error?'بررسی دسترسی ممکن نشد':'دسترسی محدود'),
- el('p',error?'لطفاً وضعیت ورود و اتصال خود را بررسی کنید.':'همکار گرامی، در حال حاضر دسترسی به این بخش برای شما فعال نیست. در صورت نیاز، لطفاً با مدیر سامانه در ارتباط باشید.'),close)
+ dialog.className='ac-notice'
+ const head=el('div'),icon=el('span'),title=el('h2',error?'بررسی دسترسی ممکن نشد':'دسترسی محدود')
+ const name={studio:'مفید استودیو',exam:'آزمون‌های آکادمی',videos:'ویدیوهای آموزشی',accounts:'مدیریت کاربران'}[section]||'این بخش'
+ const copy=el('p',error?'لطفاً اتصال اینترنت و وضعیت ورود به حساب خود را بررسی کنید و دوباره تلاش کنید.':'دسترسی شما به «'+name+'» فعال نیست. برای فعال‌سازی، لطفاً با مدیر سامانه تماس بگیرید.')
+ head.className='ac-head'
+ icon.className='ac-icon'
+ icon.setAttribute('aria-hidden','true')
+ icon.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(error?'<circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01"/>':'<rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/>')+'</svg>'
+ title.tabIndex=-1;title.autofocus=true;title.id='ac-title';copy.id='ac-description';copy.className='ac-copy';close.className='ac-ok'
+ dialog.setAttribute('aria-labelledby',title.id)
+ dialog.setAttribute('aria-describedby',copy.id)
+ head.append(icon,title)
+ dialog.append(head,copy,close)
  close.onclick=()=>dialog.close()
  dialog.onclose=()=>dialog.remove()
  document.body.append(dialog)
