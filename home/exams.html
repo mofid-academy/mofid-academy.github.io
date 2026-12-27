@@ -1,0 +1,36 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مدیریت آزمون‌ها | آکادمی مفید</title>
+<style>body{display:flex;flex-direction:column;margin:0;height:100dvh;background:#eff8f6;color:#124c44;font:14px/1.8 Tahoma,sans-serif}header{display:flex;align-items:center;gap:14px;padding:8px 18px;flex-wrap:wrap}a{color:#076b62}iframe{width:100%;border:0;flex:1;min-height:0}</style>
+<header><a href="/home/">بازگشت به خانه</a><span role="status" id="notice">در حال بررسی دسترسی…</span></header>
+<script type="module">
+import {accessFor,accessToken} from '/academy-assets/central-session.mjs'
+const notice=document.querySelector('#notice')
+const frame=document.createElement('iframe')
+frame.title='مدیریت آزمون‌ها'
+async function ownerRequest(route,body,signal){
+ const token=await accessToken()
+ if(!token)throw Error('نشست به پایان رسید.')
+ return fetch('https://siwmzffadbbhcyyppwzn.supabase.co/functions/v1/academy-owner-exam?route='+encodeURIComponent(route),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body,signal,redirect:'error',cache:'no-store'})
+}
+async function start(){
+ const user=await accessFor('videos')
+ if(!user){location.replace('/');return}
+ if(user.owner!==true){notice.textContent='این بخش فقط برای مالک آکادمی فعال است.';return}
+ notice.textContent='در حال اتصال به مدیریت آزمون…'
+ const check=await ownerRequest('bank',JSON.stringify({method:'GET',path:'/user',accept:'application/vnd.github+json'}),AbortSignal.timeout(30000))
+ const result=await check.json()
+ if(!check.ok||result.bridge!=='academy-admin-v1'||result.status!==200){
+  notice.textContent=result.error==='EXAM_KEY_NOT_CONFIGURED'?'کلید مدیریت آزمون هنوز در سرور تنظیم نشده است.':'اتصال مدیریت آزمون برقرار نشد.'
+  const link=document.createElement('a');link.href='/Academy-Exam/Admin/';link.textContent='ورود قبلی مدیریت آزمون';notice.after(link);return
+ }
+ window.academyOwnerRequest=ownerRequest
+ frame.onload=()=>{
+  const api=frame.contentWindow.__ACADEMY_ADMIN__
+  if(typeof api?.session!=='function')return
+  api.session('academy-owner-session',user.username)
+  notice.textContent='مدیریت آزمون‌ها'
+ }
+ frame.src='/Academy-Exam/Admin/secure.html?ts='+Date.now()
+ document.body.append(frame)
+}
+start().catch(()=>{notice.textContent='بررسی دسترسی ممکن نشد. صفحه را دوباره بارگیری کنید.'})
+</script></html>
