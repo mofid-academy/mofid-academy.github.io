@@ -41,7 +41,7 @@ async function openLibrary(initialSession) {
 
   try {
     const [{VideoApp}, catalogue] = await Promise.all([
-      import('./app.mjs?v=6648bb69'),
+      import('./app.mjs?v=compact-1227'),
       api('bootstrap', {}, {timeout: 15000}),
       window.AcademyWorkspaceStyle?.loadStyles(),
     ]);
