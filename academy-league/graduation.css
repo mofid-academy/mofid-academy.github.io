@@ -33,3 +33,6 @@ dialog.honorPass>button.quiet{position:absolute;left:4px;top:0;width:34px;height
 @keyframes openGold{from{transform:perspective(850px) rotateY(86deg) scale(.8);opacity:0}}
 @keyframes gradStamp{from{opacity:0;transform:scale(1.6) rotate(-15deg)}}
 @media(prefers-reduced-motion:reduce){.gradGold,.gradSeal{animation:none}}
+dialog.gradModal.honorPass{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;margin:auto}
+dialog.gradModal.honorPass::-webkit-scrollbar{display:none}
+.honorPass .gradFlight svg{width:9cqw;height:9cqw;margin:1.5cqw 0}

@@ -74,7 +74,7 @@ async function sync(){
  pass.firstElementChild.append(hint);pass.classList.add('gradReady');pass.tabIndex=0;pass.setAttribute('role','button')
  pass.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pass.click()}}
  pass.onclick=()=>{
- const el=modal('<article class="gradGold" aria-label="بلیت افتخار آکادمی"><small dir="ltr">MOFID ACADEMY　 /　 FIRST CLASS</small><div class="gradFlight">✈</div><div class="gradMain"><div class="gradSeal" aria-hidden="true"><i></i><span>✓</span></div><div class="gradInfo"><h2></h2><b>پذیرفته شدید</b><p></p></div></div><footer aria-hidden="true"><i></i></footer></article>')
+ const el=modal('<article class="gradGold" aria-label="بلیت افتخار آکادمی"><small dir="ltr">MOFID ACADEMY　 /　 FIRST CLASS</small><div class="gradFlight"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 17v-2a12 12 0 0 1 24 0v5q0 7-10 7"/><g fill="currentColor" stroke="none"><rect x="2" y="13" width="6" height="10" rx="3"/><rect x="24" y="13" width="6" height="10" rx="3"/><rect x="13" y="25" width="7" height="4" rx="2"/><path d="M10 15a6 7 0 1 1 12 0c0 4-3 8-6 8s-6-4-6-8"/></g></svg></div><div class="gradMain"><div class="gradSeal" aria-hidden="true"><i></i><span>✓</span></div><div class="gradInfo"><h2></h2><b>پذیرفته شدید</b><p></p></div></div><footer aria-hidden="true"><i></i></footer></article>')
  el.classList.add('honorPass')
  el.firstChild.setAttribute('aria-label','بستن بلیت')
  el.querySelector('h2').textContent=pass.querySelector('div > b').textContent
