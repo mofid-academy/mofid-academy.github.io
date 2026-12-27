@@ -102,16 +102,15 @@ dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
 .ac-notice button.ac-ok:hover{filter:brightness(.92)}
 .ac-notice button.ac-ok:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){dialog.ac-notice[open]{animation:acEnter .23s ease-out}@keyframes acEnter{from{opacity:0;transform:translateY(7px)}}}
-</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
+</style><style>#factor[hidden],#login[hidden],#qr[hidden]{display:none!important}#factor:not([hidden]){display:grid;gap:12px}#factor button,#everywhere,#devicePanel button{padding:10px 15px;border:none;border-radius:12px;background:#08776c;color:white;font:inherit;cursor:pointer;margin:5px 0}#otp{font-size:20px;letter-spacing:6px;text-align:center}</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
           <div class="academy-hub-background" aria-hidden="true"></div>
           <div class="academy-hub-logo" role="img" aria-label="آکادمی مفید">
             <svg class="academy-hub-logo-svg" viewBox="0 0 36 52"><path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/></svg>
             <span style="display:inline-grid;justify-items:center;gap:3px;line-height:1.45" dir="rtl"><strong style="font-size:29px;font-weight:900;line-height:1.35">آکادمی</strong><small style="font-size:17px;font-weight:750;letter-spacing:normal;line-height:1.25">مفید</small></span>
           </div></div></div><div class="sat s0"><div><img alt="" src="/academy-assets/studio-glass.webp" width="457" height="265"></div><strong>مفید استودیو</strong></div><div class="sat s1"><div><img alt="" src="/academy-assets/exam-glass.webp" width="457" height="265"></div><strong>آزمون‌ها</strong></div><div class="sat s2"><div><img alt="" src="/academy-assets/video-glass.webp" width="457" height="265"></div><strong>ویدیوهای آموزشی</strong></div></div><div class="motto">یک مسیر برای <em>یادگیری و سنجش</em></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form><script async src="/academy-assets/thinking-orb.js?v=1" data-orb="login" data-label="در حال بررسی ورود…"></script>
-<div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
-<section id="owner" aria-labelledby="people-title" hidden><h2 id="people-title">کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><div id="permissions"></div></section><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
-import {safeDestination} from '/academy-assets/central-session.mjs';
+<form id="factor" hidden><h2>ورود دومرحله‌ای</h2><p id="guide">کد شش‌رقمی Google Authenticator را وارد کنید.</p><img id="qr" hidden alt="اتصال به Google Authenticator" style="width:220px;max-width:100%;margin:auto;background:white;padding:10px"><label for="otp">کد تأیید</label><input id="otp" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="6" required><button id="verify" type="submit">تأیید و ورود</button><button type="button" id="cancelFactor">بازگشت به ورود</button></form><div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" placeholder="رمز فعلی یا رمز اولیه" aria-label="رمز فعلی" autocomplete="current-password" required><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
+<section id="owner" aria-labelledby="people-title" hidden><h2 id="people-title">کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><details id="devicePanel"><summary>نشست‌ها و دستگاه‌های فعال</summary><button id="refreshDevices">به‌روزرسانی</button><div id="sessions"></div></details><div id="permissions"></div></section><button id="everywhere">خروج از همه دستگاه‌های من</button><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
+import {safeDestination,client} from '/academy-assets/central-session.mjs?v=security1';
 const modules={studio:'مفید استودیو',exam:'آزمون آکادمی',colleagues:'آزمون همکاران',videos:'ویدیوهای آموزشی'}
 const actions={view:'مشاهده',create:'ایجاد',edit:'ویرایش',delete:'حذف',publish:'انتشار',report:'گزارش‌گیری'}
 function el(tag,text){
@@ -198,10 +197,71 @@ export async function mountPermissions(root,client){
  root.append(panel)
  render()
 }
-const client=createClient('https://siwmzffadbbhcyyppwzn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpd216ZmZhZGJiaGN5eXBwd3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMjMyODEsImV4cCI6MjEwNzc5OTI4MX0.zSJxSmP9OS52YYgVUPuwPkwWZEsZl7_aHojUBEh5HKo',{auth:{storageKey:'academy-central-v1'}})
+
 const $=id=>document.getElementById(id),msg=s=>$('msg').textContent=s
 $('show').onclick=()=>{const p=$('pass');p.type=p.type==='password'?'text':'password';$('show').textContent=p.type==='password'?'نمایش':'پنهان'}
+async function factor(){
+ $('login').hidden=true
+ const form=$('factor');form.hidden=false;msg('در حال بررسی ورود دومرحله‌ای…')
+ try{
+ const m=client.auth.mfa
+ const {data,error}=await m.listFactors()
+ if(error)throw error
+ let id=data.totp[0]?.id
+ if(!id){
+  if(!sessionStorage.getItem('fresh-academy-login')||Date.now()-Number(sessionStorage.getItem('fresh-academy-login'))>300000){await client.auth.signOut({scope:'local'});location.reload();return}
+  const enrollment=await m.enroll({factorType:'totp',issuer:'Mofid Academy',friendlyName:'Academy '+Date.now()})
+  if(enrollment.error)throw enrollment.error
+  id=enrollment.data.id
+  $('qr').src=enrollment.data.totp.qr_code;$('qr').hidden=false
+  $('guide').textContent='در Google Authenticator روی + بزنید و این کد را اسکن کنید. تصویر را برای کسی نفرستید.'
+ }
+ msg('')
+ form.onsubmit=async e=>{
+ e.preventDefault();$('verify').disabled=true
+ try{
+ const code=$('otp').value.trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776))
+ const result=await m.challengeAndVerify({factorId:id,code})
+ if(result.error)throw result.error
+ sessionStorage.removeItem('fresh-academy-login')
+ location.reload()
+ }catch{msg('کد تأیید نشد. ساعت گوشی را بررسی و کد جدید را وارد کنید.')}
+ finally{$('verify').disabled=false}
+ }
+ }catch{msg('راه‌اندازی ورود دومرحله‌ای انجام نشد. دوباره وارد شوید.')}
+}
+$('cancelFactor').onclick=async()=>{await client.auth.signOut({scope:'local'});location.replace('/')}
+$('everywhere').onclick=async()=>{
+ if(!confirm('از همه دستگاه‌های خود خارج می‌شوید؟'))return
+ const {error}=await client.auth.signOut({scope:'global'})
+ if(error)msg('خروج کامل تأیید نشد.');else location.replace('/')
+}
+async function devices(){
+ const box=$('sessions')
+ box.textContent='در حال دریافت…'
+ const {data,error}=await client.rpc('academy_devices')
+ box.textContent=error?'دریافت نشست‌ها انجام نشد.':''
+ for(const row of data||[]){
+ const item=el('div');item.style.cssText='padding:12px 0;border-bottom:1px solid #68aeaa55;overflow-wrap:anywhere'
+ item.append(el('strong',row.handle+(row.here?' · همین دستگاه':'')),el('p',new Date(row.started).toLocaleString('fa-IR')),el('small',row.device))
+ if(row.handle!==$('name').textContent){
+ const end=el('button','خروج این کاربر از همه دستگاه‌ها')
+ end.onclick=async()=>{
+ if(!confirm('همه نشست‌های '+row.handle+' بسته شوند؟'))return
+ const result=await client.rpc('academy_end_staff_sessions',{handle:row.handle})
+ if(result.error)msg('قطع نشست انجام نشد.');else await devices()
+ }
+ item.append(end)
+ }
+ box.append(item)
+ }
+}
+$('refreshDevices').onclick=devices
+$('devicePanel').ontoggle=()=>{if($('devicePanel').open)devices()}
 async function openHub(){
+ const gate=await client.rpc('academy_totp_needed')
+ if(gate.error){msg('بررسی ورود انجام نشد. دوباره تلاش کنید.');return}
+ if(gate.data)return factor()
  const {data,error}=await client.rpc('academy_identity')
  if(!data){msg(error?'ارتباط برقرار نشد.':'حساب فعال نیست یا اعتبار ورود تمام شده است.');return}
  const invite=data==='!reset'
@@ -232,18 +292,18 @@ $('login').onsubmit=async e=>{
  p.value='';p.focus();msg('نام کاربری یا رمز عبور درست نیست. دوباره تلاش کنید.');return
  }
  if((await client.auth.setSession(data)).error)throw Error()
- p.value='';await openHub()
+ p.value='';sessionStorage.setItem('fresh-academy-login',String(Date.now()));await openHub()
  }catch{msg('ورود انجام نشد. کمی بعد دوباره تلاش کنید.')}finally{go.disabled=false;go.textContent='ورود به سامانه'}
 }
 $('exit').onclick=async()=>{await client.auth.signOut({scope:'local'});location.replace('/')}
 $('reset').onsubmit=async e=>{
  e.preventDefault()
- const [password,confirm,submit]=e.target.elements
+ const [current,password,confirm,submit]=e.target.elements
  if(password.value!==confirm.value){msg('دو رمز واردشده یکسان نیستند.');return}
  submit.disabled=true
  try{
- const {error}=await client.auth.updateUser({password:password.value})
- if(error){msg('رمز ذخیره نشد. رمز متفاوتی با دست‌کم ۱۰ نویسه انتخاب کنید.');return}
+ const {error}=await client.auth.updateUser({password:password.value,current_password:current.value})
+ if(error){msg('رمز فعلی را بررسی کنید و رمز جدیدی با حداقل ۱۰ نویسه وارد کنید.');return}
  e.target.reset()
  location.replace('/home/')
  }finally{submit.disabled=false}
