@@ -132,8 +132,8 @@ dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
     <noscript><p class="academy-home-help">برای استفاده از آزمون و استودیو، جاوااسکریپت مرورگر باید فعال باشد.</p></noscript>
   </main>
   <footer class="academy-home-footer"><span>آکادمی مفید</span></footer>
-<script type="module">import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
-const client=createClient('https://siwmzffadbbhcyyppwzn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpd216ZmZhZGJiaGN5eXBwd3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMjMyODEsImV4cCI6MjEwNzc5OTI4MX0.zSJxSmP9OS52YYgVUPuwPkwWZEsZl7_aHojUBEh5HKo',{auth:{storageKey:'academy-central-v1'}})
+<script type="module">import {client} from '/academy-assets/central-session.mjs?v=security1';
+
 function el(tag,text){
  const node=document.createElement(tag)
  if(text)node.textContent=text
