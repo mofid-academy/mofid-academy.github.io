@@ -195,10 +195,8 @@ panelButton.onclick=async()=>{
  close.setAttribute('aria-label','بستن');close.onclick=()=>menu.close()
  head.append(title,close)
  for(const [name,info,url,path] of [
- ['آزمون‌ها','ساخت، انتشار و نتایج','/home/exams.html','M5 4h14v17H5z M9 2h6v4H9z M8 12l3 3 5-6'],
  ['مفید استودیو','دوره‌ها و محتوای آموزشی','/learning-studio/academy/admin.html','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'],
  ['ویدیوهای آموزشی','مدیریت مجموعه‌ها و ویدیوها','/videoo/admin.html','M3 4h18v16H3z M10 9l5 3-5 3z'],
- ['کاربران و دسترسی‌ها','ساخت حساب و ورود گروهی','/?account=users','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21a8 7 0 0 1 16 0M20 6v6m-3-3h6']
  ]){
  const a=el('a');a.href=url
  a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
