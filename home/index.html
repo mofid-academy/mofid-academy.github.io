@@ -76,12 +76,26 @@ dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
 .ac-notice button.ac-ok:hover{filter:brightness(.92)}
 .ac-notice button.ac-ok:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){dialog.ac-notice[open]{animation:acEnter .23s ease-out}@keyframes acEnter{from{opacity:0;transform:translateY(7px)}}}
+</style><style>
+#people[hidden]{display:none!important}
+#academyNavigation #people,#academyHome #people{color:inherit;font-weight:800;cursor:pointer}
+#ownerMenu{width:min(510px,calc(100vw - 28px));padding:22px}
+#ownerMenu header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+#ownerMenu h2{color:inherit;font-size:21px;margin:0}
+#ownerMenu button{border:0;background:var(--tint);color:var(--ink);border-radius:11px;width:36px;height:36px;font-size:22px;cursor:pointer}
+#ownerMenu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ownerMenu a{display:grid;gap:6px;position:relative;text-decoration:none;color:var(--ink);background:linear-gradient(125deg,#fff1,var(--tint));border:1px solid #6bb2a950;border-radius:17px;padding:15px;transition:background .2s,border-color .2s}
+#ownerMenu a:hover,#ownerMenu a:focus-visible{background:var(--tint);border-color:var(--accent)}
+#ownerMenu svg{width:24px;height:24px;stroke:var(--accent);margin-bottom:4px}
+#ownerMenu a:after{content:"←";position:absolute;left:15px;top:15px;color:var(--accent)}
+#ownerMenu small{font-size:13px;color:var(--copy)}
+@media(max-width:470px){#ownerMenu nav{grid-template-columns:1fr}#ownerMenu a{padding:10px 12px;grid-template-columns:32px 1fr;gap:2px}#ownerMenu svg{grid-row:span 2;align-self:center}#ownerMenu small{grid-column:2}}
 </style></head>
 <body><script async src="/academy-assets/thinking-orb.js?v=1" data-orb="home" data-label="در حال آماده‌سازی آکادمی…"></script>
   <main id="academyHome" class="academy-home">
     <div class="account-corner" role="group" aria-label="گزینه‌های حساب کاربری">
       <a href="/?account=1">حساب من</a>
-      <a href="/?account=users" id="people" hidden>مدیریت کاربران و دسترسی‌ها</a>
+      <button type="button" id="people" aria-haspopup="dialog" hidden>پنل مدیریت</button>
       <button id="logout" type="button">خروج</button>
     </div>
     <section class="academy-home-intro" aria-labelledby="welcomeTitle">
@@ -155,8 +169,8 @@ async function check(){
  const {data}=await client.rpc('academy_identity')
  if(!data||data==='!reset')return requireLogin()
  document.documentElement.removeAttribute('data-checking')
- const {data:owner}=await client.rpc('academy_can',{p_module:'accounts',p_action:'manage'})
- document.querySelector('#people').hidden=owner!==true
+ const {data:access}=await client.rpc('academy_module_access',{section:'videos'})
+ document.querySelector('#people').hidden=access?.owner!==true
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)check()})
 window.addEventListener('pagehide',()=>document.documentElement.setAttribute('data-checking',''))
@@ -169,5 +183,30 @@ for(const a of document.querySelectorAll('a[href]')){
  a.addEventListener('click',async e=>{e.preventDefault();e.stopImmediatePropagation();if(await allow(client,section))location.assign(a.href)},true)
 }
 document.querySelector('#logout').onclick=async()=>{await client.auth.signOut({scope:'local'});requireLogin()}
+const panelButton=document.querySelector('#people')
+panelButton.onclick=async()=>{
+ if(panelButton.disabled)return
+ panelButton.disabled=true
+ const {data}=await client.rpc('academy_module_access',{section:'videos'})
+ panelButton.disabled=false
+ if(data?.owner!==true){panelButton.hidden=true;return}
+ const menu=el('dialog'),head=el('header'),title=el('h2','پنل مدیریت'),close=el('button','×'),grid=el('nav')
+ menu.id='ownerMenu';menu.className='ac-notice';title.id='ownerTitle';menu.setAttribute('aria-labelledby',title.id)
+ close.setAttribute('aria-label','بستن');close.onclick=()=>menu.close()
+ head.append(title,close)
+ for(const [name,info,url,path] of [
+ ['آزمون‌ها','ساخت، انتشار و نتایج','/home/exams.html','M5 4h14v17H5z M9 2h6v4H9z M8 12l3 3 5-6'],
+ ['مفید استودیو','دوره‌ها و محتوای آموزشی','/learning-studio/academy/admin.html','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'],
+ ['ویدیوهای آموزشی','مدیریت مجموعه‌ها و ویدیوها','/videoo/admin.html','M3 4h18v16H3z M10 9l5 3-5 3z'],
+ ['کاربران و دسترسی‌ها','ساخت حساب و ورود گروهی','/?account=users','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21a8 7 0 0 1 16 0M20 6v6m-3-3h6']
+ ]){
+ const a=el('a');a.href=url
+ a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ a.append(el('strong',name),el('small',info));grid.append(a)
+ }
+ menu.append(head,grid);menu.onclose=()=>menu.remove()
+ document.body.append(menu);menu.showModal()
+}
+window.addEventListener('pagehide',()=>{panelButton.hidden=true;document.querySelector('#ownerMenu')?.remove()})
 await check()</script></body>
 </html>
