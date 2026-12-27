@@ -23,29 +23,34 @@
 #academyHome .academy-module-exam{--tone:#105d65;--shine:#36bcbf}
 #academyHome .academy-module-video{--tone:#126d60;--shine:#83d7b4}
 #academyHome .academy-module:before,#academyHome .academy-module:after{display:none!important}
-.sc-art{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:2.1;border-radius:23px;background:radial-gradient(ellipse at 15% 0%,#fff4,transparent 50%),linear-gradient(135deg,var(--shine),var(--tone) 85%);box-shadow:inset 0 1px 2px #fff8}
-.sc-art:before,.sc-art:after{content:'';position:absolute;width:78%;aspect-ratio:1;border:1px solid #ffffff36;border-radius:50%;box-shadow:0 0 0 22px #ffffff09,0 0 0 44px #ffffff09;top:30%;left:-36%}
-.sc-art:after{left:65%;top:-95%}
-.sc-art svg{width:25%;color:white;filter:drop-shadow(0 8px 9px #03423942);transition:transform .45s cubic-bezier(.2,.85,.25,1.25)}
-.sc-footer{display:flex;align-items:center;gap:12px;padding:19px 12px 14px;position:relative}
+.account-corner{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:fit-content;margin-inline-start:auto;gap:8px;margin-bottom:12px;font-size:13px}
+.account-corner a,.account-corner button{color:inherit;font:inherit;background:none;border:0;padding:4px;cursor:pointer}
+.account-corner a:hover,.account-corner button:hover{text-decoration:underline}
+.account-corner :is(a,button)+:is(a,button){border-inline-start:1px solid #78b9ac70;padding-inline-start:12px}
+#academyHome .sc-art{display:block;width:100%;height:auto;aspect-ratio:457/265;border-radius:7% / 12%}
+.sc-footer{display:flex;align-items:center;gap:12px;padding:18px 10px 20px;position:relative}
 .sc-footer span,.sc-footer b{display:grid;place-items:center;flex:none;border-radius:16px;width:48px;height:48px;color:white;background:linear-gradient(145deg,var(--shine),var(--tone));box-shadow:inset 0 1px 2px #fff9}
 .sc-footer svg{width:27px}
-#academyHome .sc-footer h2{margin:0!important;font-size:clamp(16px,1.45vw,21px)!important;line-height:1.6}
-.sc-footer small{opacity:.8;font-size:12px}
+#academyHome .sc-footer h2{margin:0!important;font-size:clamp(16px,1.55vw,24px)!important;line-height:1.6}
+
 .sc-footer b{margin-inline-start:auto;border-radius:50%;background:#ffffff75;border:1px solid #9acbc080;color:var(--tone);width:35px;height:35px;font:21px Arial;transition:transform .3s}
 #academyHome .academy-module:is(:hover,:focus-visible){translate:0 -5px}
-.academy-module:is(:hover,:focus-visible) .sc-art svg{transform:scale(1.14) rotate(-6deg)}
+
 .academy-module:is(:hover,:focus-visible) b{transform:translate(-3px,-3px)}
 [data-academy-theme=dark] #academyHome .academy-module,[data-academy-theme=dark] #academyNavigation nav{background:#153b35bb!important;border-color:#ffffff25!important}
 [data-academy-theme=dark] #academyNavigation nav:before{background:#3a786caa;box-shadow:inset 0 1px 2px #ffffff90}
 [data-academy-theme=dark] #academyNavigation nav [aria-current]{color:white!important}
 @media(max-width:1020px){.sc-footer{gap:7px;padding-inline:5px}.sc-footer span{width:35px;height:35px;border-radius:12px}.sc-footer b{width:28px;height:28px}}
-@media(max-width:650px){#academyNavigation nav .academy-navigation-item{padding-inline:4px;font-size:clamp(9px,2.7vw,12px)}.sc-art{aspect-ratio:2.55}.sc-art svg{width:21%}}
+@media(max-width:650px){#academyNavigation nav .academy-navigation-item{padding-inline:4px;font-size:clamp(9px,2.7vw,12px)}.account-corner{font-size:12px;gap:3px}}
 @media(prefers-reduced-motion:reduce){#academyNavigation nav:before,#academyHome .academy-module,#academyHome .academy-module *{transition:none!important}#academyHome .academy-module{translate:none!important}}
 </style></head>
 <body>
   <main id="academyHome" class="academy-home">
-    <div style="position:relative;z-index:3;text-align:center"><a href="/?account=1" style="color:inherit">حساب من</a> · <a href="/?account=users" id="people" hidden style="color:inherit">مدیریت کاربران و دسترسی‌ها · </a><button id="logout" style="font:inherit;color:inherit;border:none;background:none;cursor:pointer">خروج</button></div>
+    <div class="account-corner">
+      <a href="/?account=1">حساب من</a>
+      <a href="/?account=users" id="people" hidden>مدیریت کاربران و دسترسی‌ها</a>
+      <button id="logout" type="button">خروج</button>
+    </div>
     <section class="academy-home-intro" aria-labelledby="welcomeTitle">
       <div class="academy-home-copy">
         <span class="academy-home-kicker"><i aria-hidden="true"></i> فضای آموزشی آکادمی مفید</span>
@@ -72,9 +77,9 @@
       </nav>
     </section>
     <section class="academy-home-modules" aria-label="ورود به بخش‌های آکادمی">
-      <a class="academy-module" href="https://mofid-academy.github.io/learning-studio/academy/" title="دوره‌ها، جزوه‌ها، فلش‌کارت‌ها و تمرین‌های آموزشی را در فضای یادگیری دنبال کنید."><div class="sc-art" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 9c-4-4-9-4-12-2v20c4-2 8-2 12 1 4-3 8-3 12-1V7c-3-2-8-2-12 2Zm0 0v19M8 12h4m-4 5h4m8-5h4m-4 5h4"/></svg></div><div class="sc-footer"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 9c-4-4-9-4-12-2v20c4-2 8-2 12 1 4-3 8-3 12-1V7c-3-2-8-2-12 2Zm0 0v19M8 12h4m-4 5h4m8-5h4m-4 5h4"/></svg></span><div><h2>مفید استودیو</h2><small>مطالعه · تمرین · ارائه</small></div><b aria-hidden="true">↖</b></div><span class="academy-visually-hidden">دوره‌ها، جزوه‌ها، فلش‌کارت‌ها و تمرین‌های آموزشی را در فضای یادگیری دنبال کنید.</span></a>
-      <a class="academy-module academy-module-exam" href="https://mofid-academy.github.io/Academy-Exam/" title="در آزمون فعال شرکت کنید، پاسخ‌ها را مرور کنید و ثبت نهایی را انجام دهید."><div class="sc-art" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="4" width="20" height="25" rx="3"/><path d="m10 13 2 2 4-5m-6 13 2 2 4-5m3-6h4m-4 9h4M12 4V2h8v2"/></svg></div><div class="sc-footer"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="4" width="20" height="25" rx="3"/><path d="m10 13 2 2 4-5m-6 13 2 2 4-5m3-6h4m-4 9h4M12 4V2h8v2"/></svg></span><div><h2>آزمون‌های آکادمی</h2><small>پاسخ‌دهی · مرور · ثبت</small></div><b aria-hidden="true">↖</b></div><span class="academy-visually-hidden">در آزمون فعال شرکت کنید، پاسخ‌ها را مرور کنید و ثبت نهایی را انجام دهید.</span></a>
-      <a class="academy-module academy-module-video" href="/videoo/" title="آموزش‌های تخصصی را قسمت‌به‌قسمت دنبال کنید و مسیر پیشرفتتان را ببینید."><div class="sc-art" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="m13 12 8 4-8 4v-8Z"/></svg></div><div class="sc-footer"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="m13 12 8 4-8 4v-8Z"/></svg></span><div><h2>ویدیوهای آموزشی</h2><small>دوره · تماشا · پیشرفت</small></div><b aria-hidden="true">↖</b></div><span class="academy-visually-hidden">آموزش‌های تخصصی را قسمت‌به‌قسمت دنبال کنید و مسیر پیشرفتتان را ببینید.</span></a>
+      <a class="academy-module" href="https://mofid-academy.github.io/learning-studio/academy/" title="دوره‌ها، جزوه‌ها، فلش‌کارت‌ها و تمرین‌های آموزشی را در فضای یادگیری دنبال کنید."><img class="sc-art" alt="" width="457" height="265" src="/academy-assets/studio-glass.webp"><div class="sc-footer"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 9c-4-4-9-4-12-2v20c4-2 8-2 12 1 4-3 8-3 12-1V7c-3-2-8-2-12 2Zm0 0v19M8 12h4m-4 5h4m8-5h4m-4 5h4"/></svg></span><div><h2>مفید استودیو</h2></div><b aria-hidden="true">↖</b></div><span class="academy-visually-hidden">دوره‌ها، جزوه‌ها، فلش‌کارت‌ها و تمرین‌های آموزشی را در فضای یادگیری دنبال کنید.</span></a>
+      <a class="academy-module academy-module-exam" href="https://mofid-academy.github.io/Academy-Exam/" title="در آزمون فعال شرکت کنید، پاسخ‌ها را مرور کنید و ثبت نهایی را انجام دهید."><img class="sc-art" alt="" width="457" height="265" src="/academy-assets/exam-glass.webp"><div class="sc-footer"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="4" width="20" height="25" rx="3"/><path d="m10 13 2 2 4-5m-6 13 2 2 4-5m3-6h4m-4 9h4M12 4V2h8v2"/></svg></span><div><h2>آزمون‌های آکادمی</h2></div><b aria-hidden="true">↖</b></div><span class="academy-visually-hidden">در آزمون فعال شرکت کنید، پاسخ‌ها را مرور کنید و ثبت نهایی را انجام دهید.</span></a>
+      <a class="academy-module academy-module-video" href="/videoo/" title="آموزش‌های تخصصی را قسمت‌به‌قسمت دنبال کنید و مسیر پیشرفتتان را ببینید."><img class="sc-art" alt="" width="457" height="265" src="/academy-assets/video-glass.webp"><div class="sc-footer"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="m13 12 8 4-8 4v-8Z"/></svg></span><div><h2>ویدیوهای آموزشی</h2></div><b aria-hidden="true">↖</b></div><span class="academy-visually-hidden">آموزش‌های تخصصی را قسمت‌به‌قسمت دنبال کنید و مسیر پیشرفتتان را ببینید.</span></a>
     </section>
     <p class="academy-home-help">برای دسترسی به دوره‌ها از حسابی که آکادمی در اختیارتان گذاشته استفاده کنید.</p>
     <noscript><p class="academy-home-help">برای استفاده از آزمون و استودیو، جاوااسکریپت مرورگر باید فعال باشد.</p></noscript>
