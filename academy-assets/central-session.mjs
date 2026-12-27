@@ -1,5 +1,5 @@
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
-const client=createClient('https://siwmzffadbbhcyyppwzn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpd216ZmZhZGJiaGN5eXBwd3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMjMyODEsImV4cCI6MjEwNzc5OTI4MX0.zSJxSmP9OS52YYgVUPuwPkwWZEsZl7_aHojUBEh5HKo',{auth:{storageKey:'academy-central-v1'}})
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm'
+export const client=createClient('https://siwmzffadbbhcyyppwzn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpd216ZmZhZGJiaGN5eXBwd3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMjMyODEsImV4cCI6MjEwNzc5OTI4MX0.zSJxSmP9OS52YYgVUPuwPkwWZEsZl7_aHojUBEh5HKo',{auth:{storageKey:'academy-central-v1'}})
 export const accountUrl = '/?account=1';
 const sections = {
   studio: ['/learning-studio/academy/', '/learning-studio/academy/admin.html'],
@@ -40,4 +40,23 @@ export function showAccessMessage(root,message=accessDeniedText) {
   link.textContent='بازگشت به خانه';
   card.append(text,link);
   root.replaceChildren(card);
+}
+if(location.pathname.startsWith('/videoo/')||location.pathname.startsWith('/learning-studio/academy/')||location.pathname==='/home/'||location.pathname==='/'){
+ let pending=false;
+ async function checkSession(){
+  if(pending||document.hidden)return;
+  pending=true;
+  try{
+   const {data:{session}}=await client.auth.getSession();
+   if(!session){if(location.pathname!=='/'||document.querySelector('#hub:not([hidden])'))location.replace('/');return}
+   const {data,error}=await client.rpc('academy_identity');
+   if(!error&&!data){
+    if(location.pathname==='/'&&(await client.rpc('academy_totp_needed')).data)return;
+    await signOut()
+   }else if(data==='!reset'&&location.pathname!=='/')location.replace('/')
+  }finally{pending=false}
+ }
+ setInterval(checkSession,15000)
+ document.addEventListener('visibilitychange',checkSession)
+ window.addEventListener('online',checkSession)
 }
