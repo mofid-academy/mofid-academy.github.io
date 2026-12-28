@@ -1,0 +1,91 @@
+@media screen and (max-width:640px){
+  #videoApp{font-size:14px;min-width:0;overflow-wrap:anywhere}
+  #videoApp .video-shell{padding:10px 12px 24px;min-width:0}
+  #videoApp .workspace-top{gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  #videoApp :is(.workspace-actions,.workspace-identity,.workspace-tabs){min-width:0;gap:6px;flex-wrap:wrap}
+  #videoApp .workspace-tabs{width:auto;flex:1;padding:2px;justify-content:space-around}
+  #videoApp .workspace-tabs :is(a,button){padding:5px 8px;min-height:34px;font-size:12px}
+  #videoApp .workspace-identity .eyebrow{overflow-wrap:anywhere;white-space:normal;min-width:0;font-size:12px}
+  #videoApp .chip{font-size:11px;padding:3px 7px;line-height:1.55}
+  #videoApp :is(.vb-heading,.page-heading,.section-line,.panel-heading,.player-title-row){gap:8px;flex-wrap:wrap}
+  #videoApp h1{font-size:19px;line-height:1.65;letter-spacing:normal;margin:0 0 7px}
+  #videoApp :is(h2,.course-card h3,.vdash .vname h2){font-size:16px;line-height:1.7;margin-block:0 5px}
+  #videoApp :is(.page-heading p,.vb-heading p,.course-card .description,.helper-box){font-size:12px;line-height:1.85}
+  #videoApp .btn,#videoDialog .btn{min-height:40px;height:auto;max-width:100%;padding:7px 11px;font-size:13px;gap:6px;line-height:1.55;white-space:normal}
+  #videoApp .btn.mofid-watch-button{height:40px;min-height:40px;min-width:0;padding:0 12px}
+  #videoApp .icon-btn{width:38px;height:38px;flex:none}
+  #videoApp .vdash{padding:10px;gap:8px;margin:9px 0 12px;min-height:0;flex-wrap:wrap}
+  #videoApp .vdash .vcourseart{width:82px;height:auto;aspect-ratio:16/9}
+  #videoApp .vdash .vname{min-width:105px;flex:1}
+  #videoApp .vdash .vstats{max-width:100%;flex-wrap:wrap;gap:6px}
+  #videoApp .vstats .vtrack{width:min(27vw,112px)}
+  #videoApp .vstats b{font-size:14px}
+  #videoApp .library-tools{gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  #videoApp .category-tabs{display:flex;flex-wrap:wrap;gap:5px;max-width:100%}
+  #videoApp .category-tabs button{font-size:12px;padding:5px 10px;min-height:36px}
+  #videoApp .search-field{min-width:0;flex:1 1 100%}
+  #videoApp .section-line{margin:12px 0 5px}
+  #videoApp .course-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #videoApp .course-grid .course-card{min-height:0;border-radius:16px;min-width:0}
+  #videoApp .course-card-body{padding:12px 14px}
+  #videoApp .course-card .card-topline{margin-bottom:6px}
+  #videoApp .course-card .description{margin:0 0 8px;min-height:0;white-space:normal}
+  #videoApp .course-card .course-meta{margin:4px 0;gap:10px;font-size:12px;flex-wrap:wrap}
+  #videoApp .course-card .course-progress{margin:8px 0}
+  #videoApp .course-card .card-footer{padding-top:9px;margin:0;gap:8px}
+  #videoApp .course-cover.photo-cover img,#videoApp .syllabus-cover{object-fit:contain}
+  #videoApp .player-back{gap:6px;margin:0 0 8px;flex-wrap:wrap}
+  #videoApp .player-back .btn{padding-inline:6px;font-size:12px}
+  #videoApp .player-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  #videoApp .video-stage{width:100%;aspect-ratio:16/9;min-height:0;border-radius:16px}
+  #videoApp .video-stage video{object-fit:contain}
+  #videoApp .video-placeholder{padding:12px;min-width:0;max-width:100%}
+  #videoApp .video-placeholder .placeholder-play{height:42px;width:42px;margin:0 auto 6px}
+  #videoApp .video-placeholder h3{margin:0 auto 4px;line-height:1.6;font-size:14px;max-height:4.8em;overflow:auto}
+  #videoApp .video-placeholder .btn{margin-top:4px}
+  #videoApp .player-controls{padding-top:8px}
+  #videoApp .playback-speed{font-size:12px;gap:8px}
+  #videoApp .playback-speed select{min-height:38px;padding:5px 9px}
+  #videoApp .player-title-row{margin-top:10px}
+  #videoApp .player-title-row h1{font-size:17px}
+  #videoApp .player-title-row .meta{gap:12px;font-size:12px;flex-wrap:wrap}
+  #videoApp .lesson-tabs{margin-top:10px;gap:18px}
+  #videoApp .lesson-tabs button{min-height:40px;font-size:13px;padding:6px 0}
+  #videoApp .lesson-info{padding:9px 0 12px;line-height:1.9;font-size:13px}
+  #videoApp .player-next{padding-top:10px;gap:8px}
+  #videoApp .player-next button{flex:1}
+  #videoApp .syllabus{margin:0;position:static;max-height:none;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);border-radius:16px}
+  #videoApp .syllabus:has(.syllabus-cover){grid-template-columns:30% minmax(0,1fr)}
+  #videoApp .syllabus .syllabus-cover{align-self:center;border:none;border-radius:9px;margin-inline-start:8px;width:calc(100% - 8px);height:auto}
+  #videoApp .syllabus-head{padding:11px 12px}
+  #videoApp .syllabus-head .overline{margin-bottom:1px}
+  #videoApp .syllabus-section{grid-column:1/-1;min-width:0}
+  #videoApp .syllabus .mofid-rainbow-control{min-height:40px;margin-block:3px}
+  #videoApp .syllabus .syllabus-lessons{gap:1px;padding-block:0 5px}
+  #videoApp .syllabus .syllabus-lesson{padding:6px 9px}
+  #videoApp .syllabus .syllabus-lesson>span{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0}
+  #videoApp .syllabus .syllabus-lesson strong,#videoApp .syllabus-chapter-title strong{font-size:13px}
+  #videoApp .syllabus :is(.syllabus-lesson small,.syllabus-chapter-count){font-size:11px;flex:none}
+  #videoApp .vb-bar{padding:7px 12px;gap:6px;min-height:54px}
+  #videoApp .vb-bar .chip{font-size:10px}
+  #videoApp .vb-heading,#videoApp .page-heading{margin-bottom:10px}
+  #videoApp .vb-frame .vb-tabs{margin:10px 0 14px;width:100%;justify-content:space-evenly}
+  #videoApp .vb-tabs button{padding-inline:5px;min-height:36px}
+  #videoApp .vb-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #videoApp .vb-stat{padding:10px 5px;font-size:11px;line-height:1.65;text-align:center;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+  #videoApp .vb-stat:last-child{grid-column:auto}
+  #videoApp .vb-stat strong{font-size:15px;line-height:1.55}
+  #videoApp .vb-list{padding:12px}
+  #videoApp .vb-caption .btn,#videoApp .vb-table .btn{font-size:12px;padding:6px 9px}
+  #videoApp .vb-title{font-size:15px}
+  #videoApp .vb-table td{font-size:12px}
+  #videoApp :is(.panel,.editor,.editor-section,.activity-stat),#videoDialog{padding:12px;border-radius:15px;max-width:100%;min-width:0}
+  #videoDialog{max-width:calc(100vw - 20px)}
+  #videoApp :is(.form-grid,.lesson-fields,.manage-layout,.access-layout,.settings-layout,.activity-filters form){grid-template-columns:minmax(0,1fr);gap:10px}
+  #videoApp :is(.activity-stats,.activity-people){gap:8px;margin:10px 0}
+  #videoApp .activity-stat strong{font-size:17px}
+  #videoApp .activity-table-wrap{max-width:100%;overflow:auto}
+  #videoApp :is(.lesson-actions,.button-group,.editor-savebar,.section-head,.student-row,.dialog-head,.file-item){flex-wrap:wrap;gap:7px}
+  #videoApp :is(.field,.lesson-row,.lesson-fields,.form-grid,.manage-sidebar,.editor,.file-data,.activity-timeline,select,input,textarea){min-width:0;max-width:100%}
+  #videoApp .video-footer{font-size:11px;margin-top:18px;padding:12px 0;flex-wrap:wrap;gap:6px}
+}

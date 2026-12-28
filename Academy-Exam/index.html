@@ -335,7 +335,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(attemp
   const skin='<style id="academy-exam-skin">'+visual.css.replace(/<\/style/gi,'<\\/style')+'</style>';
   const customStyle=base.match(/<style\b[^>]*\bid=["']academy-studio-overrides["'][^>]*>[\s\S]*?<\/style>/i)?.[0]||'';
   if(customStyle)base=base.replace(customStyle,'');
-  let html=base.replace('<html ','<html data-academy-theme="'+appearance+'" ').replace('<head>','<head>'+networkPolicy+networkScript).replace('</head>',css+skin+customStyle+'</head>');
+  let html=base.replace('<html ','<html data-academy-theme="'+appearance+'" ').replace('<head>','<head>'+networkPolicy+networkScript).replace('</head>',css+skin+customStyle+'<link rel="stylesheet" media="screen and (max-width:640px)" href="/academy-assets/phone-exam.css?v=20261228-2"></head>');
   html=html.replace('<div class="pill"><i></i><span id="pillTxt">در حال بارگذاری…</span></div>','<div class="pill"><i></i><span id="pillTxt">در حال بارگذاری…</span></div>'+badge);
   html=html.replace('$("fM").textContent = toFa(Math.max(5, Math.round(n*1.5))) + " تا " + toFa(Math.max(10, n*3));','$("fM").textContent = '+(cfg.enabled!==false?'toFa('+Number(cfg.durationMinutes||15)+') + " دقیقه"':'toFa(Math.max(5, Math.round(n*1.5))) + " تا " + toFa(Math.max(10, n*3))')+';');
   const marker='\nboot();';

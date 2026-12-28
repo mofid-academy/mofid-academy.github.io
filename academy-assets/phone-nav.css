@@ -1,0 +1,29 @@
+/* Each control owns a grid cell, including after the theme script wraps nav. */
+@media screen and (max-width:640px){
+  #academyNavigation .academy-navigation-inner{
+    display:grid;grid-template-columns:minmax(0,1fr) 36px;
+    grid-template-areas:"brand theme" "tabs tabs";
+    align-items:center;gap:6px 8px;padding:6px 12px 8px;min-height:0;
+  }
+  #academyNavigation .academy-navigation-brand{grid-area:brand;min-width:0;gap:7px;justify-self:start}
+  #academyNavigation .academy-navigation-brand img{width:32px;height:32px;border-radius:9px}
+  #academyNavigation .academy-navigation-brand strong{font-size:14px;line-height:1.55}
+  #academyNavigation .academy-navigation-brand small{display:none}
+  #academyNavigation .academy-navigation-controls{display:contents}
+  #academyNavigation #academyThemeToggle{grid-area:theme;position:static;inset:auto;margin:0;padding:0;width:36px;height:36px;min-height:36px;justify-self:end}
+  #academyNavigation #academyThemeToggle svg{width:18px;height:18px}
+  #academyNavigation .academy-navigation-inner nav{
+    grid-area:tabs;display:grid;grid-template-columns:17fr 27fr 21fr 35fr;
+    align-items:stretch;width:100%;min-width:0;padding:3px;gap:0;box-sizing:border-box;
+  }
+  #academyNavigation .academy-navigation-inner nav .academy-navigation-item{
+    display:flex;align-items:center;justify-content:center;min-height:32px;
+    padding:4px 1px;gap:4px;line-height:1.5;font-size:clamp(10px,3vw,12px);white-space:normal;
+    text-align:center;min-width:0;overflow-wrap:anywhere;box-sizing:border-box;
+  }
+  #academyNavigation .academy-navigation-item svg{width:14px;height:14px;flex:none}
+}
+@media screen and (max-width:349px){
+  #academyNavigation .academy-navigation-inner{padding-inline:7px}
+  #academyNavigation .academy-navigation-inner nav .academy-navigation-item{flex-direction:column;gap:2px;min-height:40px}
+}

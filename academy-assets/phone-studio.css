@@ -1,0 +1,81 @@
+@media screen and (max-width:640px){
+  html[data-academy-app="studio"] #root .app-shell{min-width:0;max-width:100%;font-size:14px}
+  #root .app-shell .topbar{min-height:54px;height:auto;padding:7px 12px;gap:6px;flex-wrap:wrap}
+  #root .breadcrumb{font-size:12px;gap:7px;min-width:0;flex-wrap:wrap}
+  #root .breadcrumb .ma-switch{width:40px;height:40px}
+  #root .top-actions{gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+  #root .app-shell .main{width:100%;max-width:100%;min-width:0;padding:14px 12px 24px;overflow-wrap:anywhere}
+  #root .main .page-heading{gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+  #root .page-heading>div{flex:1 1 165px;min-width:0}
+  #root .page-heading .eyebrow{display:none}
+  #root .main :is(.page-heading,.course-hero) h1,.studio-report h2{font-size:19px;line-height:1.6;margin:0}
+  #root .page-heading p,#root .course-hero p{font-size:12px;line-height:1.75;margin:4px 0 0}
+  #root .main .row{gap:8px}
+  #root .app-shell .btn,.studio-report .btn{min-height:40px;height:auto;font-size:13px;line-height:1.55;padding:7px 11px;gap:6px;white-space:normal}
+  #root .app-shell .btn svg{width:16px;height:16px;flex:none}
+  #root .main .panel,.studio-report.panel{border-radius:16px;min-width:0;max-width:100%}
+  #root .main .library-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #root .main .course-card{padding:14px 16px;min-height:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+  #root .course-card>.row:first-child{grid-column:2;grid-row:1/3;align-self:start;padding:5px 0 0;margin:0;justify-content:end}
+  #root .course-card>.row:first-child svg{width:31px;height:31px;padding:6px;background:#15987015;color:#118470;border-radius:9px}
+  #root .course-card>.row:first-child:has(.tag){grid-area:1/1/2/-1;justify-content:space-between;padding:0}
+  #root .main .course-card h2{margin:0;font-size:16px;line-height:1.7;grid-column:1;overflow-wrap:anywhere}
+  #root .course-card>p{margin:0;font-size:12px;line-height:1.65;color:var(--muted-foreground,inherit)}
+  #root .course-card>p:last-of-type{grid-column:1/-1;margin-top:5px}
+  #root .course-card[data-read]>p:last-of-type::after{content:"";display:block;width:100%;height:5px;border-radius:4px;margin-top:6px;background:linear-gradient(to left,#0c9480 var(--read),#84baa839 var(--read))}
+  #root .course-card[data-read]::before{pointer-events:none}
+  #root .course-card>.row:last-child{grid-column:1/-1;padding-top:10px;margin:0}
+  #root .studio-light .ma-continue{min-height:40px;height:auto;min-width:134px;padding:7px 15px 7px 35px;font-size:13px;color:white;background:#087d70;border-radius:11px}
+  #root .ma-continue>svg{opacity:1;transform:translate(0,-50%);width:16px;height:16px}
+  #root .ma-continue::before{background:#159a87;left:22px}
+  #root .main .course-hero{padding:15px;border-radius:16px}
+  #root .course-meta,#root .course-hero-actions{gap:8px;margin-top:10px;font-size:12px;flex-wrap:wrap}
+  #root .main .course-tabs{margin:10px 0 14px;width:100%;height:auto;max-width:100%;overflow-x:auto;justify-content:flex-start!important;gap:4px!important;scrollbar-width:thin}
+  #root .course-tabs [data-slot=tabs-trigger]{flex:1 0 auto;min-height:40px;line-height:1.6;font-size:12px;gap:4px;padding:7px 6px}
+  #root .course-tabs svg{width:14px;height:14px}
+  #root .main :is(.lesson-layout,.workspace-grid,.field-grid){grid-template-columns:minmax(0,1fr);gap:12px}
+  #root .lesson-layout>.lesson-content,#root .main :is(.quiz-card,.panel-head,.panel-body,.slide-preview){padding:14px 15px}
+  #root .main :is(.lesson-content,.panel-head,.section-bar) h2{font-size:17px;line-height:1.75;margin-bottom:8px}
+  #root .lesson-layout .module-btn{min-height:44px;padding:9px 12px;font-size:13px}
+  #root .lesson-layout .reading-section{margin-top:16px}
+  #root .lesson-layout .reading-section h3{font-size:16px;line-height:1.8;margin:0 0 6px}
+  #root .main :is(.reading-section p,.objectives ul,.quiz-result,.slide-preview li){font-size:14px;line-height:1.95}
+  #root .main :is(.objectives,.quiz-result){padding:11px 12px;margin:13px 0}
+  #root .lesson-content img{max-width:100%;height:auto;object-fit:contain}
+  #root .main :is(.lesson-next,.quiz-nav,.flash-actions){gap:8px;margin-top:14px;padding-top:10px;flex-wrap:wrap}
+  #root .quiz-card h3{font-size:15px;line-height:1.9;margin:12px 0}
+  #root .quiz-options{gap:8px}
+  #root .quiz-option{padding:8px 10px;min-height:44px;align-items:center;font-size:14px;line-height:1.8;gap:9px}
+  #root .quiz-option [data-slot=radio-group-item]{margin-top:0}
+  #root .flash-card{min-height:220px;padding:18px 15px}
+  #root .flash-card strong{font-size:16px;line-height:1.9}
+  #root .main :is(.section-bar,.flash-counter){margin:12px 0}
+  #root .steps{padding:10px 8px;flex-wrap:wrap;gap:5px}
+  #root .drop-zone{padding:17px 12px}
+  #root .main :is(input,textarea,select){max-width:100%;min-width:0}
+  dialog.studio-report.panel{max-width:calc(100vw - 20px);padding:14px;max-height:88dvh;overflow:auto}
+  .studio-report table{font-size:12px}
+  #root .app-footer{margin:12px 0;padding:8px;font-size:11px}
+}
+@media screen and (max-width:640px){
+  #root .studio-phone-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
+  #root .studio-phone-stats>div{background:var(--glass,#ffffff82);border-radius:14px;border:1px solid #78b49d47;text-align:center;padding:9px 5px;font-size:12px}
+  #root .studio-phone-stats strong{display:block;font-size:17px}
+  #root .studio-phone-stats>.ma-item{grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border-radius:11px;background:#15887116;border:1px solid #23937235;font-size:13px;font-weight:650;color:inherit}
+  #root .studio-phone-stats svg{width:17px;height:17px}
+  html[data-academy-app=studio] dialog.studio-report.panel{padding:14px;width:calc(100vw - 20px);max-width:calc(100vw - 20px)}
+  html[data-academy-app=studio] dialog.studio-report :is(th,td){padding:8px;font-size:12px}
+  #root .course-card>p:last-of-type::before{content:attr(data-percent);float:left;color:inherit;font-weight:700}
+  #root .course-card .icon-btn{min-width:38px;min-height:38px}
+  #root .ma-continue:not(:hover):not(:focus-visible):not(:active):before{opacity:0}
+}
+@media screen and (max-width:640px){
+  #root:has(>.mofid-portal-controls){display:flex;flex-direction:column}
+  #root>.mofid-portal-controls{position:static;order:-1;width:100%;padding:6px 12px;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+  #root .mofid-portal-controls .btn{font-size:11px;line-height:1.55;min-height:36px;height:auto;max-width:100%;overflow-wrap:anywhere;white-space:normal;padding:6px 9px}
+  #root .mofid-portal-overlay{padding:10px}
+  #root .mofid-portal-dialog{max-width:100%;padding:12px;overflow-x:auto;font-size:13px}
+  #root .mofid-portal-dialog :is(input,textarea,select){max-width:100%}
+  #root .mofid-portal-table :is(th,td){font-size:12px;padding:8px 7px}
+  #root .main :is(.quiz-shell,.flash-shell){padding:10px;border-radius:16px}
+}

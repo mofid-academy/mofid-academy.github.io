@@ -1,0 +1,42 @@
+@media screen and (max-width:640px){
+  html[data-academy-glass] body{min-width:0;font-size:14px;overflow-wrap:anywhere}
+  html[data-academy-glass] .topbar{margin:8px 10px 0;min-height:0;height:auto;padding:9px 10px;gap:7px;flex-wrap:wrap;position:static;border-radius:15px}
+  .topbar .brand{gap:8px;min-width:0}
+  .topbar .brand .academy-logo{width:34px;height:34px}
+  .topbar .brand b{font-size:14px;line-height:1.6}
+  .topbar .actions{gap:6px;min-width:0;justify-content:flex-start;flex-wrap:wrap;width:100%}
+  .topbar .actions .badge{white-space:normal}
+  html[data-academy-glass] :is(.actions,.local-actions,.toolbar-actions,.academy-private-panel,.fields,dialog) button:not(.dialog-x){min-height:40px;height:auto;max-width:100%;padding:7px 10px;line-height:1.65;font-size:12px;white-space:normal}
+  .topbar .actions #academyThemeToggle{width:36px;min-height:36px;height:36px;padding:7px;flex:none}
+  html[data-academy-glass] #status{font-size:11px;line-height:1.8;padding:7px 12px;min-height:0;height:auto;white-space:normal}
+  html[data-academy-glass] .studio{display:flex;flex-direction:column;min-width:0;max-width:100%;height:auto;gap:10px;padding:0 10px 18px}
+  html[data-academy-glass] .studio .rail{width:100%;min-width:0;display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px;scrollbar-width:thin;position:relative;max-height:none;min-height:0}
+  html[data-academy-glass] .studio .rail>button:not([hidden]){display:flex;align-items:center;flex:0 0 auto;min-height:40px;width:auto;padding:6px 10px;gap:6px;font-size:12px}
+  .studio .rail>button>.glass-nav-label:not([hidden]){display:inline;white-space:nowrap;font-size:12px}
+  .studio .rail>button>.glass-icon:not([hidden]){display:inline-grid;width:18px;height:18px;font-size:14px}
+  html[data-academy-glass] .studio .controls{width:100%;padding:14px 12px;min-height:0;height:auto;max-height:none;overflow:visible;border-radius:16px}
+  .controls .controls-head{padding-bottom:10px}
+  .controls #panelTitle,html[data-academy-glass] .academy-private-panel h1{font-size:19px!important;line-height:1.65;margin:0}
+  .controls #panelHelp,.controls .fields p,.academy-private-panel p{font-size:12px;line-height:1.8}
+  .studio .controls .fields{padding:0;min-width:0;max-width:100%;overflow:visible}
+  .controls .fields :is(.box,.qb-card,.qb-summary){padding:11px;border-radius:12px;margin-block:8px;min-width:0}
+  .controls .fields :is(h2,h3),.academy-private-panel h2{font-size:16px;line-height:1.75}
+  .controls .fields :is(.row,.qb-tools,.qb-actions),.studio .local-actions,.toolbar-actions,.studio .preview-toolbar{flex-wrap:wrap;gap:6px}
+  .studio :is(input,select,textarea,.field,.row),dialog :is(select,input,textarea,form){min-width:0;max-width:100%;box-sizing:border-box}
+  .studio :is(input[type=text],select,textarea),dialog :is(select,input[type=text],textarea){min-height:40px;padding:7px 9px;font-size:14px}
+  .studio .preview-zone{width:100%;height:clamp(480px,78dvh,740px);min-width:0;padding:10px 0 0;gap:8px}
+  .studio .preview-canvas{min-width:0;padding:8px;overflow:auto}
+  .studio .preview-toolbar{height:auto;min-width:0}
+  html[data-academy-glass] .studio .academy-private-panel{padding:14px!important;min-width:0;max-width:100%;overflow:auto;height:auto}
+  html[data-academy-glass] .academy-private-card{padding:12px!important;font-size:13px;min-width:0;max-width:100%}
+  html[data-academy-glass] dialog{max-width:calc(100vw - 20px);padding:16px 13px;max-height:88dvh;overflow:auto;font-size:14px}
+  dialog.academy-colleagues form,dialog .dialog-actions{flex-wrap:wrap;gap:8px;grid-template-columns:minmax(0,1fr)}
+  #phone-exam-board{margin:4px 10px 10px}
+  #phone-exam-board .phone-stats,#phone-exam-board .phone-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #phone-exam-board .phone-stats[hidden]{display:none}
+  #phone-exam-board .phone-stats div{padding:9px 4px;border-radius:14px;border:1px solid #80bba345;background:#ffffff80;text-align:center;font-size:12px;margin-bottom:8px}
+  #phone-exam-board strong{display:block;font-size:17px}
+  #phone-exam-board .phone-tools button{border-radius:11px;min-height:40px;font-size:12px;white-space:normal;line-height:1.6;padding:6px 3px;color:inherit;background:#0f866a13;border:1px solid #68a99552}
+  #phone-exam-board .phone-tools button[aria-pressed=true]{color:white;background:#087b6b}
+  html[data-academy-theme=dark] #phone-exam-board .phone-stats div{background:#18372d}
+}
