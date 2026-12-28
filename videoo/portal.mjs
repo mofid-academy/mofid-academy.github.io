@@ -12,12 +12,12 @@ function leaveView(){
 function closed(){
   leaveView();
   root.hidden=true;
-  coming.hidden=false;
+  if(coming) coming.hidden=false;
 }
 async function openLibrary(initialSession) {
   leaveView();
   root.hidden = false;
-  coming.hidden = true;
+  if(coming) coming.hidden = true;
   root.setAttribute('aria-busy', 'true');
   root.innerHTML = '<div class="initial-loader" role="status"><span class="spinner" aria-hidden="true"></span><p>در حال آماده‌سازی ویدیوها…</p></div>';
 
@@ -41,7 +41,7 @@ async function openLibrary(initialSession) {
 
   try {
     const [{VideoApp}, catalogue] = await Promise.all([
-      import('./app.mjs?v=compact-1227'),
+      manager ? import('./admin-board.mjs?v=20261228-1') : import('./app.mjs?v=compact-1227'),
       api('bootstrap', {}, {timeout: 15000}),
       window.AcademyWorkspaceStyle?.loadStyles(),
     ]);
