@@ -1,9 +1,41 @@
-<!doctype html><html lang="fa" dir="rtl" data-academy-entry="3"><head><meta charset="utf-8"><script>document.documentElement.dataset.academyTheme=(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>آزمون آکادمی مفید</title><style>html{background:#d1eee2;color:#164d3b;color-scheme:light}html[data-academy-theme="dark"]{background:#0d1916;color:#dff5e7;color-scheme:dark}body{background:transparent;color:inherit}</style></head><body><p data-orb-wait style="font-family:Tahoma;text-align:center;margin-top:12vh">در حال آماده‌سازی آزمون…</p><script async src="/academy-assets/thinking-orb.js?v=day3" data-orb="wait" data-label="در حال آماده‌سازی آزمون…"></script><script>
+<!doctype html><html lang="fa" dir="rtl" data-academy-entry="3"><head><meta charset="utf-8"><script>document.documentElement.dataset.academyTheme=(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://siwmzffadbbhcyyppwzn.supabase.co" crossorigin><link rel="modulepreload" href="/academy-assets/vendor/supabase-2.119.0.mjs"><title>آزمون آکادمی مفید</title><style>html{background:#d1eee2;color:#164d3b;color-scheme:light}html[data-academy-theme="dark"]{background:#0d1916;color:#dff5e7;color-scheme:dark}body{background:transparent;color:inherit}</style></head><body><p data-orb-wait style="font-family:Tahoma;text-align:center;margin-top:12vh">در حال آماده‌سازی آزمون…</p><script async src="/academy-assets/thinking-orb.js?v=day3" data-orb="wait" data-label="در حال آماده‌سازی آزمون…"></script><script>
 (async()=>{
 const loadStamp='20261229-visual3';
 function assetURL(path){const u=new URL(path,location.href);u.searchParams.set('academy_live',loadStamp);return u.href;}
 const appearance=document.documentElement.dataset.academyTheme;
+async function verifyExam(){
+  let timer;
+  try{
+    const permitted=await Promise.race([
+      (async()=>{
+        const {client,accessToken}=await import('/academy-assets/central-session.mjs');
+        if(!await accessToken())return 'guest';
+        const {data,error}=await client.rpc('academy_can',{p_module:'exam',p_action:'view'});
+        if(error)throw error;
+        return data===true;
+      })(),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),12000)})
+    ]);
+    if(permitted===true)return true;
+    if(permitted==='guest')return true;
+    stopExam('دسترسی شما به آزمون‌های آکادمی فعال نیست.');
+  }catch{stopExam('بررسی دسترسی ممکن نشد.',true)}
+  finally{clearTimeout(timer)}
+  return false;
+}
+function stopExam(message,retry=false){
+  const card=document.createElement('main'),text=document.createElement('p'),link=document.createElement('a');
+  card.style.cssText='max-width:480px;margin:15vh auto;text-align:center;padding:20px;font-family:Tahoma';
+  text.textContent=message;
+  link.href=retry?location.href:'/home/';link.textContent=retry?'تلاش دوباره':'بازگشت به خانه';
+  card.append(text,link);document.body.replaceChildren(card);
+}
+const params=new URL(location.href).searchParams;
+const ordinary=!params.has('colleague')&&params.get('academy-test')!=='1';
+const examPermission=ordinary?verifyExam():Promise.resolve(true);
 const visualReady=visualAssets();
+if(!await examPermission)return;
+
 await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=assetURL('public-network.js');script.onload=resolve;script.onerror=()=>reject(Error('مسیر عمومی اتصال بارگذاری نشد؛ صفحه را دوباره باز کنید.'));document.head.append(script);});
 async function visualAssets(){
  try{
@@ -95,7 +127,7 @@ async function readLiveTiming(options={}){
 }
 
   const [baseR,tR,visual]=await Promise.all([
-    colleague ? new Response(colleague.source) : fetch('base.html?v='+Date.now(),{cache:'no-store'}),
+    colleague ? new Response(colleague.source) : fetch('base.html?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)}),
     colleague ? colleague.timing : readLiveTiming({localOnly:true}),
     visualReady
   ]);
@@ -337,6 +369,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(attemp
   html=html.slice(0,i)+runtime+html.slice(i);
   html=html.replace('</body>','<scr'+'ipt>'+visual.script.replace(/<\/script/gi,'<\\/script')+'</scr'+'ipt></body>');
   document.open();window.__ACADEMY_COLLEAGUE__=colleague;window.__ACADEMY_READ_TIMING__=liveReader;window.__ACADEMY_TEST_SESSION__=testSession;document.write(html);document.close();
+  if(ordinary){
+    window.addEventListener('pagehide',event=>{if(event.persisted)document.documentElement.style.visibility='hidden'});
+    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+  }
 })().catch(e=>{document.body.innerHTML='<div style="font-family:Tahoma;text-align:center;margin:12vh auto;max-width:650px"><h2>آزمون در دسترس نیست</h2><p>'+String(e.message||e)+'</p></div>';console.error(e);});
 </script></body></html>
 

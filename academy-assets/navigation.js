@@ -81,7 +81,29 @@
     }
     item.append(document.createTextNode(text));
     if (id === section) item.setAttribute('aria-current', 'page');
-    else { item.href = href; protect(item); }
+    else {
+      item.href = href; protect(item);
+      if(id==='exam' && (section==='studio'||section==='videos')){
+        let pending=false;
+        item.addEventListener('click',async event=>{
+          if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+          event.preventDefault();
+          if(pending)return;
+          pending=true;item.setAttribute('aria-busy','true');
+          let timer;
+          try{
+            const allowed=await Promise.race([
+              import('/academy-assets/central-session.mjs').then(({client})=>client.rpc('academy_can',{p_module:'exam',p_action:'view'})),
+              new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),12000)})
+            ]);
+            if(allowed.error)throw allowed.error;
+            if(allowed.data===true)location.assign(item.href);
+            else window.alert('دسترسی شما به آزمون‌های آکادمی فعال نیست.');
+          }catch{window.alert('بررسی دسترسی ممکن نشد. دوباره تلاش کنید.')}
+          finally{clearTimeout(timer);pending=false;item.removeAttribute('aria-busy')}
+        });
+      }
+    }
     nav.append(item);
   }
   inner.append(brand, nav);
