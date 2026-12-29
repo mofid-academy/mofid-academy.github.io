@@ -1,4 +1,4 @@
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm'
+import {createClient} from './vendor/supabase-2.119.0.mjs'
 export const client=createClient('https://siwmzffadbbhcyyppwzn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpd216ZmZhZGJiaGN5eXBwd3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMjMyODEsImV4cCI6MjEwNzc5OTI4MX0.zSJxSmP9OS52YYgVUPuwPkwWZEsZl7_aHojUBEh5HKo',{auth:{storageKey:'academy-central-v1'}})
 export const accountUrl = '/?account=1';
 const sections = {

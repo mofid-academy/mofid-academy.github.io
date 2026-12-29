@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head>
-<link rel="stylesheet" href="/academy-assets/constellation.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>آزمون‌های همکاران آکادمی مفید</title>
+<link rel="stylesheet" href="/academy-assets/constellation.css?v=1229"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>آزمون‌های همکاران آکادمی مفید</title>
 <style>body{background:#eff8f4;color:#174639;font:16px/1.75 Tahoma,sans-serif;margin:0}main{max-width:620px;margin:10vh auto;background:white;padding:28px;border-radius:18px;box-sizing:border-box}h1{font-size:1.5rem}a{color:#08604b}li{margin:8px 0}label{display:block}input,button{padding:.65rem;margin:.3rem;font:inherit;border:1px solid #91b9ad;border-radius:8px}button{background:#17624e;color:white;cursor:pointer}@media(max-width:660px){main{margin:4vh 12px}}</style>
 <script defer src="colleague-client.js"></script><link rel="stylesheet" media="screen and (max-width:640px)" href="/academy-assets/phone-exam.css?v=20261228-2"></head><body><main>
 <h1>آزمون‌های همکاران</h1><form id="colleague-login"><label for="code">کد ورود شخصی</label><input id="code" name="code" type="password" required maxlength="32" autocomplete="current-password" dir="ltr"><button>نمایش آزمون‌های من</button></form>
@@ -20,4 +20,25 @@
   }else notice.removeAttribute('data-orb-wait');
  }).observe(notice,{childList:true});
 }
+</script><script>
+;(()=>{
+ const mount=()=>{
+  if(!document.body||document.querySelector('.academy-mesh-focus')||!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;
+  const spot=document.createElement('div');
+  spot.className='academy-mesh-focus';spot.setAttribute('aria-hidden','true');spot.inert=true;
+  document.body.append(spot);
+  let frame=0,x,y;
+  const hide=()=>{cancelAnimationFrame(frame);frame=0;spot.style.opacity='0'};
+  window.addEventListener('pointermove',ev=>{
+   if(ev.pointerType!=='mouse'||ev.clientX>Math.max(700,Math.min(innerWidth*.55,innerHeight*.78))+100){hide();return}
+   x=ev.clientX;y=ev.clientY;
+   if(!frame)frame=requestAnimationFrame(()=>{
+    frame=0;spot.style.setProperty('--x',x+'px');spot.style.setProperty('--y',y+'px');spot.style.opacity='.32';
+   });
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',hide);
+  window.addEventListener('blur',hide);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
 </script></body></html>

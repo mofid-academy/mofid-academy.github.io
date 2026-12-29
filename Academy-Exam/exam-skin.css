@@ -360,3 +360,5 @@ html[data-academy-app="studio"] .quiz-option.correct{--mofid-shine-rgb:43,139,85
 html[data-academy-app="studio"] .quiz-option:has(button:disabled)::after{animation:none;opacity:.45}
 @keyframes mofid-border-light{0%,100%{background-position:100% 50%}50%{background-position:0% 50%}}
 @media(prefers-reduced-motion:reduce){:is(#view .opt,#view #prev,#view #next,html[data-academy-app="studio"] .quiz-option,html[data-academy-app="studio"] .quiz-nav .btn){transition:none!important}:is(#view .opt,#view #prev,#view #next,html[data-academy-app="studio"] .quiz-option,html[data-academy-app="studio"] .quiz-nav .btn)::after{animation:none!important}}
+
+.academy-intro-art::after{display:none}.academy-intro-art img{display:block;width:100%;height:auto;border-radius:22px}

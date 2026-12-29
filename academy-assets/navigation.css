@@ -23,3 +23,10 @@ html[data-academy-theme="dark"] .academy-navigation-item[aria-current="page"],ht
 html[data-academy-theme="dark"] .academy-navigation a:hover,html[data-theme="dark"] .academy-navigation a:hover{color:#dce4dc;background:#435b49}
 @media(max-width:650px){.academy-navigation-inner{padding:10px 16px;gap:10px;flex-wrap:wrap}.academy-navigation-brand img{width:37px;height:37px;border-radius:10px}.academy-navigation-brand strong{font-size:14px}.academy-navigation-brand small{font-size:11px;letter-spacing:.06em}.academy-navigation nav{width:100%;justify-content:space-between;gap:3px;padding:3px}.academy-navigation-item{flex:1;text-align:center;padding:7px 11px;font-size:11px;min-height:37px}}
 @media print{.academy-navigation{display:none!important}}
+
+#academyNavigation nav .academy-navigation-item svg{width:16px;height:16px;flex:0 0 16px;max-width:16px;max-height:16px;display:inline-block;vertical-align:middle}
+@media(max-width:650px){
+ #academyNavigation .academy-navigation-inner nav .academy-navigation-item{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;line-height:1.55}
+ #academyNavigation .academy-navigation-inner nav .academy-navigation-item svg{width:13px;height:13px;flex:0 0 13px}
+}
+@media(max-width:349px){#academyNavigation .academy-navigation-inner nav .academy-navigation-item svg{display:none}}

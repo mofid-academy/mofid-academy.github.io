@@ -1,11 +1,20 @@
 @media screen {
-  html:not(:fullscreen)::after {
-    content:""; position:fixed; inset:0; pointer-events:none; user-select:none;
-    background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
-    opacity:.105; filter:blur(1.2px); z-index:2147483647;
-  }
-  html[data-academy-theme="dark"]::after {opacity:.15}
-  html:has(:fullscreen)::after {display:none}
-  @media(max-width:700px){html:not(:fullscreen)::after{background-size:min(100vw,70vh) auto; filter:blur(.8px)}}
-  @media(forced-colors:active){html:not(:fullscreen)::after{display:none}}
+ body{isolation:isolate}
+ body::after,#academy-orb::before{
+   content:"";position:fixed;inset:0;pointer-events:none;user-select:none;z-index:-1;
+   background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
+   opacity:.046;
+ }
+ [data-academy-theme="dark"] body::after{opacity:.07}
+ @media (max-width:700px){body::after,#academy-orb::before{background-size:min(100vw,70vh) auto}}
+ @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+   .academy-mesh-focus{
+     position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity .22s;
+     background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
+     --spot:radial-gradient(circle 96px at var(--x,-150px) var(--y,-150px),black,transparent);
+     -webkit-mask-image:var(--spot);mask-image:var(--spot);
+   }
+   @media(max-width:700px){.academy-mesh-focus{background-size:min(100vw,70vh) auto}}
+ }
+ @media(forced-colors:active){body::after,#academy-orb::before,.academy-mesh-focus{display:none}}
 }

@@ -3,7 +3,7 @@
  if(!body||document.getElementById('academy-orb'))return;
  if(!document.querySelector('link[href*="/academy-assets/lighting.css"],link[href*="/academy-assets/constellation.css"]')){
   const pattern=document.createElement('link');
-  pattern.rel='stylesheet';pattern.href='/academy-assets/constellation.css';document.head.append(pattern);
+  pattern.rel='stylesheet';pattern.href='/academy-assets/constellation.css?v=1229';document.head.append(pattern);
  }
  const layer=document.createElement('div');
  layer.id='academy-orb';layer.setAttribute('role','status');layer.dir='rtl';

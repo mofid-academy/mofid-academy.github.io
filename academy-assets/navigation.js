@@ -68,6 +68,7 @@
     item.className = 'academy-navigation-item';
     if (glass) {
       const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('width','16');icon.setAttribute('height','16');
       icon.setAttribute('viewBox', '0 0 24 24');
       icon.setAttribute('fill', 'none');
       icon.setAttribute('stroke', 'currentColor');

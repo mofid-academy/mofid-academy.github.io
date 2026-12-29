@@ -1,8 +1,28 @@
-@import url("/academy-assets/constellation.css");
+@media screen {
+ body{isolation:isolate}
+ body::after,#academy-orb::before{
+   content:"";position:fixed;inset:0;pointer-events:none;user-select:none;z-index:-1;
+   background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
+   opacity:.046;
+ }
+ [data-academy-theme="dark"] body::after{opacity:.07}
+ @media (max-width:700px){body::after,#academy-orb::before{background-size:min(100vw,70vh) auto}}
+ @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+   .academy-mesh-focus{
+     position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity .22s;
+     background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
+     --spot:radial-gradient(circle 96px at var(--x,-150px) var(--y,-150px),black,transparent);
+     -webkit-mask-image:var(--spot);mask-image:var(--spot);
+   }
+   @media(max-width:700px){.academy-mesh-focus{background-size:min(100vw,70vh) auto}}
+ }
+ @media(forced-colors:active){body::after,#academy-orb::before,.academy-mesh-focus{display:none}}
+}
+
 /* Light only: original headings, forms, navigation and spacing stay in place.
    References: @ohmfordev/hero and @manuarora700/lamp on 21st.dev. */
 html[data-academy-lighting] body{position:relative;isolation:isolate}
-.academy-top-light{--lamp-rgb:21,159,130;--lamp-width:min(500px,66vw);position:absolute;top:var(--academy-navigation-height,0px);left:0;width:100%;height:380px;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;contain:paint;opacity:.6}
+.academy-top-light{--lamp-rgb:21,159,130;--lamp-width:min(500px,66vw);position:absolute;top:var(--academy-navigation-height,0px);left:0;width:100%;height:380px;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;contain:paint;opacity:.44}
 .academy-top-light>i{position:absolute;display:block;left:50%;transform:translateX(-50%);pointer-events:none}
 .academy-lamp-wash{top:-65px;width:min(1100px,110vw);height:360px;background:radial-gradient(ellipse at 50% 0,rgba(var(--lamp-rgb),.22),transparent 67%);filter:blur(28px)}
 .academy-lamp-cone{top:0;width:min(980px,100vw);height:300px;filter:blur(18px)}
@@ -11,7 +31,7 @@ html[data-academy-lighting] body{position:relative;isolation:isolate}
 .academy-lamp-core{top:-28px;width:var(--lamp-width);height:106px;border-radius:50%;background:rgba(var(--lamp-rgb),.2);filter:blur(24px)}
 .academy-lamp-line{top:0;width:var(--lamp-width);height:2px;border-radius:100%;background:linear-gradient(90deg,transparent,rgba(var(--lamp-rgb),.75) 12%,#b6f4dc 50%,rgba(var(--lamp-rgb),.75) 88%,transparent);box-shadow:0 4px 22px rgba(var(--lamp-rgb),.38),0 0 6px rgba(var(--lamp-rgb),.25);animation:academy-lamp-open 2s cubic-bezier(.22,.61,.36,1) both}
 .academy-lamp-wash,.academy-lamp-cone,.academy-lamp-halo,.academy-lamp-core{transform-origin:50% 0;animation:academy-lamp-descend 2.8s cubic-bezier(.22,.61,.36,1) .15s both}
-html[data-academy-theme="dark"] .academy-top-light,html[data-theme="dark"] .academy-top-light{--lamp-rgb:58,218,177;opacity:.7}
+html[data-academy-theme="dark"] .academy-top-light,html[data-theme="dark"] .academy-top-light{--lamp-rgb:58,218,177;opacity:.52}
 html[data-academy-theme="dark"] .academy-lamp-core,html[data-theme="dark"] .academy-lamp-core{background:rgba(var(--lamp-rgb),.3)}
 @keyframes academy-lamp-open{from{opacity:0;transform:translateX(-50%) scaleX(.45)}to{opacity:1;transform:translateX(-50%) scaleX(1)}}
 @keyframes academy-lamp-descend{from{opacity:0;transform:translateX(-50%) translateY(-35px) scaleY(.3)}to{opacity:1;transform:translateX(-50%) translateY(0) scaleY(1)}}
