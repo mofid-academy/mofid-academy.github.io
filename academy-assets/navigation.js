@@ -2,6 +2,34 @@
 (function () {
   'use strict';
   if (window.__ACADEMY_PREVIEW__ || document.getElementById('academyNavigation')) return;
+function examNotice(error=false,direct=false){
+ const el=(tag,value)=>{const node=document.createElement(tag);if(value)node.textContent=value;return node};
+ if(!document.getElementById('ac-exam-notice-css')){
+ const style=el('style',"dialog.ac-notice{--accent:#08786e;--ink:#10473f;--copy:#395e57;--tint:#d8f4ec;box-sizing:border-box;width:min(390px,calc(100vw - 32px));margin:auto;padding:26px;border:1px solid #fff;border-radius:24px;color:var(--ink);background:radial-gradient(ellipse at 92% 0%,#d6f6edaa,transparent 58%),#fbfffeef;box-shadow:0 24px 80px #072f3438,inset 0 1px #fff9;backdrop-filter:blur(20px);font:inherit;text-align:right}\ndialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}\n[data-academy-theme=dark] dialog.ac-notice{--ink:#eefffb;--copy:#c1dfd9;--tint:#1d4746;--accent:#72ead5;background:linear-gradient(145deg,#133f40fa,#0a2733fa);border-color:#b0ffed33}\n.ac-notice .ac-head{display:flex;align-items:center;gap:13px}\n.ac-notice .ac-icon{display:grid;place-items:center;width:48px;height:48px;background:var(--tint);border-radius:16px;color:var(--accent);box-shadow:inset 0 0 0 1px #10988326}\n.ac-notice .ac-head h2{outline:none;margin:0;color:var(--ink);font:inherit;font-weight:850;font-size:21px;line-height:1.55}\n.ac-notice p.ac-copy{margin:17px 0 21px;color:var(--copy);font:inherit;font-size:15px;line-height:2}\n.ac-notice button.ac-ok{display:block;width:100%;margin:0;border:0;border-radius:14px;padding:11px 16px;font:inherit;font-size:15px;font-weight:750;color:white;line-height:1.6;background:linear-gradient(110deg,#07645e,#087f75);box-shadow:0 5px 13px #066e6222;cursor:pointer;transition:filter .2s}\n.ac-notice button.ac-ok:hover{filter:brightness(.92)}\n.ac-notice button.ac-ok:focus-visible{outline:2px solid var(--accent);outline-offset:3px}\n@font-face{font-family:AcademyNotice;src:url('/Academy-Exam/assets/Pinar-VF.woff2') format('woff2');font-display:swap}dialog.ac-notice{font-family:AcademyNotice,sans-serif}");
+ style.id='ac-exam-notice-css';document.head.append(style);
+ }
+ const dialog=el('dialog'),close=el('button','متوجه شدم')
+ dialog.dir='rtl'
+ dialog.className='ac-notice'
+ const head=el('div'),icon=el('span'),title=el('h2',error?'بررسی دسترسی ممکن نشد':'دسترسی محدود')
+ const section='exam';const name={studio:'مفید استودیو',exam:'آزمون‌های آکادمی',videos:'ویدیوهای آموزشی',accounts:'مدیریت کاربران'}[section]||'این بخش'
+ const copy=el('p',error?'لطفاً اتصال اینترنت و وضعیت ورود به حساب خود را بررسی کنید و دوباره تلاش کنید.':'دسترسی شما به «'+name+'» فعال نیست. برای فعال‌سازی، لطفاً با مدیر سامانه تماس بگیرید.')
+ head.className='ac-head'
+ icon.className='ac-icon'
+ icon.setAttribute('aria-hidden','true')
+ icon.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(error?'<circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01"/>':'<rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/>')+'</svg>'
+ title.tabIndex=-1;title.autofocus=true;title.id='ac-title';copy.id='ac-description';copy.className='ac-copy';close.className='ac-ok'
+ dialog.setAttribute('aria-labelledby',title.id)
+ dialog.setAttribute('aria-describedby',copy.id)
+ head.append(icon,title)
+ dialog.append(head,copy,close)
+ close.onclick=()=>dialog.close()
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog)
+ dialog.showModal()
+
+ if(direct){close.textContent=error?'تلاش دوباره':'بازگشت به خانه';dialog.onclose=()=>error?location.reload():location.replace('/home/')}
+}
   const root = document.documentElement;
   const section = document.currentScript?.dataset.academySection ||
     (location.pathname.startsWith('/videoo/') ? 'videos' :
@@ -98,8 +126,8 @@
             ]);
             if(allowed.error)throw allowed.error;
             if(allowed.data===true)location.assign(item.href);
-            else window.alert('دسترسی شما به آزمون‌های آکادمی فعال نیست.');
-          }catch{window.alert('بررسی دسترسی ممکن نشد. دوباره تلاش کنید.')}
+            else examNotice();
+          }catch{examNotice(true)}
           finally{clearTimeout(timer);pending=false;item.removeAttribute('aria-busy')}
         });
       }
