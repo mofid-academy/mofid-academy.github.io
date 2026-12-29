@@ -369,3 +369,5 @@ html[data-academy-theme=dark] #academyThemeToggle.academy-theme-toggle{backgroun
 @media(max-width:650px){#academyThemeToggle.academy-theme-toggle{width:34px;height:34px}}
 @media(prefers-reduced-motion:no-preference){#academyThemeToggle svg{animation:mTheme .32s ease-out}@keyframes mTheme{from{transform:rotate(-55deg) scale(.6);opacity:.2}}}
 .academy-intro-art::before{display:none}.academy-intro-art{width:212px;height:212px;left:32px;top:137px}.academy-intro-art img{background:transparent;border-radius:0;object-fit:contain}
+
+html[data-academy-theme=dark] body{background:radial-gradient(ellipse at 60% 0%,#13594240,transparent 58%),#0d1916}html[data-academy-theme=dark] :is(.card,.side){background:#152e25;border-color:#375448}

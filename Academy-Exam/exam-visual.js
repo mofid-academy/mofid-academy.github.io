@@ -3,8 +3,8 @@
  'use strict';
  const root=document.documentElement;
  const valid=value=>value==='light'||value==='dark';
- // Each page opens in light mode. Only a sandbox preview inherits its editor's mode.
- let mode=window.__ACADEMY_PREVIEW__&&valid(root.dataset.academyTheme)?root.dataset.academyTheme:'light',toggle;
+
+ let mode=window.__ACADEMY_PREVIEW__&&valid(root.dataset.academyTheme)?root.dataset.academyTheme:(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})(),toggle;
  const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>';
  const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/></svg>';
  function apply(value){
@@ -25,13 +25,14 @@
   const host=document.querySelector('.topbar .actions')||document.querySelector('.top');
   if(host&&!document.getElementById('academyThemeToggle')){
    toggle=document.createElement('button');toggle.id='academyThemeToggle';toggle.className='academy-theme-toggle';toggle.type='button';
-   toggle.onclick=()=>apply(mode==='dark'?'light':'dark');host.append(toggle);
+   toggle.onclick=()=>{apply(mode==='dark'?'light':'dark');try{localStorage.setItem('mofid-academy-theme',mode)}catch{}};host.append(toggle);
   }
  }else{
   window.addEventListener('message',event=>{
    if(event.source===parent&&event.origin===window.__ACADEMY_THEME_PARENT_ORIGIN__&&event.data?.kind==='academy-preview-theme'&&valid(event.data.mode))apply(event.data.mode);
   });
  }
+ if(!window.__ACADEMY_PREVIEW__)window.addEventListener('storage',e=>{if(e.key==='mofid-academy-theme'&&valid(e.newValue))apply(e.newValue)});
  apply(mode);
 
  const view=document.getElementById('view'),side=document.querySelector('.side');

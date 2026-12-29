@@ -1,4 +1,4 @@
-@import url("/academy-assets/constellation.css");
+@import url("/academy-assets/constellation.css?v=day3");
 /* Academy administrator glass surfaces. The rendered exam remains its own preview. */
 html[data-academy-glass] {
   --glass-navy:#063E55;
@@ -25,16 +25,16 @@ html[data-academy-glass] {
   color-scheme:light;
 }
 html[data-academy-glass][data-academy-theme="dark"] {
-  --glass-bg:#082230;
+  --glass-bg:#0d1916;
   --glass-ink:#edf8fc;
   --glass-muted:#b4d0dc;
   --glass-edge:#547582;
   --glass-outline:#577684;
   --glass-rim:rgba(201,240,247,.14);
-  --glass-surface:linear-gradient(145deg,rgba(27,65,79,.94),rgba(13,42,56,.87));
-  --glass-card:linear-gradient(148deg,rgba(41,76,89,.98),rgba(20,51,66,.91));
-  --glass-field:#143545;
-  --glass-selected:linear-gradient(125deg,#245964,#214858);
+  --glass-surface:linear-gradient(145deg,rgba(22,56,45,.94),rgba(13,39,31,.87));
+  --glass-card:linear-gradient(148deg,rgba(32,68,55,.98),rgba(18,46,37,.91));
+  --glass-field:#153329;
+  --glass-selected:linear-gradient(125deg,#205943,#184938);
   --glass-light:rgba(157,231,234,.18);
   --glass-shadow:0 14px 40px rgba(0,11,22,.32);
   color-scheme:dark;

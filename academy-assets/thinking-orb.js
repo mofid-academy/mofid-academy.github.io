@@ -14,7 +14,8 @@
   let theme;
   try{theme=localStorage.getItem('mofid-academy-theme')}catch{}
   const dark=theme==='dark'||(theme!=='light'&&system.matches);
-  layer.style.background=dark?'#082230':'#f2faf7';
+  document.documentElement.dataset.academyTheme=dark?'dark':'light';
+  layer.style.background=dark?'#0d1916':'#f2faf5';
   layer.style.color=dark?'#ddfff7':'#103e39';
  }
  layer.setAttribute('aria-label',script.dataset.label||'در حال بارگذاری');

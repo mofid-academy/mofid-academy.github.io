@@ -3,7 +3,7 @@
  body::after,#academy-orb::before{
    content:"";position:fixed;inset:0;pointer-events:none;user-select:none;z-index:-1;
    background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
-   opacity:.085;
+   opacity:.112;
  }
  [data-academy-theme="dark"] body::after{opacity:.07}
  @media (max-width:700px){body::after,#academy-orb::before{background-size:min(100vw,70vh) auto}}
@@ -18,3 +18,13 @@
  }
  @media(forced-colors:active){body::after,#academy-orb::before,.academy-mesh-focus{display:none}}
 }
+
+html[data-academy-theme="dark"]{color-scheme:dark;background-color:#0d1916!important}
+html[data-academy-theme="dark"] body{background-color:#0d1916!important}
+html[data-academy-theme="dark"] :is(.initial-loader,.loading,.video-placeholder:not(:has(video)),[data-orb-wait]){color:#d6f6e8}
+html[data-academy-theme="dark"] :is(.initial-loader,.loading,#academy-orb){background:#0d1916!important}
+html[data-academy-theme="dark"] :is(.spinner,.loading-spinner){border-color:#355849!important;border-top-color:#71dec4!important}
+html[data-academy-theme="dark"] :is(input[type=search],input[placeholder*="جست"],.search-field input,.search-box input,.search-input){background:#153329!important;color:#e3f8ed!important;border-color:#416756!important;caret-color:#77e2c7;color-scheme:dark}
+html[data-academy-theme="dark"] :is(input[type=search],input[placeholder*="جست"],.search-field input,.search-box input,.search-input)::placeholder{color:#b0cebf!important;opacity:1}
+html[data-academy-theme="dark"] :is(.search-field,.search-box) svg{color:#9ed6c4!important}
+html[data-academy-theme="dark"] :is(input[type=search],input[placeholder*="جست"],.search-field input,.search-box input,.search-input):focus{outline:2px solid #45c7a6!important;outline-offset:1px}
