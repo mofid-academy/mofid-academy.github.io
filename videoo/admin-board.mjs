@@ -1,4 +1,4 @@
-import {VideoApp as BaseVideoApp} from './app.mjs?v=1229';
+import {VideoApp as BaseVideoApp} from './app.mjs?v=watch3';
 import {esc,fa,lessons} from './model.mjs';
 import {icon} from './icons.mjs?v=20261107-player-1';
 

@@ -2,7 +2,7 @@
 <html data-checking lang="fa" dir="rtl" data-academy-app="home" data-mofid-entry="home">
 <head>
   <style>html[data-checking] body{visibility:hidden}</style>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><link rel="preconnect" href="https://siwmzffadbbhcyyppwzn.supabase.co" crossorigin>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="آکادمی مفید؛ ورود به مفید استودیو و سامانهٔ آزمون در یک فضای مشترک.">
   <meta name="theme-color" content="#f2faf5">
@@ -27,7 +27,7 @@ html,body,button,input,select,textarea,#academyNavigation{font-family:"Pinar VF"
   <link rel="stylesheet" href="/academy-assets/entry-ui.css?v=20261028-7">
   <script defer src="/academy-assets/entry-ui.js?v=20261107-lighting-1" data-entry-surface="home"></script>
   <link rel="stylesheet" href="/academy-assets/theme.css?v=split1">
-<link rel="stylesheet" href="/academy-assets/lighting.css?v=split1">
+<link rel="stylesheet" href="/academy-assets/lighting.css?v=day3">
 <script defer src="/academy-assets/lighting.js?v=1229"></script>
   <script defer src="/academy-assets/support.js?v=20261108-support-1"></script>
 <style>
@@ -161,7 +161,7 @@ dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
 }}
 </style>
 <style>#academyHome .academy-home-intro{display:block;min-height:0;margin:clamp(22px,5vh,54px) auto 32px}#academyHome .academy-home-copy{text-align:center;margin:auto;max-width:none}#academyHome #welcomeTitle{font-size:clamp(24px,3.8vw,48px);line-height:1.55;margin:10px auto}#academyHome #welcomeTitle br{display:none}#welcomeTitle em{margin-inline-start:.2em}@media(max-width:650px){#academyHome .academy-home-intro{margin:18px auto 22px}}</style></head>
-<body><script async src="/academy-assets/thinking-orb.js?v=1229" data-orb="home" data-label="در حال آماده‌سازی آکادمی…"></script>
+<body><script async src="/academy-assets/thinking-orb.js?v=day3" data-orb="home" data-label="در حال آماده‌سازی آکادمی…"></script>
   <main id="academyHome" class="academy-home">
     <div class="account-corner" role="group" aria-label="گزینه‌های حساب کاربری">
       <a href="/?account=1">حساب من</a>
@@ -218,8 +218,31 @@ export async function allow(client,section,action='view'){
 
 const requireLogin=()=>location.replace('/')
 async function check(){
- const {data}=await client.rpc('academy_identity')
- if(!data||data==='!reset')return requireLogin()
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),12000)
+ try{
+  let result
+  for(let attempt=0;attempt<2;attempt++){
+   try{result=await client.rpc('academy_identity').abortSignal(controller.signal)}
+   catch(error){if(attempt||controller.signal.aborted)throw error;result={error,status:0}}
+   if(!result.error||attempt||controller.signal.aborted||result.status===401||result.status===403)break
+   await new Promise(resolve=>setTimeout(resolve,450))
+  }
+  if(result.error){
+   if(result.status===401)return requireLogin()
+   throw result.error
+  }
+  if(!result.data||result.data==='!reset')return requireLogin()
+ }catch{
+  const notice=el('section'),retry=el('button','تلاش دوباره')
+  notice.setAttribute('role','alert')
+  notice.style.cssText='max-width:380px;margin:20vh auto;text-align:center;padding:20px'
+  retry.onclick=()=>location.reload()
+  notice.append(el('p','ارتباط با سامانه برقرار نشد.'),retry)
+  document.body.replaceChildren(notice)
+  document.documentElement.removeAttribute('data-checking')
+  return
+ }finally{clearTimeout(timer)}
  document.documentElement.removeAttribute('data-checking')
  const {data:access}=await client.rpc('academy_module_access',{section:'videos'})
  document.querySelector('#people').hidden=access?.owner!==true

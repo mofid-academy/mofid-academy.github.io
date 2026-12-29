@@ -1,20 +1,13 @@
-<!doctype html><html lang="fa" dir="rtl" data-academy-entry="3"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>آزمون آکادمی مفید</title><style>html{background:#d1eee2;color:#164d3b;color-scheme:light}html[data-academy-theme="dark"]{background:#08251c;color:#dff5e7;color-scheme:dark}body{background:transparent;color:inherit}</style></head><body><p data-orb-wait style="font-family:Tahoma;text-align:center;margin-top:12vh">در حال آماده‌سازی آزمون…</p><script async src="/academy-assets/thinking-orb.js?v=1" data-orb="wait" data-label="در حال آماده‌سازی آزمون…"></script><script>
+<!doctype html><html lang="fa" dir="rtl" data-academy-entry="3"><head><meta charset="utf-8"><script>document.documentElement.dataset.academyTheme=(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>آزمون آکادمی مفید</title><style>html{background:#d1eee2;color:#164d3b;color-scheme:light}html[data-academy-theme="dark"]{background:#0d1916;color:#dff5e7;color-scheme:dark}body{background:transparent;color:inherit}</style></head><body><p data-orb-wait style="font-family:Tahoma;text-align:center;margin-top:12vh">در حال آماده‌سازی آزمون…</p><script async src="/academy-assets/thinking-orb.js?v=day3" data-orb="wait" data-label="در حال آماده‌سازی آزمون…"></script><script>
 (async()=>{
-// Re-read the entry on each visit, even when the outer HTML came from browser cache.
-const loadStamp=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const loadStamp='20261229-visual3';
 function assetURL(path){const u=new URL(path,location.href);u.searchParams.set('academy_live',loadStamp);return u.href;}
-const appearance='light';document.documentElement.dataset.academyTheme=appearance;
-if(!window.__ACADEMY_PUBLIC_ENTRY_REFRESHED__){
- try{
-  const response=await fetch(assetURL('index.html'),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
-  if(response.ok){const fresh=await response.text();if(fresh.includes('data-academy-entry="3"')){document.open();window.__ACADEMY_PUBLIC_ENTRY_REFRESHED__=true;document.write(fresh);document.close();return;}}
- }catch{}
- window.__ACADEMY_PUBLIC_ENTRY_REFRESHED__=true;
-}
+const appearance=document.documentElement.dataset.academyTheme;
+const visualReady=visualAssets();
 await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=assetURL('public-network.js');script.onload=resolve;script.onerror=()=>reject(Error('مسیر عمومی اتصال بارگذاری نشد؛ صفحه را دوباره باز کنید.'));document.head.append(script);});
 async function visualAssets(){
  try{
-  const options={cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)};
+  const options={cache:'default',credentials:'omit',signal:AbortSignal.timeout(8000)};
   const responses=await Promise.all([fetch(assetURL('exam-skin.css'),options),fetch(assetURL('exam-visual.js'),options)]);
   if(responses.some(r=>!r.ok))throw Error('visual-assets');
   const [css,script]=await Promise.all(responses.map(r=>r.text()));return {css,script};
@@ -104,12 +97,12 @@ async function readLiveTiming(options={}){
   const [baseR,tR,visual]=await Promise.all([
     colleague ? new Response(colleague.source) : fetch('base.html?v='+Date.now(),{cache:'no-store'}),
     colleague ? colleague.timing : readLiveTiming({localOnly:true}),
-    visualAssets()
+    visualReady
   ]);
   if(!baseR.ok) throw new Error('base '+baseR.status);
   let base=await baseR.text();
   base=base.replace("</head>",'<scr'+'ipt defer src="/academy-assets/support.js?v=20261108-support-1"></scr'+'ipt>'+"</head>");
-  base=base.replace("</head>",'<link rel="stylesheet" href="/academy-assets/lighting.css?v=20261107-lighting-3">\n<script defer src="/academy-assets/lighting.js?v=20261107-lighting-1"><\/script>\n'+"</head>");
+  base=base.replace("</head>",'<link rel="stylesheet" href="/academy-assets/lighting.css?v=day3">\n<script defer src="/academy-assets/lighting.js?v=20261107-lighting-1"><\/script>\n'+"</head>");
   base=base.replace(/https:\/\/(?:azmoon21|azmonmofid|azmoon|miladmirsheriseyed|miladmirsheriii|miladmmirsheri|miladmirsheriam)\.app\.n8n\.cloud\b/g,"https://azmoon21final.app.n8n.cloud");
   base=base.replace(/(<script id="academy-question-bank"[^>]*>[\s\S]*?"submitApproved"\s*:\s*)false/, '$1true');
   base=patchArchiveRuntime(patchSubmissionRuntime(base));

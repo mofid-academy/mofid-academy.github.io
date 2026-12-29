@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head>
-<link rel="stylesheet" href="/academy-assets/constellation.css?v=1229"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>آزمون‌های همکاران آکادمی مفید</title>
+<link rel="stylesheet" href="/academy-assets/constellation.css?v=day3"><meta charset="utf-8"><script>document.documentElement.dataset.academyTheme=(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>آزمون‌های همکاران آکادمی مفید</title>
 <style>body{background:#eff8f4;color:#174639;font:16px/1.75 Tahoma,sans-serif;margin:0}main{max-width:620px;margin:10vh auto;background:white;padding:28px;border-radius:18px;box-sizing:border-box}h1{font-size:1.5rem}a{color:#08604b}li{margin:8px 0}label{display:block}input,button{padding:.65rem;margin:.3rem;font:inherit;border:1px solid #91b9ad;border-radius:8px}button{background:#17624e;color:white;cursor:pointer}@media(max-width:660px){main{margin:4vh 12px}}</style>
-<script defer src="colleague-client.js"></script><link rel="stylesheet" media="screen and (max-width:640px)" href="/academy-assets/phone-exam.css?v=20261228-2"><link rel="stylesheet" href="/academy-assets/theme.css?v=split1"><script defer src="/academy-assets/theme.js?v=split1"></script><style>html[data-academy-theme=dark] body{background:#092820;color:#ddfff2}html[data-academy-theme=dark] main{background:#153a32}html[data-academy-theme=dark] a{color:#85e6c6}#academyThemeToggle{margin:0}</style></head><body><main>
+<script defer src="colleague-client.js"></script><link rel="stylesheet" media="screen and (max-width:640px)" href="/academy-assets/phone-exam.css?v=20261228-2"><link rel="stylesheet" href="/academy-assets/theme.css?v=split1"><script defer src="/academy-assets/theme.js?v=split1"></script><style>html[data-academy-theme=dark] body{background:#0d1916;color:#ddfff2}html[data-academy-theme=dark] main{background:#153a32}html[data-academy-theme=dark] a{color:#85e6c6}#academyThemeToggle{margin:0}</style></head><body><main>
 <h1>آزمون‌های همکاران</h1><form id="colleague-login"><label for="code">کد ورود شخصی</label><input id="code" name="code" type="password" required maxlength="32" autocomplete="current-password" dir="ltr"><button>نمایش آزمون‌های من</button></form>
 <p id="colleague-status" role="status"></p><ul id="colleague-exams"></ul><button id="colleague-logout" hidden>خروج</button>
 </main><script>
@@ -14,7 +14,7 @@
    if(!document.getElementById('academy-orb')){
     const loader=document.createElement('script');
     loader.dataset.orb='wait';loader.dataset.label='در حال دریافت آزمون‌ها…';
-    loader.src='/academy-assets/thinking-orb.js?v=1';
+    loader.src='/academy-assets/thinking-orb.js?v=day3';
     document.body.append(loader);
    }
   }else notice.removeAttribute('data-orb-wait');

@@ -22,7 +22,7 @@ export class VideoApp {
     this.dialog.addEventListener('click',this.onClick);this.dialog.addEventListener('change',this.onChange);
     this.dialog.addEventListener('click',event=>{if(event.target===this.dialog){const r=this.dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)this.dialog.close();}});
     this.beforeUnload=e=>{this.flushProgress();if(this.dirty||this.upload){e.preventDefault();e.returnValue='';}};
-    this.pageHide=()=>this.flushProgress();window.addEventListener('beforeunload',this.beforeUnload);window.addEventListener('pagehide',this.pageHide);
+    this.pageHide=()=>this.flushProgress();this.onVisibility=()=>{if(document.hidden)this.flushProgress()};document.addEventListener?.('visibilitychange',this.onVisibility);window.addEventListener('beforeunload',this.beforeUnload);window.addEventListener('pagehide',this.pageHide);
   }
   get readOnly(){return this.studentMode||this.preview;}
   get courses(){return this.catalog.courses;}
@@ -30,7 +30,7 @@ export class VideoApp {
   get selected(){return this.courses.find(c=>c.id===this.selectedCourse)||this.courses[0];}
   find(id){for(const c of this.courses)for(const s of c.sections){const l=s.lessons.find(l=>l.id===id);if(l)return {c,s,l};}return null;}
   async load(data){data??=await this.api('bootstrap');this.catalog=data.catalog;this.storage=data.storage;this.previewOnly=!!data.previewOnly;this.studentMode=data.role==='student';this.mustChangePassword=!!data.mustChangePassword;this.fullName=data.fullName||this.username;this.releaseEnabled=!!data.releaseEnabled;this.localDraftCount=data.localDraftCount||0;this.localDraftMessage=data.localDraftMessage||'';this.progress=Object.fromEntries(data.progress.map(p=>[p.lesson_id,p]));this.selectedCourse=this.courses[0]?.id;const hash=new URLSearchParams(location.hash.slice(1));if(this.courses.some(c=>c.id===hash.get('course'))){this.courseId=hash.get('course');this.lessonId=hash.get('lesson');this.view='player';}this.render();if(!this.previewOnly&&!this.presenceCleanup)this.presenceCleanup=startActivityPresence(this.api);}
-  destroy(){this.activitySequence=(this.activitySequence||0)+1;this.presenceCleanup?.();this.presenceCleanup=null;this.spotlightCleanup?.();this.stopPlayer();this.upload?.cancel();this.root.removeEventListener('click',this.onClick);this.root.removeEventListener('input',this.onInput);this.root.removeEventListener('change',this.onChange);this.dialog.removeEventListener('click',this.onClick);this.dialog.removeEventListener('change',this.onChange);window.removeEventListener('beforeunload',this.beforeUnload);window.removeEventListener('pagehide',this.pageHide);this.dialog.close();}
+  destroy(){this.activitySequence=(this.activitySequence||0)+1;this.presenceCleanup?.();this.presenceCleanup=null;this.spotlightCleanup?.();this.stopPlayer();this.upload?.cancel();this.root.removeEventListener('click',this.onClick);this.root.removeEventListener('input',this.onInput);this.root.removeEventListener('change',this.onChange);this.dialog.removeEventListener('click',this.onClick);this.dialog.removeEventListener('change',this.onChange);window.removeEventListener('beforeunload',this.beforeUnload);window.removeEventListener('pagehide',this.pageHide);document.removeEventListener?.('visibilitychange',this.onVisibility);this.dialog.close();}
   markDirty(){this.dirty=true;const status=this.root.querySelector('[data-save-status]');if(status){status.classList.add('dirty');status.innerHTML=icon('circle')+' تغییرات ذخیره نشده';}const save=this.root.querySelector('[data-action="save"]');if(save)save.disabled=false;}
   shell(content){
     const navigation=this.studentMode?(this.mustChangePassword?'<span class="chip">تعیین رمز شخصی</span>':`<nav class="workspace-tabs" aria-label="حساب ویدیوها">${button('library','ویدیوها','grid','quiet')}<a class="btn quiet" href="/?account=1">تغییر رمز</a></nav>`):this.preview?button('preview-off','بازگشت به مدیریت','edit','small-btn'):`<nav class="workspace-tabs" aria-label="مدیریت ویدیوها"><button type="button" class="${this.view==='library'||this.view==='player'?'active':''}" data-action="library">${icon('grid')} ویدیوها</button><button type="button" class="${this.view==='manage'?'active':''}" data-action="manage">${icon('book')} مدیریت مجموعه‌ها</button><button type="button" class="${this.view==='access'?'active':''}" data-action="access">${icon('user')} کاربران و انتشار</button><button type="button" class="${this.view==='activity'?'active':''}" data-action="activity">${icon('clock')} گزارش فعالیت</button><button type="button" class="${this.view==='settings'?'active':''}" data-action="settings">${icon('settings')} اتصال آروان</button></nav>`;
@@ -121,15 +121,15 @@ ${resume?button('open-lesson','ادامه از '+esc(positionLabel(this.progress
       const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label',found.l.title);video.src=result.url;stage.replaceChildren(video);this.video=video;this.playingId=found.l.id;this.setPlaybackRate(this.playbackRate,{persist:false});video.addEventListener('ratechange',()=>{if(this.video===video)this.setPlaybackRate(video.playbackRate);});
       const record=this.progress[found.l.id]||{lesson_id:found.l.id,position:0,duration:0,ranges:[],revision:0};this.progress[found.l.id]=record;
       video.addEventListener('loadedmetadata',()=>{if(this.video!==video)return;this.setPlaybackRate(this.playbackRate,{persist:false});if(!Number.isFinite(video.duration))return;record.duration=video.duration;if(record.position>0&&record.position<video.duration-3)video.currentTime=record.position;});
-      video.addEventListener('playing',()=>{this.lastTime=video.currentTime;this.lastWall=Date.now();});
-      video.addEventListener('seeking',()=>this.lastTime=null);video.addEventListener('seeked',()=>{this.lastTime=video.currentTime;this.lastWall=Date.now();});
+      video.addEventListener('playing',()=>{if(this.video!==video)return;this.lastTime=video.currentTime;this.lastWall=Date.now();});
+      video.addEventListener('seeking',()=>{if(this.video===video)this.lastTime=null});video.addEventListener('seeked',()=>{if(this.video!==video)return;this.lastTime=video.currentTime;this.lastWall=Date.now();});
       video.addEventListener('timeupdate',()=>{
-        if(!Number.isFinite(video.duration))return;
+        if(this.video!==video||!Number.isFinite(video.duration))return;
         const time=video.currentTime,wall=Date.now(),delta=time-(this.lastTime??time),elapsed=(wall-(this.lastWall||wall))/1000;
         if(!video.paused&&!video.seeking&&delta>0&&delta<=Math.min(10,elapsed*video.playbackRate+1))record.ranges=mergeWatch(record.ranges,this.lastTime,time);
         record.position=time;record.duration=video.duration;record.updated_at=new Date().toISOString();this.lastTime=time;this.lastWall=wall;this.updateProgressUI();
       });
-      video.addEventListener('pause',()=>this.flushProgress());video.addEventListener('ended',()=>this.flushProgress());
+      const save=()=>{if(this.video===video)return this.flushProgress()};video.addEventListener('pause',save);video.addEventListener('ended',save);
       let refreshed=false;video.addEventListener('error',async()=>{if(refreshed){toast('پخش فیلم انجام نشد؛ اتصال اینترنت و مسیر فایل را بررسی کنید.',true);return;}refreshed=true;try{const fresh=await this.api('video_play',{lessonId:found.l.id});if(this.video!==video)return;video.src=fresh.url;video.load();video.play().catch(()=>{});}catch(e){toast(e.message,true);}});
       this.heartbeat=setInterval(()=>this.flushProgress(),10000);video.play().catch(()=>{});
     }catch(e){if(this.lessonId!==found.l.id||stage.isConnected===false)return;stage.innerHTML=`<div class="video-placeholder"><div class="placeholder-play">${icon('lock')}</div><h3>پخش هنوز آماده نیست.</h3><p>${esc(e.message)}</p>${button(e.code==='STORAGE_NOT_CONNECTED'&&!this.studentMode?'settings':'play',e.code==='STORAGE_NOT_CONNECTED'&&!this.studentMode?'تنظیم اتصال آروان':'تلاش دوباره',e.code==='STORAGE_NOT_CONNECTED'&&!this.studentMode?'settings':'play')}</div>`;}
@@ -139,8 +139,13 @@ ${resume?button('open-lesson','ادامه از '+esc(positionLabel(this.progress
     const lessonId=this.playingId,r=this.progress[lessonId];if(!r?.duration)return;
     const signature=JSON.stringify([r.position,r.duration,r.ranges]);if(this.lastProgress?.id===lessonId&&this.lastProgress.signature===signature)return;
     const payload={lessonId,position:r.position,duration:r.duration,ranges:r.ranges.map(x=>[...x])};this.lastProgress={id:lessonId,signature};
-    try{const response=await this.api('progress_save',payload);this.progress[lessonId]={...this.progress[lessonId],revision:response.progress.revision,updated_at:response.progress.updated_at};}
-    catch(e){this.lastProgress=null;if(e.status!==401)toast(e.message,true);}
+    try{const response=await this.api('progress_save',payload);// The player's listeners keep this record until the lesson changes.
+      const saved=response.progress;
+      if(this.progress[lessonId]===r && saved.revision>=(r.revision||0)){
+        r.revision=saved.revision;
+        if(saved.updated_at&&r.position===payload.position)r.updated_at=saved.updated_at;
+      }}
+    catch(e){if(this.lastProgress?.id===lessonId&&this.lastProgress.signature===signature)this.lastProgress=null;if(e.status!==401)toast(e.message,true);}
   }
   async save(){const result=await this.api('catalog_save',{revision:this.catalog.revision,courses:this.courses});this.catalog=result.catalog;this.dirty=false;toast('تغییرات مجموعه‌ها ذخیره شد.');this.render();}
   async files(targetId){

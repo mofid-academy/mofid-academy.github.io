@@ -47,11 +47,16 @@ if(location.pathname.startsWith('/videoo/')||location.pathname.startsWith('/lear
   if(pending||document.hidden)return;
   pending=true;
   try{
-   const {data:{session}}=await client.auth.getSession();
+   const state=await client.auth.getSession();
+   if(state.error)return;
+   const session=state.data.session;
    if(!session){if(location.pathname!=='/'||document.querySelector('#hub:not([hidden])'))location.replace('/');return}
    const {data,error}=await client.rpc('academy_identity');
    if(!error&&!data){
-    if(location.pathname==='/'&&(await client.rpc('academy_totp_needed')).data)return;
+    if(location.pathname==='/'){
+     const gate=await client.rpc('academy_totp_needed');
+     if(gate.error||gate.data)return;
+    }
     await signOut()
    }else if(data==='!reset'&&location.pathname!=='/')location.replace('/')
   }finally{pending=false}

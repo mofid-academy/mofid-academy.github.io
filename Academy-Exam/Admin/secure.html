@@ -1,30 +1,24 @@
 <!doctype html>
 <html lang="fa" dir="rtl" data-academy-admin-entry="3">
 <head>
-<link rel="stylesheet" href="/academy-assets/constellation.css?v=1229">
-<meta charset="utf-8">
+<link rel="stylesheet" href="/academy-assets/constellation.css?v=day3">
+<meta charset="utf-8"><script>document.documentElement.dataset.academyTheme=(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت آزمون، آرشیو و نتایج | آکادمی مفید</title>
 <link rel="preload" href="../assets/Pinar-VF.woff" as="font" type="font/woff" crossorigin>
-<style>html,body{height:100%;margin:0;background:radial-gradient(ellipse at 85% 0%,#cdecee,transparent 62%),#eff7f8;font-family:Tahoma,sans-serif}html[data-academy-theme="dark"],html[data-academy-theme="dark"] body{background:#082230;color:#edf8fc}html[data-academy-theme="dark"] .loading{color:#b6e5c7}.loading{display:grid;place-items:center;height:100%;color:#315b55}</style>
+<style>html,body{height:100%;margin:0;background:radial-gradient(ellipse at 85% 0%,#cdecee,transparent 62%),#eff7f8;font-family:Tahoma,sans-serif}html[data-academy-theme="dark"],html[data-academy-theme="dark"] body{background:#0d1916;color:#edf8fc}html[data-academy-theme="dark"] .loading{color:#b6e5c7}.loading{display:grid;place-items:center;height:100%;color:#315b55}</style>
 </head>
 <body><div class="loading">در حال بارگذاری پنل مدیریت…</div>
 <script>
 (async()=>{
-const loadStamp=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const loadStamp='20261229-visual3';
 function assetURL(path){const u=new URL(path,location.href);u.searchParams.set('academy_live',loadStamp);return u.href;}
-const appearance='light';document.documentElement.dataset.academyTheme=appearance;
-if(!window.__ACADEMY_ADMIN_ENTRY_REFRESHED__){
- try{
-  const response=await fetch(assetURL('secure.html'),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
-  if(response.ok){const fresh=await response.text();if(fresh.includes('data-academy-admin-entry="3"')){document.open();window.__ACADEMY_ADMIN_ENTRY_REFRESHED__=true;document.write(fresh);document.close();return;}}
- }catch{}
- window.__ACADEMY_ADMIN_ENTRY_REFRESHED__=true;
-}
+const appearance=document.documentElement.dataset.academyTheme;
+const visualReady=visualAssets();
 await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=assetURL('../public-network.js');script.onload=resolve;script.onerror=()=>reject(Error('مسیر عمومی اتصال بارگذاری نشد.'));document.head.append(script);});
 async function visualAssets(){
  try{
-  const options={cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)};
+  const options={cache:'default',credentials:'omit',signal:AbortSignal.timeout(8000)};
   const responses=await Promise.all([fetch(assetURL('../exam-skin.css'),options),fetch(assetURL('../exam-visual.js'),options)]);
   if(responses.some(r=>!r.ok))throw Error('visual-assets');
   const [css,script]=await Promise.all(responses.map(r=>r.text()));return {css,script};
@@ -38,7 +32,7 @@ async function readLiveTiming(options={}){
   const [baseRes,timeRes,visual]=await Promise.all([
     fetch('base.html?v='+Date.now(),{cache:'no-store'}),
     readLiveTiming({localOnly:true}),
-    visualAssets()
+    visualReady
   ]);
   if(!baseRes.ok)throw Error('base '+baseRes.status);
   let html=await baseRes.text();
