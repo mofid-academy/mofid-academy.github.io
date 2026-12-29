@@ -1,0 +1,11 @@
+@media screen {
+  html:not(:fullscreen)::after {
+    content:""; position:fixed; inset:0; pointer-events:none; user-select:none;
+    background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
+    opacity:.105; filter:blur(1.2px); z-index:2147483647;
+  }
+  html[data-academy-theme="dark"]::after {opacity:.15}
+  html:has(:fullscreen)::after {display:none}
+  @media(max-width:700px){html:not(:fullscreen)::after{background-size:min(100vw,70vh) auto; filter:blur(.8px)}}
+  @media(forced-colors:active){html:not(:fullscreen)::after{display:none}}
+}

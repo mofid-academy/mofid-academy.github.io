@@ -1,4 +1,4 @@
-import {VideoApp as BaseVideoApp} from './app.mjs?v=compact-1227';
+import {VideoApp as BaseVideoApp} from './app.mjs?v=1229';
 import {esc,fa,lessons} from './model.mjs';
 import {icon} from './icons.mjs?v=20261107-player-1';
 
@@ -42,7 +42,7 @@ export class VideoApp extends BaseVideoApp {
         ${action('logout','خروج از مدیریت','logout','class="icon-btn vb-exit"')}
       </div>
       <div class="video-shell">${content}
-        <footer class="video-footer"><span>آکادمی مفید · ویدیوهای آموزشی</span><a href="/videoo/" target="_blank" rel="noopener">مشاهدهٔ صفحهٔ کاربران</a></footer>
+        <footer class="video-footer"><a href="/videoo/" target="_blank" rel="noopener">مشاهدهٔ صفحهٔ کاربران</a></footer>
       </div></div></div>`;
   }
   summary(){

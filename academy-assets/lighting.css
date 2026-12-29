@@ -1,3 +1,4 @@
+@import url("/academy-assets/constellation.css");
 /* Light only: original headings, forms, navigation and spacing stay in place.
    References: @ohmfordev/hero and @manuarora700/lamp on 21st.dev. */
 html[data-academy-lighting] body{position:relative;isolation:isolate}

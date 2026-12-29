@@ -1,6 +1,10 @@
 (()=>{
  const script=document.currentScript,mode=script.dataset.orb,body=document.body;
  if(!body||document.getElementById('academy-orb'))return;
+ if(!document.querySelector('link[href*="/academy-assets/lighting.css"],link[href*="/academy-assets/constellation.css"]')){
+  const pattern=document.createElement('link');
+  pattern.rel='stylesheet';pattern.href='/academy-assets/constellation.css';document.head.append(pattern);
+ }
  const layer=document.createElement('div');
  layer.id='academy-orb';layer.setAttribute('role','status');layer.dir='rtl';
  layer.style.cssText='position:fixed;inset:0;z-index:2147483646;visibility:visible;display:grid;place-content:center;justify-items:center;gap:12px;font:600 15px/1.8 "Pinar VF",Tahoma,sans-serif;pointer-events:none';
