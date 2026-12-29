@@ -47,7 +47,10 @@ async function readLiveTiming(options={}){
     .replace("connect-src https://api.github.com", "connect-src https://raw.githubusercontent.com https://api.github.com")
     .replace("script-src 'unsafe-inline';","script-src 'unsafe-inline' 'self';")
     .replace('PATH="Academy-Exam/index.html"','PATH="Academy-Exam/base.html"')
-    .replace('LIVE="https://mofid-academy.github.io/Academy-Exam/index.html"','LIVE="https://mofid-academy.github.io/Academy-Exam/base.html"');
+    // The mirror rewrites the host in Admin/base.html before this runs.
+    .replace(/LIVE="https:\/\/(?:mofid-academy\.github\.io|emofidacademy\.ir)\/Academy-Exam\/index\.html"/, 'LIVE="/Academy-Exam/base.html"');
+  if(!html.includes('LIVE="/Academy-Exam/base.html"')) throw Error('مسیر دریافت آزمون معتبر نیست.');
+  html=html.replace(/connect-src[^;]+;/, rule=>rule.replace('https://mofid-academy.github.io',location.origin+'/Academy-Exam/base.html'));
 
 
   // Secure mode is fail-closed: no native browser request to the GitHub API.
