@@ -11,8 +11,8 @@
   if(!valid(value))return;
   mode=value;root.dataset.academyTheme=value;
   if(toggle){
-   toggle.innerHTML=(value==='dark'?moon:sun)+'<span class="academy-theme-label">'+(value==='dark'?'تاریک':'روشن')+'</span>';
-   const label='فعال‌کردن حالت '+(value==='dark'?'روشن':'تاریک');
+   toggle.innerHTML=value==='dark'?sun:moon;
+   toggle.style.borderRadius='50%';toggle.style.padding='8px';const label='فعال‌کردن حالت '+(value==='dark'?'روشن':'تاریک');
    toggle.setAttribute('aria-label',label);toggle.title=label;toggle.setAttribute('aria-pressed',String(value==='dark'));
   }
   let color=document.querySelector('meta[name="theme-color"]');
@@ -39,7 +39,7 @@
  root.dataset.academyVisual='20261020';
  const art=document.createElement('div');art.className='academy-intro-art';art.setAttribute('aria-hidden','true');
  const clock=document.createElement('img');clock.alt='';clock.width=180;clock.height=180;
- clock.src='/academy-assets/exam-stopwatch.webp';clock.decoding='async';
+ clock.src='/academy-assets/exam-stopwatch.webp?v=clear2';clock.decoding='async';
  art.append(clock);document.querySelector('.card')?.append(art);
  const panel=document.createElement('section');panel.id='academyQuestionMap';panel.className='academy-question-map';panel.hidden=true;panel.dataset.expanded='false';
  const title=document.createElement('p');title.className='academy-question-map-title';title.textContent='مسیر پاسخ‌دادن شما';

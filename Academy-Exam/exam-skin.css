@@ -362,3 +362,10 @@ html[data-academy-app="studio"] .quiz-option:has(button:disabled)::after{animati
 @media(prefers-reduced-motion:reduce){:is(#view .opt,#view #prev,#view #next,html[data-academy-app="studio"] .quiz-option,html[data-academy-app="studio"] .quiz-nav .btn){transition:none!important}:is(#view .opt,#view #prev,#view #next,html[data-academy-app="studio"] .quiz-option,html[data-academy-app="studio"] .quiz-nav .btn)::after{animation:none!important}}
 
 .academy-intro-art::after{display:none}.academy-intro-art img{display:block;width:100%;height:auto;border-radius:22px}
+
+#academyThemeToggle.academy-theme-toggle{width:38px;height:38px;min-width:0;min-height:0;padding:0;display:inline-grid;place-items:center;box-sizing:border-box;border-radius:50%;border:1px solid #12897740;background:#f4fffbde;color:#08776b;box-shadow:0 3px 12px #146a5410;cursor:pointer;flex:none}
+#academyThemeToggle svg{display:block;width:19px;height:19px}
+html[data-academy-theme=dark] #academyThemeToggle.academy-theme-toggle{background:#123d35;color:#ffdc8a;border-color:#94d4bd50}
+@media(max-width:650px){#academyThemeToggle.academy-theme-toggle{width:34px;height:34px}}
+@media(prefers-reduced-motion:no-preference){#academyThemeToggle svg{animation:mTheme .32s ease-out}@keyframes mTheme{from{transform:rotate(-55deg) scale(.6);opacity:.2}}}
+.academy-intro-art::before{display:none}.academy-intro-art{width:212px;height:212px;left:32px;top:137px}.academy-intro-art img{background:transparent;border-radius:0;object-fit:contain}

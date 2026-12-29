@@ -15,10 +15,14 @@
   function apply() {
     const theme = preference || (system?.matches ? 'dark' : 'light');
     root.dataset.academyTheme = theme;
+    if(root.dataset.academyApp==='studio') {
+      root.dataset.theme=theme;
+      try{localStorage.setItem('mofid-theme',theme)}catch{}
+    }
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1916' : '#f2faf5');
     if (button) {
-      const label = theme === 'dark' ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تاریک';
+      const label = document.querySelector('#login[lang=en]:not([hidden]), #factor[lang=en]:not([hidden])') ? (theme==='dark'?'Light mode':'Dark mode') : theme === 'dark' ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تاریک';
       button.innerHTML = icons[theme];
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);

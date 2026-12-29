@@ -119,3 +119,10 @@ html[data-academy-theme="dark"] .coming-features b{color:#abc6b3}
 
 @media(max-width:650px){.academy-navigation-controls{width:100%;gap:0}.academy-navigation-controls nav{width:100%}.academy-navigation-controls .academy-navigation-item{padding-inline:8px}.academy-theme-toggle{width:39px;height:39px;border-radius:10px}.academy-navigation-controls .academy-theme-toggle{position:absolute;top:11px;left:16px}}
 @media(prefers-reduced-motion:reduce){.academy-theme-toggle{transition:none}}
+
+#academyThemeToggle.academy-theme-toggle{width:38px;height:38px;min-width:0;min-height:0;padding:0;display:inline-grid;place-items:center;box-sizing:border-box;border-radius:50%;border:1px solid #12897740;background:#f4fffbde;color:#08776b;box-shadow:0 3px 12px #146a5410;cursor:pointer;flex:none}
+#academyThemeToggle svg{display:block;width:19px;height:19px}
+html[data-academy-theme=dark] #academyThemeToggle.academy-theme-toggle{background:#123d35;color:#ffdc8a;border-color:#94d4bd50}
+@media(max-width:650px){#academyThemeToggle.academy-theme-toggle{width:34px;height:34px}}
+@media(prefers-reduced-motion:no-preference){#academyThemeToggle svg{animation:mTheme .32s ease-out}@keyframes mTheme{from{transform:rotate(-55deg) scale(.6);opacity:.2}}}
+html[data-academy-app=studio] .btn.theme-toggle{display:none!important}

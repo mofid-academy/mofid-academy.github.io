@@ -18,7 +18,7 @@ html,body,button,input,select,textarea,#academyNavigation{font-family:"Pinar VF"
 }
 @media(max-width:349px){#academyNavigation .academy-navigation-inner nav .academy-navigation-item svg{display:none}}
 </style>
-  <script src="/academy-assets/theme.js?v=20261104-theme-1"></script>
+  <script src="/academy-assets/theme.js?v=split1"></script>
   <title>آکادمی مفید | ورود و حساب کاربری</title>
   <link rel="icon" href="/Academy-Exam/assets/mofid-academy-logo.webp">
   <link rel="stylesheet" href="/academy-assets/navigation.css?v=1229">
@@ -26,8 +26,8 @@ html,body,button,input,select,textarea,#academyNavigation{font-family:"Pinar VF"
   
   <link rel="stylesheet" href="/academy-assets/entry-ui.css?v=20261028-7">
   
-  <link rel="stylesheet" href="/academy-assets/theme.css?v=20261104-player-2">
-<link rel="stylesheet" href="/academy-assets/lighting.css?v=1229">
+  <link rel="stylesheet" href="/academy-assets/theme.css?v=split1">
+<link rel="stylesheet" href="/academy-assets/lighting.css?v=split1">
 <script defer src="/academy-assets/lighting.js?v=1229"></script>
   
 <style>
@@ -140,14 +140,40 @@ dialog.ac-notice::backdrop{background:#072e384f;backdrop-filter:blur(5px)}
 #owner #permissions button[type=button]{background:var(--glass);color:inherit;border:1px solid var(--line)}
 #owner #permissions p{margin:0}
 @media(max-width:720px){#owner,#owner #permissions section,#owner #permissions form{grid-template-columns:1fr}#owner #permissions section{padding:10px!important}#access:has(#hub:not([hidden])) .sheet{padding:14px}}
-</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>آکادمی مفید</strong><small dir="ltr" lang="en">ACADEMY MOFID</small></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">حساب کاربری</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
+</style><style>
+#access:has(.split:not([hidden])){display:grid!important;grid-template-columns:minmax(0,420px)!important;justify-content:center;align-content:center;gap:0;min-height:calc(100svh - 88px);padding:30px 16px}
+#access:has(.split:not([hidden])) .orbit{display:none}
+#access:has(.split:not([hidden])) .sheet{width:100%;min-width:0;max-width:420px;box-sizing:border-box;direction:ltr;text-align:left;padding:clamp(22px,6vw,36px);border:1px solid #22877029;border-radius:26px;box-shadow:0 18px 55px #12473710,inset 0 1px #ffffff42;backdrop-filter:blur(16px)}
+#access .split:not([hidden]){display:flex;flex-direction:column;gap:0;direction:ltr;text-align:left}
+#access .split h2{color:inherit;text-align:center;font-size:26px;letter-spacing:-.7px;line-height:1.35;margin:0 0 22px}
+#access .split label{display:block;color:inherit;font-weight:600;font-size:14px;line-height:22px;margin:0 0 6px}
+#access .split input:not([type=checkbox]){height:50px;border-radius:13px;font-size:16px;margin:0 0 16px;padding:0 14px;box-sizing:border-box;text-align:left;outline:none}
+#access .split input:focus{border-color:#129483;box-shadow:0 0 0 3px #149d8521}
+#access .split #pass{padding-right:70px}
+#access #show{right:7px;left:auto;top:6px;min-height:38px;line-height:1.3}
+#access .split button[type=submit]{height:49px;line-height:1.3;border-radius:13px;margin:6px 0 0;padding:0;font:650 16px "Pinar VF",sans-serif}
+#access .split #cancelFactor{margin:12px auto 0;background:none;box-shadow:none;border:0}
+#access .split #guide{margin:-10px 0 15px;text-align:center;line-height:1.5;font-size:14px}
+#access .split #qr:not([hidden]){margin:0 auto 15px!important}
+#access .split-mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 16px;border:1px solid #1b987835;border-radius:17px;color:var(--accent);background:linear-gradient(145deg,#69d4b52b,#1590770a)}
+#access .split-mark svg{width:26px;height:26px}
+#access .code-row{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:12px;border-radius:13px}
+#access .code-row span{min-width:0;display:grid;place-items:center;height:50px;background:var(--glass);border-radius:11px;border:1px solid #459c8666;font-size:22px;font-weight:650}
+#access .code-row:focus-within .current{border-color:#0f9883;box-shadow:0 0 0 3px #0f988320}
+#access #otp{position:absolute;inset:0;width:100%;margin:0;opacity:.001;cursor:text}
+#access .code-row.done{background:#087967;pointer-events:none}
+#access .done span{visibility:hidden}
+#access .done:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:26px}
+#access:has(.split:not([hidden])) #msg{text-align:center;font-size:14px;line-height:1.5}
+@media(prefers-reduced-motion:no-preference){#factor:not([hidden]) .code-row{animation:mfSplit .42s ease-out}#factor .code-row.done{animation:mfJoin .24s ease-out}@keyframes mfSplit{from{gap:0;background:#119c811c;transform:scaleX(.96)}}@keyframes mfJoin{from{clip-path:inset(0 40% round 14px)}to{clip-path:inset(0 round 14px)}}}
+</style></head><body><header id="academyNavigation" class="academy-navigation"><div class="academy-navigation-inner"><a class="academy-navigation-brand" href="/"><img src="/Academy-Exam/assets/mofid-academy-logo-small.webp" width="46" height="46" alt=""><span><strong>Mofid Academy</strong></span></a><nav style="position:static;width:auto;background:transparent;border:0;box-shadow:none;padding:0" aria-label="حساب"><span class="academy-navigation-item" aria-current="page">Account</span></nav></div></header><main id="access"><aside class="orbit"><div class="scene"><div class="track"></div><div class="track inner"></div><div class="core"><div class="academy-hub-card">
           <div class="academy-hub-background" aria-hidden="true"></div>
           <div class="academy-hub-logo" role="img" aria-label="آکادمی مفید">
             <svg class="academy-hub-logo-svg" viewBox="0 0 36 52"><path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/></svg>
             <span style="display:inline-grid;justify-items:center;gap:3px;line-height:1.45" dir="rtl"><strong style="font-size:29px;font-weight:900;line-height:1.35">آکادمی</strong><small style="font-size:17px;font-weight:750;letter-spacing:normal;line-height:1.25">مفید</small></span>
-          </div></div></div><div class="sat s0"><div><img alt="" src="/academy-assets/studio-glass.webp" width="457" height="265"></div><strong>مفید استودیو</strong></div><div class="sat s1"><div><img alt="" src="/academy-assets/exam-glass.webp" width="457" height="265"></div><strong>آزمون‌ها</strong></div><div class="sat s2"><div><img alt="" src="/academy-assets/video-glass.webp" width="457" height="265"></div><strong>ویدیوهای آموزشی</strong></div></div><div class="motto">یک مسیر برای <em>یادگیری و سنجش</em></div></aside><section class="sheet"><form id="login"><h2>خوش آمدید</h2><p>با حساب سازمانی خود وارد شوید.</p><label>نام کاربری سازمانی<input id="user" autocomplete="username" placeholder="نام کاربری" required></label><label for="pass">رمز عبور</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show">نمایش</button></div><button type="submit" id="go" disabled>ورود به سامانه</button></form><script async src="/academy-assets/thinking-orb.js?v=1229" data-orb="login" data-label="در حال بررسی ورود…"></script>
-<form id="factor" hidden><h2>ورود دومرحله‌ای</h2><p id="guide">کد شش‌رقمی Google Authenticator را وارد کنید.</p><img id="qr" hidden alt="اتصال به Google Authenticator" style="width:220px;max-width:100%;margin:auto;background:white;padding:10px"><label for="otp">کد تأیید</label><input id="otp" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="6" required><button id="verify" type="submit">تأیید و ورود</button><button type="button" id="cancelFactor">بازگشت به ورود</button></form><div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" placeholder="رمز فعلی یا رمز اولیه" aria-label="رمز فعلی" autocomplete="current-password" required><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
-<section id="owner" aria-labelledby="people-title" hidden><h2 id="people-title">کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><details id="devicePanel"><summary>نشست‌ها و دستگاه‌های فعال</summary><p>زمان ورود به وقت تهران است. خروج، حساب را غیرفعال نمی‌کند.</p><input type="search" id="deviceSearch" placeholder="جست‌وجوی نام کاربری" aria-label="جست‌وجوی نشست‌ها"><button id="refreshDevices">به‌روزرسانی</button><div id="sessions"></div></details><div id="permissions"></div></section><button id="everywhere">خروج از همه دستگاه‌های من</button><button id="exit">خروج</button></div><p id="msg" role="status">در حال اتصال…</p></section></main><script type="module">
+          </div></div></div><div class="sat s0"><div><img alt="" src="/academy-assets/studio-glass.webp" width="457" height="265"></div><strong>مفید استودیو</strong></div><div class="sat s1"><div><img alt="" src="/academy-assets/exam-glass.webp" width="457" height="265"></div><strong>آزمون‌ها</strong></div><div class="sat s2"><div><img alt="" src="/academy-assets/video-glass.webp" width="457" height="265"></div><strong>ویدیوهای آموزشی</strong></div></div><div class="motto">یک مسیر برای <em>یادگیری و سنجش</em></div></aside><section class="sheet"><form class="split" dir="ltr" lang="en" id="login"><div class="split-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></div><h2>Sign in</h2><label for="user">Organizational username</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="pass">Password</label><div id="slot"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show" aria-controls="pass">Show</button></div><button type="submit" id="go" disabled>Sign in</button></form><script async src="/academy-assets/thinking-orb.js?v=1229" data-orb="login" data-label="Signing in…"></script>
+<form class="split" dir="ltr" lang="en" id="factor" hidden><div class="split-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></div><h2>Two-step verification</h2><p id="guide">Enter the 6-digit code from Google Authenticator.</p><img id="qr" hidden alt="Set up Google Authenticator" style="width:220px;max-width:100%;margin:auto;background:white;padding:10px"><label for="otp">Verification code</label><div class="code-row"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><input id="otp" aria-label="Verification code" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="6" minlength="6" required></div><button disabled id="verify" type="submit">Verify and sign in</button><button type="button" id="cancelFactor">Back to sign in</button></form><div hidden id="hub"><h2 id="name"></h2><nav></nav><details id="change"><summary>تعیین یا تغییر رمز عبور</summary><form id="reset"><input type="password" placeholder="رمز فعلی یا رمز اولیه" aria-label="رمز فعلی" autocomplete="current-password" required><input type="password" aria-label="رمز جدید" placeholder="رمز جدید، حداقل ۱۰ نویسه" autocomplete="new-password" minlength="10" required><input type="password" aria-label="تکرار رمز جدید" placeholder="تکرار رمز جدید" autocomplete="new-password" minlength="10" required><button type="submit">ثبت رمز</button></form></details>
+<section id="owner" aria-labelledby="people-title" hidden><h2 id="people-title">کاربران و دسترسی‌ها</h2><p><a href="/videoo/admin.html">مدیریت ویدیوها</a> <a href="/learning-studio/academy/admin.html">مدیریت استودیو</a></p><details id="add-users"><summary>ساخت کاربر و بارگذاری فایل اکسل</summary><form id="add"><input placeholder="نام کاربری" autocomplete="off"><input type="password" placeholder="رمز اولیه، حداقل ۱۰ نویسه" autocomplete="new-password"><p>برای افزودن گروهی، فایل ‎.xlsx را با ستون‌های <bdi>username</bdi>، <bdi>password</bdi> و <bdi>rights</bdi> (اختیاری) انتخاب کنید. مجوزها را با ویرگول جدا کنید. نمونه <bdi>studio.view,videos.view</bdi>.</p><input type="file" accept=".xlsx"><button type="submit">ساخت حساب‌ها</button></form></details><details id="devicePanel"><summary>نشست‌ها و دستگاه‌های فعال</summary><p>زمان ورود به وقت تهران است. خروج، حساب را غیرفعال نمی‌کند.</p><input type="search" id="deviceSearch" placeholder="جست‌وجوی نام کاربری" aria-label="جست‌وجوی نشست‌ها"><button id="refreshDevices">به‌روزرسانی</button><div id="sessions"></div></details><div id="permissions"></div></section><button id="everywhere">خروج از همه دستگاه‌های من</button><button id="exit">خروج</button></div><p id="msg" role="status" dir="auto">Connecting…</p></section></main><script type="module">
 import {safeDestination,client} from '/academy-assets/central-session.mjs?v=security1';
 const modules={studio:'مفید استودیو',exam:'آزمون آکادمی',colleagues:'آزمون همکاران',videos:'ویدیوهای آموزشی'}
 const actions={view:'مشاهده',create:'ایجاد',edit:'ویرایش',delete:'حذف',publish:'انتشار',report:'گزارش‌گیری'}
@@ -263,10 +289,25 @@ export async function mountPermissions(root,client){
 }
 
 const $=id=>document.getElementById(id),msg=s=>$('msg').textContent=s
-$('show').onclick=()=>{const p=$('pass');p.type=p.type==='password'?'text':'password';$('show').textContent=p.type==='password'?'نمایش':'پنهان'}
+$('show').onclick=()=>{const p=$('pass');p.type=p.type==='password'?'text':'password';$('show').textContent=p.type==='password'?'Show':'Hide'}
+const codeInput=$('otp'), codeRow=codeInput.parentElement
+function paintDigits(){
+ const value=codeInput.value
+ codeRow.querySelectorAll('span').forEach((box,i)=>{
+  box.textContent=value[i]||''
+  box.classList.toggle('current',i===Math.min(value.length,5))
+ })
+}
+codeInput.addEventListener('input',paintDigits)
 async function factor(){
+ const before=$('slot').getBoundingClientRect()
  $('login').hidden=true
- const form=$('factor');form.hidden=false;msg('در حال بررسی ورود دومرحله‌ای…')
+ const form=$('factor');form.hidden=false;
+ if(before.width && !matchMedia('(prefers-reduced-motion: reduce)').matches && codeRow.animate){
+   const after=codeRow.getBoundingClientRect()
+   codeRow.animate([{transform:'translateY('+(before.top-after.top)+'px)',gap:'0px'},{transform:'translateY(0)',gap:'7px'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
+ }
+ msg('Checking two-step verification…')
  try{
  const m=client.auth.mfa
  const {data,error}=await m.listFactors()
@@ -278,9 +319,11 @@ async function factor(){
   if(enrollment.error)throw enrollment.error
   id=enrollment.data.id
   $('qr').src=enrollment.data.totp.qr_code;$('qr').hidden=false
-  $('guide').textContent='در Google Authenticator روی + بزنید و این کد را اسکن کنید. تصویر را برای کسی نفرستید.'
+  $('guide').textContent='In Google Authenticator, tap + and scan this QR code. Keep it private.'
  }
  msg('')
+ $('verify').disabled=false
+ paintDigits();codeInput.focus()
  form.onsubmit=async e=>{
  e.preventDefault();$('verify').disabled=true
  try{
@@ -288,11 +331,14 @@ async function factor(){
  const result=await m.challengeAndVerify({factorId:id,code})
  if(result.error)throw result.error
  sessionStorage.removeItem('fresh-academy-login')
+ codeRow.classList.add('done')
+ $('verify').textContent='Verified'
+ await new Promise(resolve=>setTimeout(resolve,480))
  location.reload()
- }catch{msg('کد تأیید نشد. ساعت گوشی را بررسی و کد جدید را وارد کنید.')}
+ }catch{codeInput.value='';paintDigits();codeInput.focus();msg('Check your device clock and enter a new code.')}
  finally{$('verify').disabled=false}
  }
- }catch{msg('راه‌اندازی ورود دومرحله‌ای انجام نشد. دوباره وارد شوید.')}
+ }catch{msg('Could not start verification. Sign in again.')}
 }
 $('cancelFactor').onclick=async()=>{await client.auth.signOut({scope:'local'});location.replace('/')}
 $('everywhere').onclick=async()=>{
@@ -349,10 +395,10 @@ $('refreshDevices').onclick=devices
 $('devicePanel').ontoggle=()=>{if($('devicePanel').open)devices()}
 async function openHub(){
  const gate=await client.rpc('academy_totp_needed')
- if(gate.error){msg('بررسی ورود انجام نشد. دوباره تلاش کنید.');return}
+ if(gate.error){msg('Could not verify your account. Try again.');return}
  if(gate.data)return factor()
  const {data,error}=await client.rpc('academy_identity')
- if(!data){msg(error?'ارتباط برقرار نشد.':'حساب فعال نیست یا اعتبار ورود تمام شده است.');return}
+ if(!data){msg(error?'Connection failed.':'Account inactive or session expired.');return}
  await client.rpc('academy_label_device',{label:deviceName(navigator.userAgent)})
  const invite=data==='!reset'
  const destination=new URLSearchParams(location.search);
@@ -374,20 +420,20 @@ async function openHub(){
 }
 $('login').onsubmit=async e=>{
  e.preventDefault();const p=$('pass'),go=$('go')
- go.disabled=true;go.textContent='در حال ورود…';msg('')
+ go.disabled=true;go.textContent='Signing in…';msg('')
  try{
  const {data,error}=await client.functions.invoke('academy-identity',{body:{action:'login',username:$('user').value.trim().toLowerCase(),password:p.value}})
  if(error){
  if(error.context?.status!==401)throw error
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<Math.min(18,p.value.length);i++){
- const dot=el('i');dot.style.left=(78+i*9)+'px';$('slot').append(dot)
+ const dot=el('i');dot.style.left=(16+i*9)+'px';$('slot').append(dot)
  dot.animate([{transform:'translateY(0)'},{transform:'translateY(48px)',offset:.65},{transform:'translateY(37px)',offset:.8},{transform:'translateY(52px)',opacity:0}],{duration:510,delay:i*13,fill:'both'}).onfinish=()=>dot.remove()
  }
- p.value='';p.focus();msg('نام کاربری یا رمز عبور درست نیست. دوباره تلاش کنید.');return
+ p.value='';p.focus();msg('Incorrect username or password. Try again.');return
  }
  if((await client.auth.setSession(data)).error)throw Error()
  p.value='';sessionStorage.setItem('fresh-academy-login',String(Date.now()));await openHub()
- }catch{msg('ورود انجام نشد. کمی بعد دوباره تلاش کنید.')}finally{go.disabled=false;go.textContent='ورود به سامانه'}
+ }catch{msg('Unable to sign in. Please try again.')}finally{go.disabled=false;go.textContent='Sign in'}
 }
 $('exit').onclick=async()=>{await client.auth.signOut({scope:'local'});location.replace('/')}
 $('reset').onsubmit=async e=>{

@@ -3,7 +3,7 @@
  body::after,#academy-orb::before{
    content:"";position:fixed;inset:0;pointer-events:none;user-select:none;z-index:-1;
    background:url("/academy-assets/constellation.svg") left -2vw bottom -5vh / min(55vw,78vh) auto no-repeat;
-   opacity:.046;
+   opacity:.085;
  }
  [data-academy-theme="dark"] body::after{opacity:.07}
  @media (max-width:700px){body::after,#academy-orb::before{background-size:min(100vw,70vh) auto}}
